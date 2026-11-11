@@ -177,7 +177,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
                 self.assertEqual(metadata["temporal_context"]["series_count"], series)
                 self.assertEqual(warnings, [])
 
-    def test_temporal_mismatch_or_unknown_shape_uses_explicit_fallback(self) -> None:
+    def test_temporal_semantic_mismatch_or_unknown_shape_uses_explicit_fallback(self) -> None:
         toolspec = self._toolspec()
         toolspec["temporal_requirements"] = {
             "required": True,
@@ -186,10 +186,8 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
         }
         cases = [
             None,
-            self._temporal_context(series_count=2, points=8),
-            self._temporal_context(time_unit="minute"),
+            self._temporal_context(schema_version="different-schema"),
             self._temporal_context(sampling="irregular"),
-            self._temporal_context(steady_state_samples=4),
             self._temporal_context(sampling_design="independent_samples"),
         ]
         with tempfile.TemporaryDirectory() as tmp:

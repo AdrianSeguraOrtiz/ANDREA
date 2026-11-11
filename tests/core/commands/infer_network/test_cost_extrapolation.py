@@ -54,6 +54,25 @@ def test_exact_representative_point_wins_over_first_profile_with_same_parameters
     assert selected['profile_id'] == 'representative'
 
 
+def test_compatible_profiles_supply_joint_numeric_axes_for_any_catalog_tool():
+    profiles = [
+        profile('few_columns', [point(50, 50, 1), point(100, 50, 2)]),
+        profile('many_columns', [point(50, 150, 3), point(100, 150, 6)]),
+    ]
+    selected, match, _ = select(profiles)
+    assert match['profile_ids'] == ['few_columns', 'many_columns']
+    assert len(selected['runtime_points']) == 4
+    scale, model = _measured_size_scale(
+        points=selected['runtime_points'], nearest=selected['runtime_points'][0],
+        genes=80, columns=100, threads=2, ram_gb=8,
+    )
+    assert scale == pytest.approx(3.2)
+    assert model['calibrated'] is True
+    assert {anchor['profile_id'] for anchor in model['anchors']} == {
+        'few_columns', 'many_columns',
+    }
+
+
 def test_interpolation_respects_measured_cell_effect_not_sqrt_area():
     points = [point(100, 100, 10), point(100, 400, 160)]
     scale, model = _measured_size_scale(points=points, nearest=points[0],

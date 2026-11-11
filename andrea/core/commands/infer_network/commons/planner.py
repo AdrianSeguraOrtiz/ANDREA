@@ -9,6 +9,7 @@ from typing import Any, Optional
 
 from andrea.core.shared.json_io import load_json_object as _load_json_object
 
+from .cost_interpolation import estimate_scale
 from .shared import DatasetContext, PlanWave, ToolPlanItem
 from .threading import (
     default_threads_for_limits,
@@ -91,6 +92,7 @@ def _nearest_runtime_point(
     columns: int,
     threads: int,
     ram_gb: float,
+    dimensions: dict[str, float] | None = None,
 ) -> Optional[dict[str, Any]]:
     same_resource = [
         p
@@ -106,6 +108,12 @@ def _nearest_runtime_point(
         return None
 
     def score(point: dict[str, Any]) -> float:
+        if dimensions is not None:
+            measured = point["dimensions"]
+            return sum(
+                abs(math.log1p(value) - math.log1p(measured[axis]))
+                for axis, value in dimensions.items()
+            )
         pg = max(1, int(point.get("genes", 1)))
         pc = max(1, int(point.get("columns", 1)))
         # Log-distance is more stable across scale differences.
@@ -122,84 +130,31 @@ def _measured_size_scale(
     columns: int,
     threads: int,
     ram_gb: float,
+    dimensions: dict[str, float] | None = None,
 ) -> tuple[float, dict[str, Any]]:
-    """Interpolate only along an axis (or aspect ratio) actually measured.
-
-    A diagonal benchmark grid cannot identify separate gene and cell effects.
-    Unsupported geometry retains a scheduling heuristic, explicitly uncalibrated;
-    it must never be presented as an empirical timeout feasibility decision.
-    """
-    pg, pc = int(nearest["genes"]), int(nearest["columns"])
-    base = max(float(nearest["seconds_p50"]), float(nearest["seconds_p90"]))
-    same_resources = [
-        p
-        for p in points
-        if int(p["threads"]) == threads and math.isclose(float(p["ram_gb"]), ram_gb)
-    ]
-    if genes == pg and columns == pc and nearest in same_resources:
-        return 1.0, {"method": "measured_point", "calibrated": True}
-    paths = [
-        ("columns", columns, [p for p in same_resources if int(p["genes"]) == genes]),
-        ("genes", genes, [p for p in same_resources if int(p["columns"]) == columns]),
-        (
-            "genes",
-            genes,
-            [
-                p
-                for p in same_resources
-                if int(p["genes"]) * columns == int(p["columns"]) * genes
-            ],
+    """Apply the common empirical model to the run's independent size axes."""
+    return estimate_scale(
+        points=points,
+        nearest=nearest,
+        target_dimensions=(
+            dimensions
+            if dimensions is not None
+            else {
+                "genes": genes,
+                "columns": columns,
+            }
         ),
-    ]
-    for axis, target, candidates in paths:
-        by_size = {int(p[axis]): p for p in candidates}
-        sizes = sorted(by_size)
-        if len(sizes) < 2:
-            continue
-        lower = [s for s in sizes if s <= target]
-        upper = [s for s in sizes if s >= target]
-        interpolated = bool(lower and upper)
-        if interpolated:
-            lo, hi = lower[-1], upper[0]
-        elif not lower:
-            lo, hi = sizes[:2]
-        else:
-            lo, hi = sizes[-2:]
-        if lo == hi:
-            point = by_size[lo]
-            return max(
-                float(point["seconds_p90"]), float(point["seconds_p50"])
-            ) / base, {"method": "measured_point", "calibrated": True}
-        if not interpolated and (target > 4 * hi or target < lo / 4):
-            continue
-        t0 = max(float(by_size[lo]["seconds_p50"]), float(by_size[lo]["seconds_p90"]))
-        t1 = max(float(by_size[hi]["seconds_p50"]), float(by_size[hi]["seconds_p90"]))
-        exponent = math.log(t1 / t0) / math.log(hi / lo)
-        # Decline unstable/negative extrapolations; interpolation still stays
-        # within the two measured positive durations.
-        if not interpolated and not 0 <= exponent <= 4:
-            continue
-        predicted = t0 * (target / lo) ** exponent
-        return predicted / base, {
-            "method": (
-                "measured_axis_interpolation"
-                if interpolated
-                else "measured_axis_extrapolation"
-            ),
-            "axis": axis,
-            "anchor_sizes": [lo, hi],
-            "anchor_seconds": [t0, t1],
-            "exponent": exponent,
-            "calibrated": interpolated,
-        }
-    heuristic = max(
-        MIN_EXACT_PROFILE_SIZE_SCALE, math.sqrt((genes / pg) * (columns / pc))
+        point_dimensions=lambda point: point.get(
+            "dimensions",
+            {
+                "genes": point["genes"],
+                "columns": point["columns"],
+            },
+        ),
+        threads=threads,
+        ram_gb=ram_gb,
+        min_heuristic_scale=MIN_EXACT_PROFILE_SIZE_SCALE,
     )
-    return heuristic, {
-        "method": "uncalibrated_size_heuristic",
-        "calibrated": False,
-        "reason": "No measured axis supports these dimensions/resources; used for scheduling only.",
-    }
 
 
 def _flatten_param_values(value: Any, prefix: str = "") -> dict[str, Any]:
@@ -315,6 +270,38 @@ def _profile_temporal_cost_context(
         },
         **dimensions,
         "sampling": sampling,
+    }
+
+
+def _runtime_dimensions(
+    genes: int, columns: int, temporal: dict[str, Any] | None
+) -> dict[str, float]:
+    if temporal is None:
+        return {"genes": genes, "columns": columns}
+    # Columns and transitions are derived from these independent axes.
+    return {
+        "genes": genes,
+        **{
+            key: temporal[key]
+            for key in ("series_count", "timepoints_per_series", "steady_state_samples")
+        },
+    }
+
+
+def _cost_profile_branch(profile: dict[str, Any]) -> dict[str, Any]:
+    """Identify workload semantics independently of numeric fixture geometry."""
+    inputs = {
+        key: value
+        for key, value in _profile_inputs(profile).items()
+        if key not in {"temporal", "temporal_fixture", "notes"}
+    }
+    return {
+        "inputs": inputs,
+        "execution": _profile_execution(profile),
+        "params": {
+            key: _profile_cost_relevant_values(profile).get(key)
+            for key in _profile_cost_relevant_params(profile)
+        },
     }
 
 
@@ -577,7 +564,7 @@ def _select_cost_profile(
     requested_ram_gb: Optional[float] = None,
     temporal_cost_context: dict[str, Any] | None = None,
 ) -> tuple[Optional[dict[str, Any]], dict[str, Any], list[str]]:
-    """Select the most compatible cost profile for a planned run."""
+    """Select a compatible workload branch and pool its measured size points."""
     profiles = cost_payload.get("profiles")
     if not isinstance(profiles, list) or not profiles:
         return (
@@ -608,13 +595,28 @@ def _select_cost_profile(
             continue
 
         input_profile = _profile_inputs(profile)
+        profile_temporal = None
         if "temporal_requirements" in toolspec:
             profile_temporal = _profile_temporal_cost_context(input_profile)
             if (
                 temporal_cost_context is None
-                or profile_temporal != temporal_cost_context
+                or profile_temporal is None
                 or any(
-                    int(point["columns"]) != columns
+                    profile_temporal[key] != temporal_cost_context[key]
+                    for key in (
+                        "schema_version",
+                        "time_basis",
+                        "sampling_design",
+                        "sampling",
+                    )
+                )
+                or any(
+                    int(point["columns"])
+                    != (
+                        profile_temporal["series_count"]
+                        * profile_temporal["timepoints_per_series"]
+                        + profile_temporal["steady_state_samples"]
+                    )
                     for point in _valid_runtime_points(profile)
                 )
             ):
@@ -662,10 +664,22 @@ def _select_cost_profile(
             and (requested_threads is None or int(p["threads"]) == requested_threads)
         ]
         no_runtime_penalty = 1 if not valid_points else 0
+        target_dimensions = _runtime_dimensions(
+            genes, columns, temporal_cost_context if profile_temporal else None
+        )
         size_distance = min(
             (
-                abs(math.log(genes / int(p["genes"])))
-                + abs(math.log(columns / int(p["columns"])))
+                sum(
+                    abs(
+                        math.log1p(value)
+                        - math.log1p(
+                            _runtime_dimensions(
+                                int(p["genes"]), int(p["columns"]), profile_temporal
+                            )[key]
+                        )
+                    )
+                    for key, value in target_dimensions.items()
+                )
                 for p in valid_points
             ),
             default=math.inf,
@@ -736,9 +750,9 @@ def _select_cost_profile(
                     "rejected_temporal_profiles": temporal_rejections,
                 },
                 [
-                    f"[{tool_id}] no usable cost profile matches the planned inputs and validated temporal geometry, "
-                    "observed units, sampling design and steady-state sample count; "
-                    "fallback estimation will be used. Temporal structures are not interpolated."
+                    f"[{tool_id}] no usable cost profile matches the validated temporal context "
+                    "(schema, time basis, sampling design and sampling class), or the measured "
+                    "temporal geometry is inconsistent; fallback estimation will be used."
                 ],
             )
         return (
@@ -779,7 +793,37 @@ def _select_cost_profile(
         )
         return None, metadata, warnings
 
-    return selected, metadata, warnings
+    branch = _cost_profile_branch(selected)
+    compatible = [
+        profile
+        for _, profile, match in candidates
+        if not _profile_match_is_approximate(match)
+        and _cost_profile_branch(profile) == branch
+    ]
+    points = []
+    for profile in compatible:
+        temporal = (
+            _profile_temporal_cost_context(_profile_inputs(profile))
+            if "temporal_requirements" in toolspec
+            else None
+        )
+        points.extend(
+            {
+                **point,
+                "profile_id": profile.get("profile_id", ""),
+                "dimensions": _runtime_dimensions(
+                    int(point["genes"]), int(point["columns"]), temporal
+                ),
+            }
+            for point in _valid_runtime_points(profile)
+        )
+    metadata["profile_ids"] = [profile.get("profile_id", "") for profile in compatible]
+    metadata["dimensions"] = _runtime_dimensions(
+        genes,
+        columns,
+        temporal_cost_context if "temporal_requirements" in toolspec else None,
+    )
+    return {**selected, "runtime_points": points}, metadata, warnings
 
 
 def _fallback_plan_item(
@@ -1158,6 +1202,7 @@ def _estimate_tool_mode_options(
             columns=dataset.columns,
             threads=threads,
             ram_gb=ram,
+            dimensions=profile_match.get("dimensions"),
         )
         if nearest is None:
             continue
@@ -1180,9 +1225,12 @@ def _estimate_tool_mode_options(
             columns=dataset.columns,
             threads=threads,
             ram_gb=ram,
+            dimensions=profile_match.get("dimensions"),
         )
         robust_base = max(p90, (0.70 * p90 + 0.30 * p50))
-        profile_id = str(selected_profile.get("profile_id", "")).strip()
+        profile_id = str(
+            nearest.get("profile_id", selected_profile.get("profile_id", ""))
+        ).strip()
         nearest_point = {
             "genes": int(nearest.get("genes", pg)),
             "columns": int(nearest.get("columns", pc)),
@@ -1192,8 +1240,10 @@ def _estimate_tool_mode_options(
             "seconds_p50": round(float(p50), 6),
             "seconds_p90": round(float(p90), 6),
             "ok_rate": nearest.get("ok_rate"),
+            "profile_id": profile_id,
+            "dimensions": nearest["dimensions"],
         }
-        size_exact = pg == dataset.genes and pc == dataset.columns
+        size_exact = nearest["dimensions"] == profile_match["dimensions"]
         resource_exact = int(nearest.get("threads", threads)) == int(threads) and round(
             float(nearest.get("ram_gb", ram)) * _GIB
         ) == round(float(ram) * _GIB)
@@ -1252,6 +1302,8 @@ def _estimate_tool_mode_options(
                         "estimation_policy": ETA_ESTIMATION_POLICY_VERSION,
                         "tool_id": str(toolspec.get("id", tool_id)),
                         "profile_id": profile_id,
+                        "profile_ids": profile_match["profile_ids"],
+                        "dimensions": profile_match["dimensions"],
                         "match_quality": (
                             f"{profile_match.get('match_quality', 'unknown')}_{point_quality}"
                         ),
