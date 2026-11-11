@@ -1,6 +1,7 @@
 # GeneSPIDER2 Integration Decisions
 
-Phase: 3 complete. GeneSPIDER2 is active in `andrea/catalog_simulation_data_tools/simulators/genespider2/simulatorspec.json`.
+The active simulator contract is
+`andrea/catalog_simulation_data_tools/simulators/genespider2/simulatorspec.json`.
 
 ## Upstream And Packaging
 
@@ -8,7 +9,7 @@ Phase: 3 complete. GeneSPIDER2 is active in `andrea/catalog_simulation_data_tool
 - Public project: `GeneSPIDER2`
 - Implementation URL: `https://bitbucket.org/sonnhammergrni/genespider`
 - Pinned commit: `0ac785abf89dbf65cb01132da703d0e75196abc2`
-- Docker image: `adriansegura99/simulator_genespider2:1.0.0`
+- Docker image: `adriansegura99/simulator_genespider2:1.1.0`
 - Publications:
   - `https://doi.org/10.1093/nargab/lqae121`
   - `https://doi.org/10.1039/c7mb00058h`
@@ -30,7 +31,7 @@ Packaging decision:
 - GeneSPIDER2 is MATLAB-only. Octave is not compatible with the pinned source because the public API uses MATLAB `arguments` blocks, tables/groupcounts and Statistics Toolbox distributions.
 - The checked-in application was compiled from `run_genespider2.m` with MATLAB Compiler; the Dockerfile does not compile it. The final container installs MATLAB Runtime R2026a Update 3 from MathWorks and runs the compiled binary; no MATLAB license is needed at runtime.
 - The container also clones the pinned upstream repository for audit/provenance, but runtime execution does not depend on the local evidence `repo/` directory.
-- The wrapper executes public upstream functions from the compiled package: `datastruct.scalefree2`, `datastruct.noise`, `datastruct.scdata`, `datastruct.simts` and `datastruct.Network`.
+- The wrapper executes public upstream functions from the compiled package: `datastruct.scalefree2`, `datastruct.noise`, `datastruct.scdata` and `datastruct.Network`. Time series retain the pinned `datastruct.simts` linear recurrence with the numerical-step correction described below.
 
 ## Claimed Capabilities
 
@@ -67,8 +68,11 @@ Design mapping:
 
 - Bulk perturbational and single-cell perturbational build `P = -strength * repmat(eye(num_genes), 1, replicates_per_gene)` and pass it to GeneSPIDER2.
 - Bulk perturbational computes `X = Net.G * P` and calls `datastruct.noise`.
-- Bulk time-series builds one perturbation vector `p` and calls `datastruct.simts(A, p, time_points, input_noise_std, false)`.
-- Single-cell perturbational calls `datastruct.scdata(A, P, ...)`.
+- Bulk time-series resolves one perturbation vector `p` in MATLAB and advances the pinned linear recurrence with a positive rate-scaled Euler step; native times are exported by the same calculation.
+- Single-cell perturbational calls `datastruct.scdata(A, P, ...)`. Output may be
+  raw counts or signed log-fold changes depending on `raw_counts`; it is not
+  always non-negative RNA counts. The native `n_clusts` does not export cell
+  labels; ANDREA's groups are a separate seeded clustering of expression.
 
 Not exposed:
 
@@ -92,7 +96,7 @@ Native:
 Derivable:
 
 - `interventions`: derived from generated perturbation metadata.
-- `column_descriptors`: one aligned table for perturbation columns/cells and time-series metadata; the latter uses the same `tau*0.1` timestep formula as `datastruct.simts`.
+- `column_descriptors`: one aligned table for perturbation columns/cells and time-series metadata; the latter reads the time grid exported by the MATLAB calculation itself.
 - `groups`: deterministic expression clustering for grouped single-cell runs.
 - `column_phenotypes`, `cluster_identities`: derived from `groups`.
 - `enrichment_background`: expression gene universe.
@@ -135,60 +139,76 @@ Smoke configs:
 
 The matrix covers every declared semantic capability, every declared standardized extra, required truth context families (`global`, `group:`) and the conditional `regulatory_network` input path.
 
-Phase 3 checks performed:
+Use the shared simulator spec/config validators and smoke runner for these
+cases. Verify generated dataset/truth manifests through `generate-data`, the
+ordinary `infer-network` preflight, and the wrapper regression tests. Functional
+fixtures do not calibrate costs or establish biological realism.
 
-- `make validate-simulatorspecs ARGS="--simulator genespider2"`
-- `make validate-simulator-smoketest-configs ARGS="--simulator genespider2"`
-- `docker build -f wrappers/simulation_data_tools/simulators/genespider2/Dockerfile -t adriansegura99/simulator_genespider2:1.0.0 .`
-- `docker run --rm --entrypoint /bin/sh adriansegura99/simulator_genespider2:1.0.0 -lc 'command -v matlab && exit 1 || true; test -x /opt/genespider2/compiled/run_genespider2; test -d /opt/matlab_runtime/R2026a'`: passed; confirms runtime uses MATLAB Runtime and the compiled binary, not licensed MATLAB.
-- `make run-simulator-smoketests ARGS="--simulator genespider2 --skip-build"`
-- `make benchmark-simulator-costs ARGS="--simulator genespider2 --skip-build --threads 1,2,4,8 --ram-gb 8 --repeats 1 --timeout 900"`: 16/16 runtime points succeeded and wrote `andrea/catalog_simulation_data_tools/simulators/genespider2/cost.json`.
-- `make validate-simulator-costs ARGS="--simulator genespider2"`
-- `andrea generate-data execute` with a single-cell perturbational grouped GeneSPIDER2 run produced a benchmark package and dataset manifest.
-- `andrea infer-network preflight --dataset-manifest <generated dataset-manifest.json>` passed for the generated dataset.
-- `python -m pytest tests/wrappers/simulation_data_tools/test_generate_data_schemas.py tests/wrappers/simulation_data_tools/test_simulatorspecs.py tests/wrappers/simulation_data_tools/test_benchmark_costs.py tests/core/commands/generate_data/test_semantic_model.py tests/core/commands/generate_data/test_bootstrap.py tests/core/commands/generate_data/test_generate_data.py tests/cli/test_generate_data_cli.py tests/gui/test_generate_data_server.py -q`: 115 passed.
-- `make validate-generation-catalog`
-
-## Scientific audit, 2026-09-29
-
-Sources: [GeneSPIDER2 paper](https://academic.oup.com/nargab/article/6/3/lqae121/7759978),
-[pinned public source](https://bitbucket.org/sonnhammergrni/genespider/src/0ac785abf89dbf65cb01132da703d0e75196abc2/),
-and the installed `+datastruct/scdata.m`, `simts.m`, `scalefree2.m` and Network
-class, cross-checked against `run_genespider2.m` and Python normalization.
-
-Matrix entry A[target, source] defines an edge, so public orientation is
-source-column to target-row and sign comes from A. Bulk perturbation responses
-use the public static gain matrix; `simts` advances a linear model with step
-`0.1 * min(abs(eig(A)))` and includes the initial timepoint. Single-cell output
-may be raw counts or signed log-fold changes depending on `raw_counts`; it must
-not always be described as non-negative RNA counts. The latent upstream
-`n_clusts` does not provide exported cell labels. ANDREA's groups instead use a
-seeded k-means derivation on generated expression and repeat the fixed global
-network. They are neither native cell types nor newly rewired truth networks.
-
-MATLAB RNG receives the run seed and `maxNumCompThreads` receives resource
-allocation. The Dockerfile executes an existing compiled application: it does
-not compile MATLAB code during a clean Docker build. Recompiling modified
-`run_genespider2.m` requires MATLAB Compiler; execution needs only matching
-MATLAB Runtime. Upstream source and the compiled executable are separate
-provenance components; a source pin alone does not prove a newly compiled binary.
-
-### Executed validation for the audited wrapper
-
-On 2026-09-29 the repository Dockerfile built
-`adriansegura99/simulator_genespider2:1.1.0` successfully (local image
-`sha256:fa855165942408b5b5ba237f79e3e92b4e41a546df1893ebee7f1f0d80747ae4`). The wrapper SHA-256 inside
-that image matched the current repository file. All **5/5** simulator smoke
-configurations passed on this final image, using the repository smoke runner
-with at most 2 CPU threads, 8 GiB RAM and a 300-second timeout per fixture.
-These checks cover executable contracts and fixture outputs; they do not
-calibrate costs or independently validate biological realism.
-
+The Dockerfile runs an existing compiled application; it does not compile
+MATLAB source during the Docker build. Recompiling `run_genespider2.m` requires
+MATLAB Compiler, while execution needs only the matching MATLAB Runtime.
+Upstream source and compiled executable are separate provenance components;
+a source pin alone does not establish which executable was built.
 
 ## Common column metadata contract
 
-The only public column-metadata extra is `column_descriptors.tsv`; all measured columns remain in `expression.tsv`. The `bulk` expression profile with `column_kind=timepoints` automatically selects the common observed-time metadata rules. `column_descriptors.tsv` carries `sampling_design=longitudinal`, `model_time` coordinates, native simulated trajectory identity, a condition constant along each trajectory, explicit simulated replicate/observation labels, and one technical measurement per observation. Model coordinates are not asserted to be physical elapsed time. Perturbational samples and sampled cells instead use generic column metadata without a longitudinal claim. Independent steady-state measurements, when supplied, belong in the same expression matrix and are marked by `observation_type=steady_state`; their sampling-design, series and time fields are empty.
+The public column-metadata extra is `column_descriptors.tsv`; all measured
+columns remain in `expression.tsv`. For generated bulk time series, the writer
+emits `sampling_design=longitudinal`, `model_time` coordinates, native trajectory
+identity, a condition constant along each trajectory, explicit simulated
+replicate/observation labels and one technical measurement per observation.
+Model coordinates are not asserted to be physical elapsed time. Perturbational
+samples and sampled cells use generic metadata without a longitudinal claim.
+Independent steady-state measurements, when supplied, belong in the same
+expression matrix and use `observation_type=steady_state`; their sampling-design,
+series and time fields are empty.
 
-### Cost applicability after unified column metadata
+## Time-series numerical behavior and compiled source
 
-The historical cost measurements describe the wrapper and output contract before intervention annotations were consolidated into `column_descriptors.tsv`. Their original bytes and provenance are archived outside the active catalog. They are not a calibration of the current wrapper; a future recalibration is required before publishing a current cost model. No calibration is launched by this contract update.
+The pinned `simts` chooses `dt = 0.1 * min(abs(eig(A)))`. A singular
+network can make this step zero or near machine precision, producing a flat
+trajectory despite finite inputs. The compiled MATLAB entrypoint now preserves
+its recurrence and input-noise draws,
+`x_next = x + dt * (A*x + p + input_noise_std*randn)`, but uses
+`dt = 0.1 / max(norm(A, inf), 1)`. This bounds the update relative to the
+network-rate scale without depending on a nonzero smallest eigenvalue. It does
+not stabilize the network, modify its weights, change truth or add measurement
+noise. Unstable linear models remain unstable; nonfinite trajectories fail.
+
+`time_series.perturbed_gene_index=0` explicitly selects the gene with the most
+outgoing non-self regulatory edges, breaking ties by lowest expression-gene
+index. Every positive one-based index is respected, including disconnected
+genes. Automatic selection fails when no such regulatory edge exists.
+Perturbation strength must be nonzero. The actual vector and chosen index are
+recorded in native provenance; descriptors and intervention definitions use the
+actual gene and distinguish negative knockdown from positive overexpression.
+
+MATLAB writes `time_grid.tsv` with round-trip precision, alongside the native
+expression and raw MAT file containing `timestep`, `time_values` and
+`selected_gene`. Python validates and reads these coordinates, without a second
+eigenvalue calculation. Descriptors preserve their precision. Entirely
+constant or numerically degenerate trajectories fail before public expression
+or a successful output manifest is written; individual unresponsive genes are
+retained because disconnected models are legitimate.
+
+The entrypoint was recompiled with MATLAB Compiler R2026a Update 3 against
+upstream commit `0ac785abf89dbf65cb01132da703d0e75196abc2`. Source SHA-256 is
+`d938a0ae3551bfbea51c863f594d415173c4ebc55707150f4693aeb2a816ac64`;
+compiled executable SHA-256 is
+`7f268b08c362df67772d19b0b687d0f7f905bcbcf52aeb4bd03ea521d1da4c33`.
+Docker verifies both hashes so source edits cannot silently leave the previous
+compiled implementation in use. The existing development image tag is retained.
+A future recompile must update both hash arguments in the Dockerfile.
+
+Recompile using MATLAB Compiler from the wrapper directory, with
+`GENESPIDER2_HOME` pointing to a checkout of the pinned upstream commit:
+
+```sh
+mcc -m -v -d compiled -I "$GENESPIDER2_HOME" run_genespider2.m
+```
+
+## Costs
+
+No active `cost.json` is shipped. Earlier measurements preceded the unified
+column metadata and numerical time-series correction, so they do not calibrate
+the current wrapper. Recalibration remains separate from functional checks.

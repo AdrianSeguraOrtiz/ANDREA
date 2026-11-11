@@ -123,10 +123,18 @@ RUN if ! getent group "${ANDREA_GID}" >/dev/null; then groupadd --gid "${ANDREA_
 WORKDIR /app
 
 COPY wrappers/simulation_data_tools/simulators/genespider2/run_simulator.py /app/run_simulator.py
+COPY wrappers/simulation_data_tools/simulators/genespider2/run_genespider2.m /opt/genespider2/run_genespider2.m
 COPY wrappers/simulation_data_tools/simulators/genespider2/compiled/run_genespider2 /opt/genespider2/compiled/run_genespider2
 COPY wrappers/simulation_data_tools/simulators/genespider2/compiled/run_run_genespider2.sh /opt/genespider2/compiled/run_run_genespider2.sh
 
-RUN chmod +x /app/run_simulator.py /opt/genespider2/compiled/run_genespider2 /opt/genespider2/compiled/run_run_genespider2.sh \
+ARG GENESPIDER2_RUNNER_SOURCE_SHA256=d938a0ae3551bfbea51c863f594d415173c4ebc55707150f4693aeb2a816ac64
+ARG GENESPIDER2_RUNNER_BINARY_SHA256=7f268b08c362df67772d19b0b687d0f7f905bcbcf52aeb4bd03ea521d1da4c33
+
+RUN printf '%s  %s\n' \
+        "${GENESPIDER2_RUNNER_SOURCE_SHA256}" /opt/genespider2/run_genespider2.m \
+        "${GENESPIDER2_RUNNER_BINARY_SHA256}" /opt/genespider2/compiled/run_genespider2 \
+        | sha256sum --check \
+    && chmod +x /app/run_simulator.py /opt/genespider2/compiled/run_genespider2 /opt/genespider2/compiled/run_run_genespider2.sh \
     && python3 -m py_compile /app/run_simulator.py
 
 ENTRYPOINT ["python3", "/app/run_simulator.py", "--request", "/work/request/simulator-run-request.json", "--output-dir", "/work/out"]

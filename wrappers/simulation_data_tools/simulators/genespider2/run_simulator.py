@@ -79,7 +79,7 @@ DEFAULT_PARAMS: dict[str, Any] = {
     },
     "time_series": {
         "time_points": 20,
-        "perturbed_gene_index": 1,
+        "perturbed_gene_index": 0,
         "perturbation_strength": -1.0,
         "input_noise_std": 0.0,
     },
@@ -241,7 +241,7 @@ def normalize_params(raw: dict[str, Any]) -> dict[str, Any]:
 
     time_series = params["time_series"]
     time_series["time_points"] = as_int(time_series["time_points"], "time_series.time_points", minimum=1)
-    time_series["perturbed_gene_index"] = as_int(time_series["perturbed_gene_index"], "time_series.perturbed_gene_index", minimum=1)
+    time_series["perturbed_gene_index"] = as_int(time_series["perturbed_gene_index"], "time_series.perturbed_gene_index", minimum=0)
     time_series["perturbation_strength"] = as_float(time_series["perturbation_strength"], "time_series.perturbation_strength")
     time_series["input_noise_std"] = as_float(time_series["input_noise_std"], "time_series.input_noise_std", minimum=0.0)
     if time_series["perturbed_gene_index"] > params["num_genes"]:
@@ -328,6 +328,8 @@ def validate_request(request: dict[str, Any], params: dict[str, Any], extras: se
         raise ValueError(f"Unsupported GeneSPIDER2 extras for selected capability: {unsupported}.")
     if mode == "bulk_time_series" and "column_descriptors" not in extras:
         raise ValueError("GeneSPIDER2 bulk time_series capability requires column_descriptors metadata.")
+    if mode == "bulk_time_series" and params["time_series"]["perturbation_strength"] == 0:
+        raise ValueError("time_series.perturbation_strength must be nonzero for a perturbation time course.")
     if mode in {"bulk_perturbational", "single_cell_perturbational"}:
         missing = sorted({"column_descriptors", "interventions"}.difference(extras))
         if missing:
@@ -412,13 +414,6 @@ def build_perturbation_matrix(params: dict[str, Any], genes: list[str]) -> tuple
             )
             col_idx += 1
     return matrix, metadata
-
-
-def build_time_series_vector(params: dict[str, Any]) -> tuple[np.ndarray, list[str]]:
-    vector = np.zeros((params["num_genes"], 1), dtype=float)
-    vector[params["time_series"]["perturbed_gene_index"] - 1, 0] = params["time_series"]["perturbation_strength"]
-    columns = [f"timepoint_{idx:03d}" for idx in range(0, params["time_series"]["time_points"] + 1)]
-    return vector, columns
 
 
 def write_expression(path: Path, matrix: np.ndarray, genes: list[str], columns: list[str]) -> None:
@@ -509,7 +504,8 @@ def write_interventions(path: Path, metadata: list[ColumnMeta]) -> None:
         writer = csv.writer(handle, delimiter="\t")
         writer.writerow(["intervention", "target", "effect", "sign", "dose", "timepoint"])
         for item in seen.values():
-            writer.writerow([item.condition, item.target, item.perturbation, -1, f"{item.dose:.12g}", f"{item.timepoint:.12g}"])
+            sign = 1 if item.perturbation == "overexpression" else -1
+            writer.writerow([item.condition, item.target, item.perturbation, sign, f"{item.dose:.12g}", f"{item.timepoint:.17g}"])
 
 
 def write_column_descriptors(path: Path, metadata: list[ColumnMeta], *, mode: str) -> None:
@@ -533,25 +529,61 @@ def write_column_descriptors(path: Path, metadata: list[ColumnMeta], *, mode: st
             }
             if temporal:
                 row.update(observation_type="time_series", sampling_design="longitudinal", series_id="simts_r1",
-                           observation_id=item.column, technical_replicate="1", timepoint=f"{item.timepoint:.12g}", time_unit="model_time")
+                           observation_id=item.column, technical_replicate="1", timepoint=f"{item.timepoint:.17g}", time_unit="model_time")
             writer.writerow(row)
 
 
-def simts_time_grid(network_matrix: np.ndarray, n_columns: int) -> list[float]:
-    eigenvalue_scale = float(np.min(np.abs(np.linalg.eigvals(network_matrix))))
-    timestep = eigenvalue_scale * 0.1
-    return [idx * timestep for idx in range(n_columns)]
+def read_native_time_grid(path: Path, columns: list[str]) -> list[float]:
+    """Read the coordinates used by MATLAB, without reconstructing its grid."""
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        if reader.fieldnames != ["column", "timepoint"]:
+            raise ValueError("Native time_grid.tsv must contain column and timepoint fields.")
+        rows = list(reader)
+    if [row["column"] for row in rows] != columns:
+        raise ValueError("Native time grid must match expression columns exactly and in order.")
+    times = np.asarray([float(row["timepoint"]) for row in rows])
+    intervals = np.diff(times)
+    if (
+        len(times) < 2
+        or not np.isfinite(times).all()
+        or times[0] != 0
+        or not np.all(intervals > 0)
+        or not np.allclose(intervals, intervals[0], rtol=1e-12, atol=0)
+    ):
+        raise ValueError("Native time grid must be finite, regular and strictly increasing from zero.")
+    return times.tolist()
 
 
-def write_time_grid(path: Path, columns: list[str], timepoints: list[float]) -> None:
-    if len(timepoints) != len(columns):
-        raise ValueError("time grid length must match expression columns.")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t")
-        writer.writerow(["column", "timepoint"])
-        for column, timepoint in zip(columns, timepoints, strict=True):
-            writer.writerow([column, f"{timepoint:.12g}"])
+def validate_time_series_output(
+    matrix: np.ndarray, params: dict[str, Any], native_vector: np.ndarray
+) -> int:
+    """Reject unusable trajectories and identify the actual native intervention."""
+    expected = (params["num_genes"], params["time_series"]["time_points"] + 1)
+    if matrix.shape != expected or not np.isfinite(matrix).all():
+        raise ValueError("GeneSPIDER2 must return a finite genes-by-timepoints trajectory of the requested size.")
+    scales = np.max(np.abs(matrix), axis=1, keepdims=True)
+    scaled = np.divide(matrix, scales, out=np.zeros_like(matrix), where=scales > 0)
+    if not np.any(np.ptp(scaled, axis=1) > np.finfo(float).eps):
+        raise ValueError(
+            "GeneSPIDER2 produced a constant or numerically degenerate time course; "
+            "no usable temporal signal is available for inference."
+        )
+    selected = np.flatnonzero(native_vector)
+    if native_vector.shape != (params["num_genes"], 1) or len(selected) != 1:
+        raise ValueError("Native time-series perturbation must identify exactly one expression gene.")
+    actual_index = int(selected[0]) + 1
+    requested_index = params["time_series"]["perturbed_gene_index"]
+    if requested_index and actual_index != requested_index:
+        raise ValueError("Native perturbation does not match the explicitly requested gene.")
+    if not np.isclose(
+        native_vector[actual_index - 1, 0],
+        params["time_series"]["perturbation_strength"],
+        rtol=1e-12,
+        atol=0,
+    ):
+        raise ValueError("Native perturbation strength does not match the request.")
+    return actual_index
 
 
 def kmeans_groups(expression: np.ndarray, columns: list[str], k: int, seed: int) -> dict[str, str]:
@@ -734,6 +766,8 @@ def build_matlab_request(
         "single_cell_ds_min": single["ds_min"],
         "single_cell_ds_max": single["ds_max"],
         "time_points": time_series["time_points"],
+        "perturbed_gene_index": time_series["perturbed_gene_index"],
+        "perturbation_strength": time_series["perturbation_strength"],
         "input_noise_std": time_series["input_noise_std"],
     }
     if input_gene_ids is not None:
@@ -743,11 +777,6 @@ def build_matlab_request(
         path = raw_dir / "matlab_input_perturbation_matrix.tsv"
         write_matrix(path, perturbation_matrix)
         payload["perturbation_matrix_path"] = path.as_posix()
-    if mode == "bulk_time_series":
-        vector, _ = build_time_series_vector(params)
-        path = raw_dir / "matlab_input_time_series_perturbation_vector.tsv"
-        write_matrix(path, vector)
-        payload["time_series_perturbation_vector_path"] = path.as_posix()
     return payload
 
 
@@ -874,15 +903,18 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("GeneSPIDER2 network matrix dimensions do not match public gene IDs.")
 
         if mode == "bulk_time_series":
-            _vector, columns = build_time_series_vector(params)
-            time_values = simts_time_grid(network_matrix, len(columns))
-            write_time_grid(matlab_out_dir / "time_grid.tsv", columns, time_values)
+            columns = [f"timepoint_{idx:03d}" for idx in range(params["time_series"]["time_points"] + 1)]
+            native_vector = read_matrix(matlab_out_dir / "time_series_perturbation_vector.tsv")
+            selected_gene = validate_time_series_output(expression, params, native_vector)
+            time_values = read_native_time_grid(matlab_out_dir / "time_grid.tsv", columns)
+            target = genes[selected_gene - 1]
+            intervention = "knockdown" if params["time_series"]["perturbation_strength"] < 0 else "overexpression"
             column_metadata = [
                 ColumnMeta(
                     column=column,
-                    condition=f"knockdown_{genes[params['time_series']['perturbed_gene_index'] - 1]}",
-                    perturbation="knockdown",
-                    target=genes[params["time_series"]["perturbed_gene_index"] - 1],
+                    condition=f"{intervention}_{target}",
+                    perturbation=intervention,
+                    target=target,
                     dose=abs(float(params["time_series"]["perturbation_strength"])),
                     timepoint=time_values[idx],
                     replicate="r1",

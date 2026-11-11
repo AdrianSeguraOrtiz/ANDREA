@@ -54,15 +54,32 @@ switch mode
         save(fullfile(output_dir, 'bulk_perturbational_raw.mat'), 'A', 'P', 'X', 'E', 'stdE', 'Y');
 
     case 'bulk_time_series'
-        p = readmatrix(char(request.time_series_perturbation_vector_path), 'FileType', 'text', 'Delimiter', '\t');
-        L = datastruct.simts( ...
-            A, p, ...
-            double(request.time_points), ...
-            double(request.input_noise_std), ...
-            false);
+        selected_gene = double(request.perturbed_gene_index);
+        if selected_gene == 0
+            outgoing = A ~= 0;
+            outgoing(1:size(A, 1) + 1:end) = false;
+            [degree, selected_gene] = max(sum(outgoing, 1));
+            if degree == 0
+                error('ANDREA:GeneSPIDER2:NoRegulators', ...
+                    'Automatic perturbation selection requires a gene with an outgoing regulatory edge.');
+            end
+        end
+        p = zeros(size(A, 1), 1);
+        p(selected_gene) = double(request.perturbation_strength);
+        [L, timestep] = simulate_time_series( ...
+            A, p, double(request.time_points), double(request.input_noise_std));
+        time_values = (0:double(request.time_points)) * timestep;
+        time_file = fopen(fullfile(output_dir, 'time_grid.tsv'), 'w');
+        if time_file < 0
+            error('Cannot open the native time grid for writing.');
+        end
+        time_cleanup = onCleanup(@() fclose(time_file));
+        fprintf(time_file, 'column\ttimepoint\n');
+        fprintf(time_file, 'timepoint_%03d\t%.17g\n', [0:double(request.time_points); time_values]);
+        clear time_cleanup;
         writematrix(p, fullfile(output_dir, 'time_series_perturbation_vector.tsv'), 'FileType', 'text', 'Delimiter', '\t');
         writematrix(L, fullfile(output_dir, 'expression_matrix.tsv'), 'FileType', 'text', 'Delimiter', '\t');
-        save(fullfile(output_dir, 'bulk_time_series_raw.mat'), 'A', 'p', 'L');
+        save(fullfile(output_dir, 'bulk_time_series_raw.mat'), 'A', 'p', 'L', 'timestep', 'time_values', 'selected_gene');
 
     case 'single_cell_perturbational'
         P = readmatrix(char(request.perturbation_matrix_path), 'FileType', 'text', 'Delimiter', '\t');
@@ -95,7 +112,37 @@ session_info = fopen(fullfile(output_dir, 'matlab_session_info.txt'), 'w');
 fprintf(session_info, 'matlab_version=%s\n', version);
 fprintf(session_info, 'genespider_home=%s\n', genespider_home);
 fprintf(session_info, 'mode=%s\n', mode);
+if strcmp(mode, 'bulk_time_series')
+    fprintf(session_info, 'time_integrator=forward_euler\n');
+    fprintf(session_info, 'time_step=%.17g\n', timestep);
+    fprintf(session_info, 'perturbed_gene_index=%d\n', selected_gene);
+end
 fclose(session_info);
+end
+
+function [L, timestep] = simulate_time_series(A, p, time_points, input_noise_std)
+% Preserve the pinned simts linear dynamics and noise draws. Its original
+% 0.1*min(abs(eig(A))) freezes singular networks; use a positive rate-scaled
+% step instead. This does not stabilize or otherwise change the network A.
+rate_scale = norm(A, inf);
+if ~isfinite(rate_scale)
+    error('ANDREA:GeneSPIDER2:InvalidRates', 'Network rates must be finite.');
+end
+timestep = 0.1 / max(rate_scale, 1);
+if ~isfinite(timestep) || timestep <= 0
+    error('ANDREA:GeneSPIDER2:InvalidTimeStep', 'Network rates do not permit a finite positive time step.');
+end
+x = zeros(size(A, 1), 1);
+L = zeros(size(A, 1), time_points + 1);
+for t = 1:time_points
+    dx = A * x + p + input_noise_std .* randn(size(p));
+    x = x + dx * timestep;
+    if any(~isfinite(x))
+        error('ANDREA:GeneSPIDER2:NonfiniteTrajectory', ...
+            'The requested linear dynamics overflowed; reduce the network rates or simulation length.');
+    end
+    L(:, t + 1) = x;
+end
 end
 
 function A = resolve_network(request)

@@ -8,7 +8,7 @@
   ],
   "first_author": "Mateusz Garbulowski",
   "year": 2024,
-  "simulation_summary": "Uses the GeneSPIDER2 MATLAB API for signed network generation, linear bulk perturbation responses, time series, and single-cell count or fold-change simulation. Group truth repeats the fixed global network under wrapper-derived expression clusters; it is not native group-specific rewiring. Execution uses a precompiled MATLAB Runtime application.",
+  "simulation_summary": "Uses the GeneSPIDER2 MATLAB API for signed network generation, linear bulk perturbation responses and single-cell count or fold-change simulation. Time series preserve its linear dynamics with a corrected rate-scaled Euler step and export the actual MATLAB time grid. Group truth repeats the fixed global network under wrapper-derived expression clusters; it is not native group-specific rewiring. Execution uses a precompiled MATLAB Runtime application.",
   "simulation_keywords": [
     "bulk",
     "scrna",
@@ -41,6 +41,22 @@
     ]
   },
   "compatibility_rules": [
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "data_axes.experimental_design",
+          "op": "eq",
+          "value": "time_series"
+        },
+        {
+          "field": "param.time_series.perturbation_strength",
+          "op": "eq",
+          "value": 0
+        }
+      ],
+      "message": "A perturbation time course requires nonzero time_series.perturbation_strength."
+    },
     {
       "action": "block",
       "conditions": [
@@ -362,31 +378,31 @@
       "required": false,
       "default": {
         "time_points": 20,
-        "perturbed_gene_index": 1,
+        "perturbed_gene_index": 0,
         "perturbation_strength": -1.0,
         "input_noise_std": 0.0
       },
-      "description": "Options for datastruct.simts bulk time-series simulations.",
+      "description": "Bulk time-series controls for the pinned simts linear model, x_next = x + dt*(A*x + p + input_noise_std*randn). ANDREA corrects the upstream step that collapses on singular networks: dt=0.1/max(norm(A,inf),1). The unchanged network is not automatically stabilized. Coordinates are exported by the MATLAB calculation and expressed in model_time units. Nonfinite or entirely constant trajectories are rejected.",
       "properties": {
         "time_points": {
           "type": "int",
           "required": false,
           "default": 20,
           "min": 1,
-          "description": "Maps to datastruct.simts tids. The wrapper exports the initial state plus tids simulated time points."
+          "description": "Number of Euler updates, preserving the native simts tids meaning. The wrapper exports the zero initial state plus this many simulated time points."
         },
         "perturbed_gene_index": {
           "type": "int",
           "required": false,
-          "default": 1,
-          "min": 1,
-          "description": "One-based gene index whose perturbation vector entry is set for datastruct.simts."
+          "default": 0,
+          "min": 0,
+          "description": "Zero selects the gene with the most outgoing non-self regulatory edges, breaking ties by lowest expression-gene index; a network without such edges cannot use automatic selection. A positive one-based index always selects exactly that gene, including disconnected genes. The selected gene and native perturbation vector are recorded in output metadata and provenance."
         },
         "perturbation_strength": {
           "type": "float",
           "required": false,
           "default": -1.0,
-          "description": "Value assigned to the selected entry of the simts perturbation vector p."
+          "description": "Nonzero value assigned to the selected entry of perturbation vector p. Negative values describe knockdown and positive values overexpression."
         },
         "input_noise_std": {
           "type": "float",
@@ -631,14 +647,14 @@
             "network_source=scalefree2 calls datastruct.scalefree2(...).",
             "The CVX-backed large_scalefree/stabilize route is intentionally not exposed in the ANDREA runtime package.",
             "network_source=input_tsv loads regulatory_network into A(target, regulator).",
-            "The wrapper calls datastruct.simts(A, p, time_series.time_points, time_series.input_noise_std, false) with a one-gene perturbation vector p."
+            "The compiled entrypoint preserves the simts linear recurrence with dt=0.1/max(norm(A,inf),1), one resolved perturbation vector p, and a native-exported time grid; it does not modify or stabilize A."
           ],
           "generation": "The wrapper normalizes every non-zero non-diagonal A(target, regulator) entry into truth/networks.csv with context=global, source=regulator and target=target.",
           "score_semantics": "score is abs(A[target, regulator]); sign is + for positive activation effects and - for negative repression effects.",
           "limitations": [
             "The GRN is fixed across the simulated time course.",
             "Diagonal self-degradation/stability terms are excluded from public GRN truth.",
-            "simts models one perturbation vector over time and does not emit timepoint-specific rewiring.",
+            "The linear model uses one perturbation vector over time and does not emit timepoint-specific rewiring.",
             "Single-cell groups are deterministic wrapper k-means labels on generated expression, not the latent upstream n_clusts assignments. The same signed global matrix is repeated across these groups. Bulk responses and non-raw-count single-cell outputs may be signed fold changes, not non-negative count data."
           ]
         },
@@ -714,16 +730,15 @@
         {
           "artifact": "column_descriptors",
           "source_artifacts": [
-            "datastruct.simts time grid",
-            "time_series.time_points",
-            "network matrix eigenvalues"
+            "MATLAB time_grid.tsv and bulk_time_series_raw.mat time_values",
+            "time_series.time_points"
           ],
-          "method": "Recompute the native simts timestep tau*0.1 from min(abs(eig(A))) and emit the common column_descriptors.tsv with t0 and every simulated trajectory state, one constant intervention condition, and explicit model_time units. The same TSV declares sampling_design=longitudinal; its bulk/timepoints axes select the shared validator without any additional manifest object or GUI declaration. Include aligned perturbation type, public target gene, dose and control status in the same descriptor rows.",
+          "method": "Read the actual MATLAB-exported time grid and emit column_descriptors.tsv with the zero initial state and every simulated trajectory state, one constant intervention condition, and explicit model_time units. Preserve the native coordinates at round-trip precision. Include the actual selected public target gene, perturbation type, dose and control status; declare sampling_design=longitudinal without any additional manifest object or GUI declaration.",
           "assumptions": [
-            "The wrapper uses the same timestep formula as datastruct.simts."
+            "The compiled MATLAB entrypoint exports the exact grid it uses with the corrected rate-scaled Euler step."
           ],
           "limitations": [
-            "The upstream function returns expression states but not an explicit metadata table; the timepoint table is wrapper-derived.",
+            "The compiled entrypoint corrects the original simts numerical timestep while preserving the linear dynamics; it does not stabilize the network or change truth.",
             "This is one native simulated trajectory; model_time does not claim physical elapsed-time units."
           ],
           "implemented_in": "wrappers/simulation_data_tools/simulators/genespider2/run_simulator.py"
@@ -742,7 +757,7 @@
         {
           "id": "perturbation_vector",
           "kind": "matrix",
-          "description": "Perturbation vector p passed to datastruct.simts.",
+          "description": "Actual perturbation vector p used by the MATLAB linear time-series calculation, including the gene resolved by automatic selection.",
           "formats": [
             "mat",
             "tsv"
@@ -751,7 +766,7 @@
         {
           "id": "time_series_expression",
           "kind": "matrix",
-          "description": "Raw L matrix returned by datastruct.simts before ANDREA expression normalization.",
+          "description": "Raw L matrix produced by the corrected MATLAB linear time-series calculation before ANDREA expression normalization.",
           "formats": [
             "mat",
             "tsv"
@@ -760,7 +775,7 @@
         {
           "id": "time_grid",
           "kind": "table",
-          "description": "Wrapper-derived time grid matching datastruct.simts integration steps.",
+          "description": "Actual time coordinates exported by the MATLAB calculation that produced the expression states, including the initial timepoint.",
           "formats": [
             "tsv"
           ]
