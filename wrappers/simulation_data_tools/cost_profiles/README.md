@@ -222,14 +222,12 @@ of successful repetitions (minimum three); failures remain counted separately
 as `failed_repetitions` per resource for reliability review. The benchmark and
 extension runners retain their own conservative publication/reuse policies.
 
-Legacy single-size and diagonal profiles can pass schema, semantics and
-provenance while failing this stricter geometric acceptance. At the audited
-0.2.1 baseline, all eight simulator files retain at least one such incomplete
-profile; this is a calibration coverage pending state, not a finding that their
-stored measurements or JSON are invalid. Some custom-network profiles also
-need explicit fixed-axis metadata review. Do not relabel or overwrite them to
-make the check pass. A justified exception needs scientific evidence and a
-reviewed contract, followed by a suitable domain-specific coverage check.
+Single-size and diagonal profiles can pass schema, semantics and provenance
+while failing this stricter geometric acceptance. Custom-network profiles
+require explicit metadata for scientifically fixed axes. Do not relabel or
+overwrite measurements to make the check pass. A justified exception needs
+scientific evidence and a reviewed contract, followed by a suitable
+domain-specific coverage check.
 
 Independent prediction validation is a third outcome. Reserve new dimensions
 and workloads, freeze predictions/thresholds and the exact estimator/cost

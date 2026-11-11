@@ -92,34 +92,12 @@ wrapper tests. They cover the unified input contract and method branches.
 Static/unit checks and small functional smoke executions are distinct from
 biological validation and the user's GUI acceptance review.
 
-The final functional review on 2026-10-23 passed all 44 wrapper tests and all
-seven canonical Docker smoke variants, including the unmodified 1000-tree
-default. The reviewed image is
-`sha256:b6d951073becfc8e78a2a3626c6b94fb296b95d17eb14f1e7b31099132025e8a`;
-its wrapper and column parser hashes match the current sources. Four additional
-bounded RF fits (six genes, 32 trees) verified model export and a saturated
-integer `K` with a TF subset. Seed 17 produced identical VIM, network and quality
-outputs with one worker and two workers, including a repeated two-worker run;
-seed 18 changed the network. Actual worker reports showed one native-library
-thread per worker and the requested one/two-CPU and 2-GiB cgroup limits. These
-checks establish the tested runtime behavior, not determinism on every platform.
-
 Cost calibration uses `cost_profiles/dyngenie3.json`: 68 profiles in 20 branch
 families, 186 size points at each of six CPU/RAM assignments and three repeats
-(3,348 planned calibration executions). The unified-input campaign uses fresh
-measurements; invalidated evidence is not reused. Independent gene-interpolation
-checks are reserved separately. Accuracy remains pending those checks and is
-limited to the declared parameters and temporal geometry. No image publication
-is implied.
-
-On 2026-11-08 the shared driver's existing `--reuse-only` mode reconciled all
-68 profile fingerprints after the common cost executor's concurrency change.
-It used the existing sealed original sources and explicit executor review;
-neither the validator nor its identity checks were relaxed. Only the 68
-`profile_sha256` fields changed. All 3,348 complete observations, their original
-provenance, 1,116 aggregate points and 408 protected receipts remained identical.
-Strict provenance, full-attempt and calibration-coverage validation now passes
-68/68. No inference, image rebuild or new calibration was performed. Evidence
-is under `release-logs/dyngenie3-fingerprint-20261108/`. SWING and BiXGBoost
-retain their full declared calibration panels without an active cost model or
-running calibration.
+(3,348 calibration observations, aggregated into 1,116 points). The active
+`cost.json` contains the complete declared panel and preserves the original
+measurement provenance. Profile fingerprints reflect the common executor;
+reconciling executor identity does not replace measured timings or relax source
+validation. Independent gene-interpolation checks remain separate and pending.
+Coverage is limited to the declared parameters, inputs and resource strata;
+complete measurements do not establish universal estimation accuracy.

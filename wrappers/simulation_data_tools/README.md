@@ -197,5 +197,5 @@ within the declared domain and published states separately.
 
 Model datasets with `data_axes`, `truth_requirements` and `capabilities`.
 Keep reduced smoke parameters separate from actual public defaults. For bulk
-observed time, review the [temporal contract audit](../../docs/bulk-time-series-contract.md)
+observed time, review the [temporal input contract](../../docs/bulk-time-series-contract.md)
 before claiming representable series boundaries, units or longitudinal identity.

@@ -49,10 +49,9 @@ follow [the shared acceptance workflow](INTEGRATION_WORKFLOW.md), retain a
 predeclared independent-validation plan and receipts, and pass the
 `cost_structure`, `cost_domain` and `cost_predictions` gates separately.
 Historical 0.2.1 measurements retain their recorded scope; the new procedure
-does not retroactively certify their predictive accuracy. The new simulator
-geometry gate currently reports incomplete domains for all eight legacy
-simulators; see [the Osaka audit](osaka-integration-audit.md) for profile counts
-and pending work. This does not invalidate their structural/provenance results.
+does not retroactively certify their predictive accuracy. Check simulator
+geometry coverage for each profile independently: structural and provenance
+validation does not establish coverage of its intended input domain.
 Documentation and version-only changes do not invalidate a cost profile. Changing wrappers, method parameters or scientific inputs requires
 revalidation and, where affected, new calibration.
 

@@ -1,12 +1,9 @@
 # SWING integration decisions
 
-This document records the scientific contract and coverage of the pinned SWING
-integration. Installation and compatibility preparation live in `Dockerfile`
-and `run_tool.py`. The canonical ToolSpec and smoketest remain in their shared catalog/test
-locations. Cost calibration uses the shared cost-profile pipeline. Papers and the supplied upstream
-clone are read-only evidence; measurements and temporary preparation belong to
-the existing ignored `release-logs/` output. No per-tool integration dossier,
-requirements lock, Docker ignore file or duplicate ToolSpec is needed here.
+Installation and compatibility preparation live in `Dockerfile` and
+`run_tool.py`. The canonical ToolSpec, smoketest and cost recipe use their
+shared catalog/test locations. Papers and the supplied upstream clone are
+read-only evidence, not installation or runtime dependencies.
 
 ## Scientific evidence and implementation identity
 
@@ -162,8 +159,7 @@ optional diagnostic p-values are retained in raw evidence with a warning.
 In particular, ten-fold default alpha selection requires
 `n_series * window_width >= 20`; a small input does not silently reduce that
 default. Width1 is a valid upstream window size when the selected backend has
-enough pooled observations. The previous wrapper minimum of2 had no upstream
-justification and has been removed; the default width remains3.
+enough pooled observations. The default width remains3.
 
 ## Direction, sign, scores and lag evidence
 
@@ -260,16 +256,6 @@ supporting the actual10-fold alpha-selection default without changing its
 value. Its separate manifest and parameters distinguish that shape from the
 small canonical smoketest.
 
-The initial integration review passed 80 focused wrapper regressions and all 22 canonical
-Docker smoke variants under one assigned CPU and 2 GB RAM. Additional small
-checks exercised the original ten-fold/fifty-alpha CV selection with automatic
-null-alpha search, the one-predictor PLS permutation case, and RF seed/resource
-reproducibility. The same seed produced byte-identical canonical networks for
-repeated runs and one/two assigned threads; a different seed changed the result.
-The actual two-worker forest configuration and overlapping tree tasks were
-observed separately from the requested allocation. These checks do not measure
-CPU saturation, validate cost predictions or establish biological accuracy.
-
 Cost calibration is defined separately in the established shared
 `cost_profiles/swing.json` location and its measurements belong to ignored
 release outputs. A `cost.json` can only claim accuracy within its measured and
@@ -284,34 +270,12 @@ actual resource observations. The only wrapper source files are Dockerfile,
 run_tool.py and this document, beside the supplied papers and clone.
 
 
-## Performance correction, 2026-11-08
+The static-edge positional index avoids repeated full-table scans. Regression
+comparisons preserve every native reduction and sorting policy, including
+nonpositive, missing, self and TF-restricted edges, ordering, indices and ties.
+Timings from the earlier aggregation implementation do not describe this
+runtime and are not reused as current calibration.
 
-The long calibration was stopped before changing its image. All 3,538 real
-observations (3,423 OK and 115 timeout), raw outputs and provenance were checked
-before the correction; two interrupted fits produced no terminal result. Its
-old model was withdrawn because timings from that image cannot describe the
-corrected implementation. Obsolete model copies were subsequently removed;
-historical raw data remains diagnostic evidence outside the catalog.
-
-Most newly observed timeouts occurred during aggregation after all windows had
-been fitted. The pinned upstream static-edge routine filtered the complete edge
-table for each possible edge. The wrapper's hash-guarded preparation now builds
-one positional group index and leaves all score expressions untouched. Exact
-unit/replay comparisons cover 16 lag reductions, five sorting policies,
-nonpositive/missing/self/TF edges, ordering, indices, ties and canonical CSV.
-Normal forest fitting also avoids per-tree tracing; optional diagnostics remain
-available without changing public scientific parameters or defaults.
-
-The unpublished image keeps tag `1.0.0` and the upstream commit. Its immutable
-image ID and build context identify the corrected native runtime; historical
-wall times are not imported as its new calibration. Focused verification passes
-290 tests, including 194 SWING wrapper regressions. The performance experiment
-and the calibration withdrawal are recorded under
-`release-logs/swing-performance-20261108/`; pilot measurements do not count as
-catalog calibration and do not certify prediction accuracy.
-
-The reduced reference calibration and its partial model were stopped and
-removed at the user's direction. SWING has no active `cost.json`, running
-calibration or automatic restart. A future campaign must cover the unchanged
-full 77-profile/4,158-slot panel with the original 1,800-second native timeout;
-calibration is deferred until then.
+SWING has no active `cost.json`. Its full executable panel contains 77 profiles
+and 4,158 attempts, using the common executor and the 1,800-second per-attempt
+timeout. Calibration and independent prediction validation remain deferred.

@@ -12,6 +12,11 @@ a schema or runtime to make an obsolete example valid.
 Within the authorized scope, ask about material scientific ambiguity,
 inaccessible requirements or a decision that primary evidence cannot resolve.
 Shared behavior changes require the consultation described below.
+Carry forward capabilities the user has explicitly excluded from this project.
+An optional upstream feature does not reopen that scope for a later integration,
+even when existing metadata could represent it. Record it as excluded, not as
+pending generator or architecture work. If a new method requires that feature
+for ordinary inference, explain the conflict before widening the scope.
 Record a precise pending state
 when a gate cannot pass. Never invent capabilities, defaults or measurements.
 
@@ -44,8 +49,11 @@ Each normalized input has one stable meaning and InputSpec. Dataset selectors
 must not switch its required columns or create hidden schema profiles. Scientific
 metadata belongs in the files. GUI fields are justified by existing interface
 or compatibility decisions, not by duplicating metadata already supplied in an
-input or derivable from other selectors. Selectors may contextualize help; they
-must not reinterpret file contents to classify tools or reread files merely to
+input or derivable from other selectors. Infer-network uses the common Add Input
+picker and the required/optional/conditional relations declared by each ToolSpec.
+Do not insert extra-input rows or profile-specific explanatory panels when
+dataset selectors change. Selectors must not reinterpret file contents to
+classify tools or reread files merely to
 activate another input contract. Existing format, dimension and identifier checks
 remain valid; method-specific scientific checks belong to the requested run.
 

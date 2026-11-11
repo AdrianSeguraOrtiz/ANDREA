@@ -2,8 +2,33 @@
 
 ## Unreleased — Osaka integrations
 
+- Match inference and truth datasets by their mandatory content fingerprints.
+  Preserve different dataset IDs as provenance labels, allowing the existing
+  two-ZIP GUI workflow without manual renaming or an extra input file.
+
 ### Inference tools and normalized data
 
+- Integrate BINGO's pinned Gaussian-process MCMC implementation under Octave
+  through existing expression/descriptor inputs and catalog paths. Preserve
+  native defaults, observed irregular independent courses and fixed scientific
+  chain work; expose optional regulator and numeric covariate branches with
+  runtime validation. Deliberately exclude optional native KO/KD handling,
+  consistent with PFBNet. Reuse common examples and cost execution;
+  design calibration without measuring or publishing a cost model.
+
+- Correct GeneSPIDER2 time-series stepping on singular networks, export actual
+  MATLAB coordinates and make automatic perturbation selection explicit.
+  Recompile the runtime application and verify source/binary hashes during
+  image builds. Reject entirely degenerate simulator trajectories and block
+  NIMCE inputs with constant native copula blocks before inference.
+
+- Integrate NIMCE's pinned native MATLAB functions under Octave with the existing
+  expression/descriptor inputs, temporal-only observation selection, native
+  parameter warnings, observed progress and canonical directed confidence.
+  Reuse the shared temporal example and design its complete cost panel without
+  starting calibration. Keep the unpublished image at `1.0.0`.
+- Remove the bulk/timepoints-specific GUI banner and automatic descriptor-input
+  insertion. Use the existing Add Input picker and ToolSpec-derived requirements.
 - Integrate pinned dynGENIE3, SWING and BiXGBoost implementations through the
   standard wrapper, Docker, specification, smoke and fixture locations. Preserve
   native scientific defaults and document supported parameters, progress,
@@ -35,6 +60,11 @@
 
 ### Cost calibration and orchestration
 
+- Use the shared numeric ETA estimator for temporal tools, pooling compatible
+  profile measurements across genes, independent series, visits and stationary
+  samples. Retain calibrated interpolation only with measured geometric support;
+  label extrapolation explicitly and keep the ordinary parameter/input fallback.
+  Preserve all calibration measurements and provenance.
 - Keep declarative panels independent of host capacity. Add atomic shared CPU/RAM
   reservations, bounded concurrency within profiles, exact Docker resource
   limits and a single checkpoint writer to the common cost executor. Ordinary
@@ -73,6 +103,9 @@
 
 ### Integration procedure
 
+- Exercise the retained dynGENIE3 quality/one-row and SWING native-CV diagnostic
+  fixtures through opt-in pytest checks using the existing common Docker runner.
+  Keep method-specific scientific cases separate from the shared manual example.
 - Accept TXT papers and pinned upstream clones, keep evidence out of image
   contexts, and scaffold inactive candidates. Reuse the common scientific
   decision template and shared calibration tooling.

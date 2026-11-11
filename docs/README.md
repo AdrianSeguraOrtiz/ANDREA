@@ -14,8 +14,7 @@ GUI screens and catalogs.
 - [External Docker tools](external-docker-tools.md)
 - [Developer notes](development.md)
 - [Autonomous integration procedure and reusable prompts](INTEGRATION_WORKFLOW.md)
-- [Bulk observed-time contract audit](bulk-time-series-contract.md)
-- [Osaka procedure audit and pending gates](osaka-integration-audit.md)
+- [Bulk observed-time input contract](bulk-time-series-contract.md)
 - [Release notes and migration](changelog.md)
 - [Release checklist](release.md)
 
