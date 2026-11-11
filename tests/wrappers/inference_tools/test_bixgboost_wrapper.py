@@ -216,6 +216,30 @@ def test_invalid_temporal_geometry_rejects_locally(inputs, change, message):
         prepare(inputs)
 
 
+@pytest.mark.parametrize("step", [1.0, 1e-13])
+@pytest.mark.parametrize("duplicate_visit", [False, True])
+def test_every_observed_interval_is_positive_even_in_small_units(
+    inputs, step, duplicate_visit
+):
+    def change(rows):
+        for row in rows:
+            if row["observation_type"] == "time_series":
+                visit = int(row["column"][1:])
+                if duplicate_visit and visit == 2:
+                    visit = 1
+                row["timepoint"] = str(visit * step)
+
+    # Distinct observation IDs at the same later visit must not become valid
+    # through the ordinary absolute tolerance for regular spacing.
+    mutate_metadata(inputs[1], change)
+    if duplicate_visit:
+        with pytest.raises(ValueError, match="strictly increasing"):
+            prepare(inputs)
+    else:
+        _, _, resolved = prepare(inputs)
+        assert resolved["sampling_interval"] == step
+
+
 def test_unequal_series_length_rejects(inputs):
     root, extra, _ = inputs
     mutate_metadata(

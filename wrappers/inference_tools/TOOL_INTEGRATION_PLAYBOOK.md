@@ -124,6 +124,17 @@ calibration, independent accuracy or image publication. The inference smoke
 runner supports a `variants` array in its per-tool config; use variants for
 physical mode/input cases and test logical core orchestration separately.
 
+The common runner resolves each input first in `tests/fixtures/<tool_id>/`,
+then in the shared `tests/fixtures/` directory. Reuse common inputs when their
+scientific meaning and test geometry match; a specific regression case can need
+its own trajectories, identifiers or stationary observations. Every retained
+fixture must have an automated consumer or a documented user-facing purpose.
+For specialized input sets, use the existing `--fixtures-dir` override rather
+than a separate runner. Native Docker checks embedded in the pytest suite use
+the existing opt-in `ANDREA_RUN_DOCKER_SMOKETESTS=1`; direct runner invocations
+remain explicit native checks. Recording-model unit tests verify adaptation and
+errors, but do not replace native algorithm checks or timing measurements.
+
 See [cost_profiles/README.md](cost_profiles/README.md) for measured matrix,
 coverage/resume controls and independent prediction validation. Respect
 `runtime_resources.threading` when choosing the resource panel. Keep the same

@@ -3,16 +3,8 @@
 This integration mirrors the public `mainRun` workflow. Its standard wrapper
 files are `Dockerfile`, `run_tool.py` and this decision log. The supplied
 `papers/` and `repo/` remain read-only scientific evidence and are excluded from
-build contexts. The integration is active in the ordinary catalog following
-promotion on 2026-11-05. Candidate evidence, physical test reports and the
-promotion receipt remain under `release-logs/inference-bixgboost/`; the active
-catalog CLI run is retained under `release-logs/recovery-20261105/`.
-
-As reviewed on 2026-11-06, no BiXGBoost cost calibration has executed and no
-`cost.json` exists. Its proposed calibration queue was stopped before its first
-BiXGBoost run. All related PM2 entries and launch configurations are retired;
-independent prediction-accuracy checks are deferred. Functional fixture results
-below do not establish cost coverage, estimation accuracy or full GUI acceptance.
+build contexts. There is no active `cost.json`; calibration and independent
+prediction-accuracy checks remain deferred.
 
 ## Evidence and implementation identity
 
@@ -95,7 +87,8 @@ the ToolSpec minimum2 permits lag1 when pooled rows have sufficient variance.
 This parameter-dependent check occurs inside preparation for the requested
 execution, not during catalog classification.
 All courses must have equal `T` and one common positive regular sampling
-interval in the declared common unit. Series may have different absolute time
+interval in the declared common unit. Every interval must be strictly positive,
+independently of the regularity tolerance. Series may have different absolute time
 origins: the native kernel uses integer positions, not absolute timestamps, so
 the wrapper neither requires identical absolute grids nor shifts the supplied
 coordinates. Regularity uses the existing policy `math.isclose` with relative
@@ -234,41 +227,17 @@ target-level multiprocessing is introduced. Resource receipts distinguish the
 configured native control, actual fitted tree counts and observed pool state
 from assigned Docker quotas. They do not claim continuous use of every CPU.
 
-## Acceptance and costs
+## Verification and costs
 
-Unit coverage exercises source guards, native aggregation/lag semantics,
-parameter domains/defaults, mixed observation roles, series ordering and
-boundaries, shifted origins, geometry/variance failures, identifier round trips,
-resource mapping, intermediate progress and failure state. Docker functional,
-fresh-seed repeatability and selected core/CLI checks use the candidate image
-and the standard smoke matrix. Machine-generated receipts belong in the
-existing ignored campaign area and determine the final verified state.
+The standard wrapper/core tests and smoke matrix cover source guards, native
+lag and aggregation semantics, parameter domains, mixed observation roles,
+course boundaries, geometry and variance failures, identifier round trips,
+resource mapping and intermediate/failure progress. Numerical comparisons
+against the original source use only the documented API repairs and matched
+seed/resource controls; scores and training-error calculations remain unchanged.
+These functional checks do not establish biological or cost-prediction accuracy.
 
-Functional verification on 2026-10-23 used immutable image
-`sha256:9fa1185f2d73bb2ac0efa873b8b9a881cfda3fb99416a3389eef0f850639b9aa`:
-six standard Docker variants, eleven physical acceptance cases and the complete
-CLI pipeline passed. An independent execution of the original BiXGBoost source
-with only the documented API repairs and matching seed/resources reproduced
-all three score columns and every model's training error exactly on the tiny
-fixture (maximum absolute score difference0). Repeated seeds and changed unused
-stationary values preserved the network; changing the seed changed it. With
-two allotted Docker CPUs, model `nthread` and the native XGBoost OpenMP pool
-were both2 while BLAS pools stayed1. Docker inspection verified CPU/RAM limits;
-the wrapper's optional cgroup-v2 observations were empty on this cgroup-v1 host.
-An isolated candidate GUI showed the catalog entry, parameters and file contract
-without running inference. This is not an active-catalog browser inference test.
-The ordinary active-catalog CLI did complete a small fixture on 2026-11-05.
-These checks establish the tested functional behavior and environment, not
-biological accuracy, cost accuracy or acceptance of every GUI workflow.
-
-Activation completed on 2026-11-05 after preserving the preceding campaign's
-exact measured sources. Promotion checked source, image and destination hashes,
-copied the standard integration files and added the central template-map entry.
-The promotion receipt records those historical bytes. This 2026-11-06 editorial
-status correction changes neither the native wrapper nor its Docker inputs.
-
-Cost calibration is not scheduled or running after the 2026-11-06 cleanup.
-There is no guessed `cost.json`. The registered recipe at
+The registered recipe at
 `wrappers/inference_tools/cost_profiles/bixgboost.json` is a prospective panel:
 27 profiles in11 families,81 registered points per resource stratum, and
 CPU counts1/2/4 crossed with RAM limits8/32GiB and three repetitions, giving
@@ -295,5 +264,4 @@ criteria must be frozen before collecting those measurements. Registered
 parameter values and temporal coordinates define the intended finite domain;
 they do not establish universal accuracy, arbitrary parameter interpolation or
 coverage of unmeasured combinations. No cost calibration or held-out timing has
-been executed for BiXGBoost; the planned 1,458-run calibration was stopped
-before the first BiXGBoost fit.
+been executed for BiXGBoost.

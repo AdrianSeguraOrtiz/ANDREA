@@ -69,7 +69,8 @@ accepted. Every expression column still needs exactly one descriptor.
 
 Each independent course identifies one condition and biological replicate.
 Courses require equal length `T > k`, strictly increasing regular observed times
-and a common positive sampling interval in a common unit. Origins may differ.
+and a common positive sampling interval in a common unit. Every interval must
+be strictly positive, independently of the regularity tolerance. Origins may differ.
 Courses are sorted and accumulated separately before pooling, so no window
 crosses a biological series boundary. There are `S*(T-k)` effective training
 rows; predictors are accumulated candidate genes, not `G*k` lag features.
@@ -198,35 +199,20 @@ before measurement. Complete outcome coverage is separate from prediction
 accuracy. Timeouts are attempted terminal outcomes, not successful numerical
 support, and should never be relabeled as measured finite runtimes.
 
-## Current verification and limits
+## Verification
 
-The dedicated tests exercise parameter domains, exact ID joins and TF ordering,
-series boundaries, geometry rejection, unused stationary/technical observations,
-float32 arithmetic domains, native source guards, original 3-course/1484-gene
-accumulation equivalence, generalized geometry, exact predictor/label values,
+The dedicated wrapper/core tests cover parameter domains, exact ID joins and TF
+ordering, course boundaries, geometry rejection, unused stationary/technical
+observations, float32 arithmetic, native source guards, the original
+3-course/1484-gene accumulation, generalized geometry, predictor/label values,
 resource mappings, fit counts, progress failure paths and canonical export.
-The cost-panel tests resolve all 40 profiles through existing machinery and
-materialize the largest gene size in each branch without fitting any model.
-The 113 dedicated wrapper/core/panel tests pass; the selected shared catalog,
-profile, smoke-configuration, thread and seed regression suite passes 67 tests
-with one optional-dependency skip.
-The normal catalog/preflight/plan/GUI-bootstrap tests exercise standard
-eligibility, warning/block, runtime mounts and missing-cost behavior.
+Panel tests resolve the full declarative design through the common machinery
+without fitting models. Catalog and planner tests exercise the standard
+eligibility rules, runtime mounts and missing-cost behavior.
 
-The current local image passes all seven common-runner smoke cases: published
-defaults, k=1, k=4, alpha=0, alpha=1, seed=17 and optional TF restriction. Two
-additional bounded native comparisons (all genes/seed0/thread1 and TF prefix/
-seed17/threads2) produce canonical network bytes exactly equal to the original
-E. coli implementation, with only its fixed gene count, NumPy scalar API and
-explicit reproducibility/resource controls adapted in the independent harness.
-All six target fits complete and all six stationary fixture columns remain
-unused in both comparisons. The local 1.0.0 image embeds the current wrapper and
-shared metadata module; it is not published by these checks.
-The current ordinary browser workflow also reaches READY/100 percent and Results
-Explorer with no variant selector, using reduced functional rounds and no KO
-input. This verifies interaction and output handoff, not runtime prediction.
-
-Historical acceptance evidence for the earlier broader scope is not evidence
-that the removed KO workflow remains supported. Functional smoke durations are
-not calibration measurements or runtime prediction validation. No full cost or
-universal predictive-accuracy claim is made while the panel remains unexecuted.
+The shared smoke runner covers native defaults, accumulation order, both decay
+endpoints, seed control and TF restriction. Native equivalence comparisons use
+the original E. coli implementation with only its fixed dimensions, NumPy API
+and explicit seed/thread controls adapted; they preserve native scores and
+canonical export. Reduced functional fixtures are not calibration measurements
+or biological-accuracy validation.

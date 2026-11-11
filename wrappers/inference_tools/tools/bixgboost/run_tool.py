@@ -394,6 +394,7 @@ def prepare_series(matrix, columns, extra_dir, timelag):
             or interval <= 0
             or any(
                 not math.isfinite(float(value))
+                or value <= 0
                 or not math.isclose(float(value), interval, rel_tol=1e-9, abs_tol=1e-12)
                 for value in intervals
             )

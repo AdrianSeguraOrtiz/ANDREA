@@ -302,6 +302,29 @@ def test_invalid_temporal_geometry_is_rejected_by_requested_run(inputs, change):
         prepared(inputs)
 
 
+@pytest.mark.parametrize("step", [1.0, 1e-13])
+@pytest.mark.parametrize("duplicate_visit", [False, True])
+def test_every_observed_interval_is_positive_even_in_small_units(
+    inputs, step, duplicate_visit
+):
+    def change(rows):
+        for row in rows:
+            if row["observation_type"] == "time_series":
+                visit = int(row["column"][1:])
+                if duplicate_visit and visit == 2:
+                    visit = 1
+                row["timepoint"] = str(visit * step)
+
+    # Distinct observation IDs at the same later visit must not become valid
+    # through the ordinary absolute tolerance for regular spacing.
+    mutate_table(inputs[1] / "column_descriptors.tsv", change)
+    if duplicate_visit:
+        with pytest.raises(ValueError, match="strictly increasing"):
+            prepared(inputs)
+    else:
+        assert prepared(inputs)["sampling_interval"] == step
+
+
 def test_lag_requires_more_observed_timepoints_than_k(inputs):
     with pytest.raises(ValueError):
         prepared(inputs, k=6)
