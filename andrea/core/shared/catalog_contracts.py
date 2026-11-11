@@ -31,9 +31,7 @@ SIMULATION_EXTRA_IDS = frozenset(
         "pseudotime",
         "prior_grn",
         "prior_grn_by_group",
-        "replicates",
         "spatial_coordinates",
         "tf_list",
-        "timepoints",
     }
 )

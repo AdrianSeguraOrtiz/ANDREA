@@ -23,9 +23,13 @@ class StableInputContractTests(unittest.TestCase):
         self.assertNotIn("profiles", metadata)
         for field in ("description", "example", "required_columns", "column_types", "min_columns"):
             self.assertEqual(metadata[field], spec[field])
+        self.assertEqual(
+            {tool["tool_id"] for tool in metadata["used_by"]["required"]},
+            {"dyngenie3", "swing", "bixgboost", "pfbnet", "nimce", "bingo"},
+        )
 
     @unittest.skipIf(shutil.which("node") is None, "Node.js unavailable")
-    def test_axes_change_only_contextual_help_and_leave_contract_and_validation_unchanged(self):
+    def test_axes_do_not_add_inputs_or_change_contract_and_validation(self):
         code = r"""
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const cache = new Map();
@@ -49,12 +53,9 @@ function assert(value, message) { if (!value) throw Error(message); }
     value: id === "column-kind" ? "cells" : "scrna",
     addEventListener: (name, callback) => {callbacks[id]=callback;},
   }]));
-  let hidden = true;
-  const help = {classList: {toggle: (_, value) => { hidden = value; }}};
-  const row = {querySelector: selector => selector === ".extra-key" ? {value: "column_descriptors"} : null};
   global.document = {
-    getElementById: id => axes[id] || (id === "bulk-temporal-help" ? help : null),
-    querySelectorAll: selector => selector === ".extra-row" ? [row] : [],
+    getElementById: id => axes[id] || null,
+    querySelectorAll: () => [],
   };
   const module = await load(process.argv[1]);
   await module.evaluate();
@@ -74,9 +75,10 @@ function assert(value, message) { if (!value) throw Error(message); }
     axes["column-kind"].value = bulk ? "timepoints" : "cells";
     axes["expression-profile"].value = bulk ? "bulk" : "scrna";
     const previousReads = reads;
-    callbacks["expression-profile"]();
+    callbacks["column-kind"]?.();
+    callbacks["expression-profile"]?.();
     assert(reads === previousReads, "Changing selectors reread input contents");
-    assert(hidden === !bulk, "Contextual help does not follow selected axes");
+    assert(module.namespace.getExtraRows().length === 0, "Changing selectors added an input");
     assert(validation.getExtraMeta("column_descriptors") === original, "Changing selectors projected a different contract");
     assert(JSON.stringify(original) === originalJSON, "Changing selectors mutated the canonical contract");
     await validation.validateOptionalFile(file(generic), "column_descriptors");

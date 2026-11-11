@@ -5,10 +5,28 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from andrea.core.shared.catalog_contracts import SIMULATION_EXTRA_IDS
 from andrea.core.shared.input_specs import load_input_specs
 from andrea.core.shared.input_validation import validate_tsv_file_with_spec
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def test_simulation_extra_registry_matches_public_contracts():
+    schemas = ROOT / "andrea/catalog_simulation_data_tools/schemas"
+    contracts = (
+        ("scenario-request.schema.json", ("properties", "requested_extras", "items", "enum")),
+        ("simulation-plan.schema.json", ("properties", "requested_extras", "items", "enum")),
+        ("simulation-plan.schema.json", ("properties", "effective_extras", "items", "enum")),
+        ("simulatorspec.schema.json", ("$defs", "extra_key", "enum")),
+        ("simulator-output-manifest.schema.json", ("properties", "extras", "properties")),
+    )
+    for filename, keys in contracts:
+        declared = json.loads((schemas / filename).read_text())
+        for key in keys:
+            declared = declared[key]
+        assert set(declared) == SIMULATION_EXTRA_IDS, filename
+    assert SIMULATION_EXTRA_IDS <= set(load_input_specs())
 
 
 def test_input_specs_have_one_stable_contract():

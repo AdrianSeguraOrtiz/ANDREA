@@ -35,10 +35,8 @@ andrea/catalog_inference_tools/
     pseudotime.json
     prior_grn.json
     prior_grn_by_group.json
-    replicates.json
     terms_of_interest.json
     tf_list.json
-    timepoints.json
   tools/
     <tool_id>/
       toolspec.json

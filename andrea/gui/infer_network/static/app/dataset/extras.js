@@ -2,25 +2,12 @@ import { $, formatBytes } from "../core/dom.js";
 import { pushToast } from "../ui/toasts.js";
 import { buildInfoTooltip, readHelpPayload, showInfoTooltip } from "../ui/popovers.js";
 import { state } from "../core/state.js";
-import { getExtraMeta, isBulkTemporalDataset, setStatusBadge, validateOptionalFile } from "./validation.js";
+import { getExtraMeta, setStatusBadge, validateOptionalFile } from "./validation.js";
 
 let onDatasetChangedFn = null;
 
 export function initExtras({ onDatasetChanged }) {
   onDatasetChangedFn = onDatasetChanged;
-  for (const id of ["column-kind", "expression-profile"]) {
-    $(id)?.addEventListener("change", () => syncDatasetInputHelp());
-  }
-}
-
-export function syncDatasetInputHelp() {
-  const active = isBulkTemporalDataset();
-  $("bulk-temporal-help")?.classList.toggle("hidden", !active);
-  if (active && listExtraKeys().includes("column_descriptors")
-      && !listAddedExtraKeys().has("column_descriptors")) {
-    addOptionalExtraRow("column_descriptors");
-  }
-  notifyDatasetChanged();
 }
 
 function notifyDatasetChanged() {
