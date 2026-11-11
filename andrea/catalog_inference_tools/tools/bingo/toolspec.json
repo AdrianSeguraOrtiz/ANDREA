@@ -1,0 +1,324 @@
+{
+  "schema_version": "1.0",
+  "id": "bingo",
+  "name": "BINGO",
+  "publication": [
+    "https://doi.org/10.1038/s41467-020-17217-1"
+  ],
+  "first_author": "Atte Aalto",
+  "year": 2020,
+  "method_summary": "BINGO infers directed gene interactions by MCMC sampling of continuous-time Gaussian-process dynamical models and latent expression trajectories. It pools independent longitudinal courses with irregular sampling and unequal lengths; unsigned edge weights are native posterior inclusion frequencies, conditional on the model and finite-chain sampling.",
+  "method_family": "regression",
+  "method_keywords": [
+    "gaussian_process",
+    "dynamical_model",
+    "bayesian_inference",
+    "mcmc",
+    "posterior_probability",
+    "observed_time_series",
+    "bulk"
+  ],
+  "implementation_url": "https://github.com/AtteAalto/BINGO",
+  "docker_image": "adriansegura99/inference-tools_bingo:1.0.0",
+  "execution_capabilities": [
+    "global"
+  ],
+  "runtime_resources": {
+    "threading": {
+      "supported": true,
+      "default_threads": 1,
+      "max_threads": 128,
+      "upstream_mapping": "Independent-chain parallelization follows the upstream documented pattern. workers=min(chains,assigned threads); each Octave worker receives floor(assigned threads/workers) BLAS/OpenMP threads before initialization, within the pinned OpenBLAS maximum of 128. chains is fixed by the scientific request, so resource changes do not create extra MCMC samples. Workers collect per-chain counts, seeds, diagnostics and native resource receipts; results are pooled deterministically in chain order. The parent Python adapter keeps NumPy BLAS serial."
+    }
+  },
+  "accepts": [
+    "timepoints"
+  ],
+  "assumes": "bulk_specific",
+  "temporal_requirements": {
+    "required": true,
+    "sampling_designs": [
+      "longitudinal"
+    ],
+    "min_timepoints_per_series": 2,
+    "require_regular_sampling": false,
+    "require_aligned_timepoints": false,
+    "observation_types": [
+      "time_series"
+    ],
+    "technical_replicates": "reject"
+  },
+  "taxonomic_scope": {
+    "allowed_groups": [
+      "animal",
+      "plant",
+      "fungi",
+      "bacteria",
+      "archaea",
+      "protist",
+      "viral",
+      "synthetic",
+      "unknown"
+    ],
+    "supported_species": []
+  },
+  "compatibility_rules": [
+    {
+      "conditions": [
+        {
+          "field": "dataset.expression.genes",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "action": "block",
+      "message": "BINGO requires at least two expression genes."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.Theur",
+          "op": "ne",
+          "value": 1
+        }
+      ],
+      "action": "warn",
+      "message": "Theur differs from 1: this is the upstream heuristic tempered sampler, not exact sampling from the specified posterior."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.its",
+          "op": "lt",
+          "value": 50000
+        }
+      ],
+      "action": "warn",
+      "message": "The requested per-chain retained phase is below the upstream recommendation of 50000 iterations (5000 samples after fixed thinning). Completion does not establish MCMC convergence."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.burn_in",
+          "op": "eq",
+          "value": 0
+        }
+      ],
+      "action": "warn",
+      "message": "Burn-in is explicitly disabled. Initial-state effects can dominate short MCMC runs."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.etraj",
+          "op": "lt",
+          "value": 0.05
+        }
+      ],
+      "action": "warn",
+      "message": "etraj is below the upstream recommended minimum of 0.05; a high acceptance rate alone does not establish effective MCMC exploration."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.nstep",
+          "op": "eq",
+          "value": 1
+        }
+      ],
+      "action": "warn",
+      "message": "nstep=1 selects the native discrete-time GPDM limit instead of a finer latent trajectory between observations."
+    }
+  ],
+  "extra_inputs": {
+    "required": [
+      {
+        "input": "column_descriptors",
+        "usage": "Exact metadata row per expression column. Select temporal observations, retain distinct biological courses, and pass observed coordinates directly to native data.ts/data.Tsam. Irregular sampling and unequal course lengths are accepted, with at least two increasing finite times per course and a consistent observed-time unit. Stationary observations are excluded and recorded. Selected observations require one technical measurement. Optional explicitly selected numeric descriptor fields map to native external inputs. Detailed validation occurs only for the requested run.",
+        "delivery": "runtime"
+      }
+    ],
+    "optional": [
+      {
+        "input": "tf_list",
+        "usage": "Optional exact expression-gene candidate regulator list. Native data.sure forbids outgoing gene-source links for non-TFs while retaining every expression gene as a target and internal self-link candidate when its source is allowed. This is a fitting restriction, not an output-only mask. The resulting native prior must leave a free candidate in each target row.",
+        "delivery": "runtime"
+      }
+    ]
+  },
+  "outputs": {
+    "directed": true,
+    "sign": "none",
+    "evidence": "association"
+  },
+  "progress": {
+    "kind": "task_partitions",
+    "note": "Observe completed native MCMC iterations in burn-in and retained phases for each fixed chain. Aggregate actual completed iterations across chains, with validation, initialization, sampling, export and completion stages. Counters reflect completed work, not convergence, elapsed-time fractions or ETA guarantees. Failed runs keep their last observed state and never report completion."
+  },
+  "params": {
+    "burn_in": {
+      "type": "int",
+      "required": false,
+      "default": 3000,
+      "description": "Discarded MCMC iterations per chain before collecting posterior samples. Native initializer default is 3000. Must be a multiple of 10; zero explicitly skips burn-in.",
+      "min": 0
+    },
+    "its": {
+      "type": "int",
+      "required": false,
+      "default": 10000,
+      "description": "Retained-phase MCMC iterations per chain, from BINGO_main.m. Must be a positive multiple of 10. Native thinning retains every tenth topology, so 10000 iterations collect 1000 samples per chain; upstream recommends at least 5000 collected samples. Short runs are functional checks, not convergence evidence.",
+      "min": 10
+    },
+    "nstep": {
+      "type": "int",
+      "required": false,
+      "default": 4,
+      "description": "Native discretization subdivisions per observed interval, initialized before latent trajectories are constructed. Default 4; 1 yields the source discrete-time GPDM limit. Does not resample or replace the observed input coordinates.",
+      "min": 1
+    },
+    "nr_pi": {
+      "type": "int",
+      "required": false,
+      "default": 50,
+      "description": "Native number of GP pseudoinputs, initialized before sampling. Default 50. More pseudoinputs increase approximation accuracy and matrix cost; no automatic data-dependent substitution.",
+      "min": 1
+    },
+    "Theur": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "description": "Native heuristic topology/hyperparameter temperature. Exactly 1 preserves the specified posterior target; every other positive value is a heuristic and emits a warning.",
+      "min": 0,
+      "exclusive_min": true
+    },
+    "link_pr": {
+      "type": "union",
+      "required": false,
+      "default": null,
+      "description": "Native prior odds p/(1-p), not probabilities or signed regulatory scores. Null preserves dynamic default 1/G, giving probability 1/(G+1). Accepts one positive finite scalar or a G-by-(G+U) matrix in expression target-row order, then expression-source order followed by external_input_columns order. Matrix dimensions are checked for the requested run.",
+      "oneOf": [
+        {
+          "type": "float",
+          "required": false,
+          "default": 0.1,
+          "description": "Strictly positive finite native prior odds p/(1-p).",
+          "min": 0,
+          "exclusive_min": true
+        },
+        {
+          "type": "array",
+          "required": false,
+          "default": [],
+          "description": "Explicit native target-by-source matrix of strictly positive finite prior odds.",
+          "items": {
+            "type": "array",
+            "required": false,
+            "default": [],
+            "description": "One target row, containing all expression sources followed by selected external inputs.",
+            "items": {
+              "type": "float",
+              "required": false,
+              "default": 0.1,
+              "description": "Strictly positive finite native prior odds p/(1-p).",
+              "min": 0,
+              "exclusive_min": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Use null for the native dynamic default; arbitrary objects are unsupported."
+        }
+      ]
+    },
+    "etraj": {
+      "type": "float",
+      "required": false,
+      "default": 0.1,
+      "description": "Crank-Nicolson trajectory step, finite in [0,1]. Actual pinned initializer default is 0.1, despite README stating 0.06. Zero freezes this proposal component; values below the author recommendation 0.05 emit a warning.",
+      "min": 0,
+      "max": 1
+    },
+    "egamma": {
+      "type": "float",
+      "required": false,
+      "default": 0.1,
+      "description": "Native GP magnitude proposal step, scaled by observed quadratic variation. Zero freezes this proposal component.",
+      "min": 0
+    },
+    "ea": {
+      "type": "float",
+      "required": false,
+      "default": 0.005,
+      "description": "Native degradation-mean proposal step. Zero freezes this proposal component.",
+      "min": 0
+    },
+    "eb": {
+      "type": "float",
+      "required": false,
+      "default": 0.005,
+      "description": "Native basal-transcription proposal step. Zero freezes this proposal component.",
+      "min": 0
+    },
+    "ebeta": {
+      "type": "float",
+      "required": false,
+      "default": 0.125,
+      "description": "Native relevance-parameter proposal step, constrained to [0,1] by sqrt(1-ebeta^2). Zero freezes this proposal component.",
+      "min": 0,
+      "max": 1
+    },
+    "er": {
+      "type": "float",
+      "required": false,
+      "default": 0.0001,
+      "description": "Native measurement-noise variance proposal step. Zero freezes this proposal component.",
+      "min": 0
+    },
+    "eq": {
+      "type": "float",
+      "required": false,
+      "default": 0.0002,
+      "description": "Native process-noise variance proposal step. Zero freezes this proposal component.",
+      "min": 0
+    },
+    "chains": {
+      "type": "int",
+      "required": false,
+      "default": 1,
+      "description": "Number of independent MCMC chains. Each receives burn_in and its iterations; pooled posterior equals summed link counts divided by total retained samples. This scientific work count is independent of assigned CPU resources. Upstream documents independent-chain parallelization.",
+      "min": 1
+    },
+    "external_input_columns": {
+      "type": "array",
+      "required": false,
+      "default": [],
+      "description": "Explicit names of existing numeric column_descriptors metadata columns to use as native external-input trajectories, including timepoint when deliberately modeling known time-dependent forcing f(x,t). Values must be finite for every selected temporal observation and have positive within-course variation or genuine between-course contrast. Input fields are used without inferred categories, guessed doses, implicit scaling or schema changes. Covariate-to-gene posterior effects remain auxiliary outputs.",
+      "items": {
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Name of an existing numeric descriptor field; exact and unique."
+      }
+    },
+    "seed": {
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "description": "ANDREA reproducibility control. Chain c uses rng((seed+c) mod 2^32, twister) before native initialization, with c starting at zero. Chain seeds and pooling order do not depend on CPU scheduling. Reproducibility applies to the tested pinned image and numeric environment.",
+      "min": 0,
+      "max": 4294967295
+    }
+  },
+  "artifacts_aux": [
+    {
+      "path_pattern": "provenance",
+      "kind": "dir",
+      "require_non_empty": true,
+      "description": "Native posterior inclusion matrix and summed counts; per-chain retained counts, states, trajectory posterior means, acceptance statistics, stdout and progress; selected/unused observations, optional TF/covariate mappings and external-input effects; source, patch, parameter, seed, input and resource receipts. These are method-specific informative outputs, not additional normalized file types."
+    }
+  ]
+}

@@ -1,0 +1,4510 @@
+{
+  "cost_relevant_params": [
+    "burn_in",
+    "its",
+    "nstep",
+    "nr_pi",
+    "Theur",
+    "link_pr",
+    "etraj",
+    "egamma",
+    "ea",
+    "eb",
+    "ebeta",
+    "er",
+    "eq",
+    "chains",
+    "external_input_columns"
+  ],
+  "column_kind": "timepoints",
+  "expression_profile": "bulk",
+  "temporal": {
+    "schema_version": "bulk-temporal/1",
+    "time_basis": "observed",
+    "time_unit": "hour",
+    "sampling_design": "longitudinal"
+  },
+  "profiles": [
+    {
+      "id": "global_defaults_regular_t4_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x4",
+        "100x4",
+        "200x4"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t4_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t8_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t8_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t16_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_regular_t16_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x64",
+        "100x64",
+        "200x64"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t4_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x4",
+        "100x4",
+        "200x4"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t4_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t8_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t8_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t16_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_defaults_irregular_t16_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x64",
+        "100x64",
+        "200x64"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t4_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x4",
+        "100x4",
+        "200x4"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t4_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t8_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t8_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t16_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_tf_list_regular_t16_s4",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x64",
+        "100x64",
+        "200x64"
+      ],
+      "temporal_fixture": {
+        "series_count": 4,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_0_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 0
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_0_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 0
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_0_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 0
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_1000_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 1000
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_1000_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 1000
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_1000_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 1000
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_6000_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 6000
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_6000_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 6000
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_burn_in_6000_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "burn_in": 6000
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_its_1000_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "its": 1000
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_its_1000_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "its": 1000
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_its_1000_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "its": 1000
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_its_50000_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "its": 50000
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_its_50000_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "its": 50000
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_its_50000_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "its": 50000
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_1_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 1
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_1_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 1
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_1_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 1
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_2_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 2
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_2_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 2
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_2_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 2
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_8_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 8
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_8_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 8
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nstep_8_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nstep": 8
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nr_pi_20_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nr_pi": 20
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nr_pi_20_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nr_pi": 20
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nr_pi_20_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nr_pi": 20
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nr_pi_100_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nr_pi": 100
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nr_pi_100_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nr_pi": 100
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_nr_pi_100_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "nr_pi": 100
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_Theur_1p5_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "Theur": 1.5
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_Theur_1p5_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "Theur": 1.5
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_Theur_1p5_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "Theur": 1.5
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_0p02_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": 0.02
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_0p02_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": 0.02
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_0p02_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": 0.02
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_0p2_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": 0.2
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_0p2_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": 0.2
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_0p2_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": 0.2
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_etraj_0p05_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "etraj": 0.05
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_etraj_0p05_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "etraj": 0.05
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_etraj_0p05_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "etraj": 0.05
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_etraj_0p2_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "etraj": 0.2
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_etraj_0p2_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "etraj": 0.2
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_etraj_0p2_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "etraj": 0.2
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_egamma_0p05_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "egamma": 0.05
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_egamma_0p05_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "egamma": 0.05
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_egamma_0p05_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "egamma": 0.05
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_egamma_0p2_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "egamma": 0.2
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_egamma_0p2_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "egamma": 0.2
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_egamma_0p2_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "egamma": 0.2
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ea_0p0025_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ea": 0.0025
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ea_0p0025_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ea": 0.0025
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ea_0p0025_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ea": 0.0025
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ea_0p01_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ea": 0.01
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ea_0p01_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ea": 0.01
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ea_0p01_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ea": 0.01
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eb_0p0025_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eb": 0.0025
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eb_0p0025_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eb": 0.0025
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eb_0p0025_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eb": 0.0025
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eb_0p01_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eb": 0.01
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eb_0p01_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eb": 0.01
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eb_0p01_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eb": 0.01
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ebeta_0p0625_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ebeta": 0.0625
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ebeta_0p0625_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ebeta": 0.0625
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ebeta_0p0625_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ebeta": 0.0625
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ebeta_0p25_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ebeta": 0.25
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ebeta_0p25_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ebeta": 0.25
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ebeta_0p25_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "ebeta": 0.25
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_er_0p00005_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "er": 5e-05
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_er_0p00005_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "er": 5e-05
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_er_0p00005_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "er": 5e-05
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_er_0p0002_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "er": 0.0002
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_er_0p0002_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "er": 0.0002
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_er_0p0002_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "er": 0.0002
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eq_0p0001_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eq": 0.0001
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eq_0p0001_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eq": 0.0001
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eq_0p0001_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eq": 0.0001
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eq_0p0004_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eq": 0.0004
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eq_0p0004_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eq": 0.0004
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_eq_0p0004_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "eq": 0.0004
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_chains_2_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "chains": 2
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_chains_2_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "chains": 2
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_chains_2_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "chains": 2
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_chains_4_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "chains": 4
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_chains_4_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "chains": 4
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_chains_4_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "chains": 4
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_external_timepoint_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "external_input_columns": [
+          "timepoint"
+        ]
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "notes": [
+        "The normalized observed timepoint is deliberately supplied as a continuous exogenous forcing signal for this functional cost branch. This is not an assumption that elapsed time is a regulator in biological data."
+      ]
+    },
+    {
+      "id": "global_external_timepoint_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "external_input_columns": [
+          "timepoint"
+        ]
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "notes": [
+        "The normalized observed timepoint is deliberately supplied as a continuous exogenous forcing signal for this functional cost branch. This is not an assumption that elapsed time is a regulator in biological data."
+      ]
+    },
+    {
+      "id": "global_external_timepoint_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "external_input_columns": [
+          "timepoint"
+        ]
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "notes": [
+        "The normalized observed timepoint is deliberately supplied as a continuous exogenous forcing signal for this functional cost branch. This is not an assumption that elapsed time is a regulator in biological data."
+      ]
+    },
+    {
+      "id": "global_external_timepoint_irregular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "external_input_columns": [
+          "timepoint"
+        ]
+      },
+      "sizes": [
+        "50x8",
+        "100x8",
+        "200x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      },
+      "notes": [
+        "The normalized observed timepoint is deliberately supplied as a continuous exogenous forcing signal for this functional cost branch. This is not an assumption that elapsed time is a regulator in biological data."
+      ]
+    },
+    {
+      "id": "global_external_timepoint_irregular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "external_input_columns": [
+          "timepoint"
+        ]
+      },
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      },
+      "notes": [
+        "The normalized observed timepoint is deliberately supplied as a continuous exogenous forcing signal for this functional cost branch. This is not an assumption that elapsed time is a regulator in biological data."
+      ]
+    },
+    {
+      "id": "global_external_timepoint_irregular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "external_input_columns": [
+          "timepoint"
+        ]
+      },
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "irregular"
+      },
+      "notes": [
+        "The normalized observed timepoint is deliberately supplied as a continuous exogenous forcing signal for this functional cost branch. This is not an assumption that elapsed time is a regulator in biological data."
+      ]
+    },
+    {
+      "id": "global_link_pr_matrix3_regular_t4_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": [
+          [
+            0.1,
+            0.05,
+            0.2
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.05,
+            0.2,
+            0.1
+          ]
+        ]
+      },
+      "sizes": [
+        "3x8"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 4,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_matrix3_regular_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": [
+          [
+            0.1,
+            0.05,
+            0.2
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.05,
+            0.2,
+            0.1
+          ]
+        ]
+      },
+      "sizes": [
+        "3x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_link_pr_matrix3_regular_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "link_pr": [
+          [
+            0.1,
+            0.05,
+            0.2
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.05,
+            0.2,
+            0.1
+          ]
+        ]
+      },
+      "sizes": [
+        "3x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    }
+  ],
+  "calibration_design": {
+    "version": 1,
+    "kind": "independent_temporal_grid_with_branch_growth",
+    "gene_levels": [
+      50,
+      100,
+      200
+    ],
+    "timepoints_per_series_levels": [
+      4,
+      8,
+      16
+    ],
+    "independent_series_levels": [
+      1,
+      2,
+      4
+    ],
+    "scientific_defaults": {
+      "burn_in": 3000,
+      "its": 10000,
+      "nstep": 4,
+      "nr_pi": 50,
+      "Theur": 1,
+      "link_pr": null,
+      "etraj": 0.1,
+      "egamma": 0.1,
+      "ea": 0.005,
+      "eb": 0.005,
+      "ebeta": 0.125,
+      "er": 0.0001,
+      "eq": 0.0002,
+      "seed": 0,
+      "chains": 1,
+      "external_input_columns": []
+    },
+    "fixed_model_parameters": {
+      "thinning_interval": 10,
+      "native_output_orientation": "target_by_source",
+      "score": "pooled_network_presence_count_divided_by_total_retained_samples",
+      "normalization": "native_divide_by_pooled_gene_range",
+      "prior_default": "link_pr=null defers to native odds 1 / number_of_expression_genes"
+    },
+    "default_input": {
+      "steady_state_samples": 0,
+      "sampling": "regular"
+    },
+    "resources": {
+      "threads": [
+        1,
+        2,
+        4
+      ],
+      "ram_gb": [
+        8,
+        32
+      ],
+      "strata_count": 6
+    },
+    "repetitions": 3,
+    "timeout_seconds": 1800,
+    "total_points_per_resource_stratum": 363,
+    "planned_calibration_runs": 6534,
+    "families": [
+      {
+        "id": "defaults",
+        "profile_ids": [
+          "global_defaults_regular_t4_s1",
+          "global_defaults_regular_t4_s2",
+          "global_defaults_regular_t4_s4",
+          "global_defaults_regular_t8_s1",
+          "global_defaults_regular_t8_s2",
+          "global_defaults_regular_t8_s4",
+          "global_defaults_regular_t16_s1",
+          "global_defaults_regular_t16_s2",
+          "global_defaults_regular_t16_s4",
+          "global_defaults_irregular_t4_s1",
+          "global_defaults_irregular_t4_s2",
+          "global_defaults_irregular_t4_s4",
+          "global_defaults_irregular_t8_s1",
+          "global_defaults_irregular_t8_s2",
+          "global_defaults_irregular_t8_s4",
+          "global_defaults_irregular_t16_s1",
+          "global_defaults_irregular_t16_s2",
+          "global_defaults_irregular_t16_s4"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            1,
+            2,
+            4
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular",
+            "irregular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "tf_list",
+        "profile_ids": [
+          "global_tf_list_regular_t4_s1",
+          "global_tf_list_regular_t4_s2",
+          "global_tf_list_regular_t4_s4",
+          "global_tf_list_regular_t8_s1",
+          "global_tf_list_regular_t8_s2",
+          "global_tf_list_regular_t8_s4",
+          "global_tf_list_regular_t16_s1",
+          "global_tf_list_regular_t16_s2",
+          "global_tf_list_regular_t16_s4"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [
+          "tf_list"
+        ],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            1,
+            2,
+            4
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "burn_in_0",
+        "profile_ids": [
+          "global_burn_in_0_regular_t4_s2",
+          "global_burn_in_0_regular_t8_s2",
+          "global_burn_in_0_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 0,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "burn_in_1000",
+        "profile_ids": [
+          "global_burn_in_1000_regular_t4_s2",
+          "global_burn_in_1000_regular_t8_s2",
+          "global_burn_in_1000_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 1000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "burn_in_6000",
+        "profile_ids": [
+          "global_burn_in_6000_regular_t4_s2",
+          "global_burn_in_6000_regular_t8_s2",
+          "global_burn_in_6000_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 6000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "its_1000",
+        "profile_ids": [
+          "global_its_1000_regular_t4_s2",
+          "global_its_1000_regular_t8_s2",
+          "global_its_1000_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 1000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "its_50000",
+        "profile_ids": [
+          "global_its_50000_regular_t4_s2",
+          "global_its_50000_regular_t8_s2",
+          "global_its_50000_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 50000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "nstep_1",
+        "profile_ids": [
+          "global_nstep_1_regular_t4_s2",
+          "global_nstep_1_regular_t8_s2",
+          "global_nstep_1_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 1,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "nstep_2",
+        "profile_ids": [
+          "global_nstep_2_regular_t4_s2",
+          "global_nstep_2_regular_t8_s2",
+          "global_nstep_2_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 2,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "nstep_8",
+        "profile_ids": [
+          "global_nstep_8_regular_t4_s2",
+          "global_nstep_8_regular_t8_s2",
+          "global_nstep_8_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 8,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "nr_pi_20",
+        "profile_ids": [
+          "global_nr_pi_20_regular_t4_s2",
+          "global_nr_pi_20_regular_t8_s2",
+          "global_nr_pi_20_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 20,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "nr_pi_100",
+        "profile_ids": [
+          "global_nr_pi_100_regular_t4_s2",
+          "global_nr_pi_100_regular_t8_s2",
+          "global_nr_pi_100_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 100,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "Theur_1p5",
+        "profile_ids": [
+          "global_Theur_1p5_regular_t4_s2",
+          "global_Theur_1p5_regular_t8_s2",
+          "global_Theur_1p5_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1.5,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "link_pr_0p02",
+        "profile_ids": [
+          "global_link_pr_0p02_regular_t4_s2",
+          "global_link_pr_0p02_regular_t8_s2",
+          "global_link_pr_0p02_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": 0.02,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "link_pr_0p2",
+        "profile_ids": [
+          "global_link_pr_0p2_regular_t4_s2",
+          "global_link_pr_0p2_regular_t8_s2",
+          "global_link_pr_0p2_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": 0.2,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "etraj_0p05",
+        "profile_ids": [
+          "global_etraj_0p05_regular_t4_s2",
+          "global_etraj_0p05_regular_t8_s2",
+          "global_etraj_0p05_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.05,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "etraj_0p2",
+        "profile_ids": [
+          "global_etraj_0p2_regular_t4_s2",
+          "global_etraj_0p2_regular_t8_s2",
+          "global_etraj_0p2_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.2,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "egamma_0p05",
+        "profile_ids": [
+          "global_egamma_0p05_regular_t4_s2",
+          "global_egamma_0p05_regular_t8_s2",
+          "global_egamma_0p05_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.05,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "egamma_0p2",
+        "profile_ids": [
+          "global_egamma_0p2_regular_t4_s2",
+          "global_egamma_0p2_regular_t8_s2",
+          "global_egamma_0p2_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.2,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "ea_0p0025",
+        "profile_ids": [
+          "global_ea_0p0025_regular_t4_s2",
+          "global_ea_0p0025_regular_t8_s2",
+          "global_ea_0p0025_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.0025,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "ea_0p01",
+        "profile_ids": [
+          "global_ea_0p01_regular_t4_s2",
+          "global_ea_0p01_regular_t8_s2",
+          "global_ea_0p01_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.01,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "eb_0p0025",
+        "profile_ids": [
+          "global_eb_0p0025_regular_t4_s2",
+          "global_eb_0p0025_regular_t8_s2",
+          "global_eb_0p0025_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.0025,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "eb_0p01",
+        "profile_ids": [
+          "global_eb_0p01_regular_t4_s2",
+          "global_eb_0p01_regular_t8_s2",
+          "global_eb_0p01_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.01,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "ebeta_0p0625",
+        "profile_ids": [
+          "global_ebeta_0p0625_regular_t4_s2",
+          "global_ebeta_0p0625_regular_t8_s2",
+          "global_ebeta_0p0625_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.0625,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "ebeta_0p25",
+        "profile_ids": [
+          "global_ebeta_0p25_regular_t4_s2",
+          "global_ebeta_0p25_regular_t8_s2",
+          "global_ebeta_0p25_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.25,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "er_0p00005",
+        "profile_ids": [
+          "global_er_0p00005_regular_t4_s2",
+          "global_er_0p00005_regular_t8_s2",
+          "global_er_0p00005_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 5e-05,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "er_0p0002",
+        "profile_ids": [
+          "global_er_0p0002_regular_t4_s2",
+          "global_er_0p0002_regular_t8_s2",
+          "global_er_0p0002_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0002,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "eq_0p0001",
+        "profile_ids": [
+          "global_eq_0p0001_regular_t4_s2",
+          "global_eq_0p0001_regular_t8_s2",
+          "global_eq_0p0001_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0001,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "eq_0p0004",
+        "profile_ids": [
+          "global_eq_0p0004_regular_t4_s2",
+          "global_eq_0p0004_regular_t8_s2",
+          "global_eq_0p0004_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0004,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "chains_2",
+        "profile_ids": [
+          "global_chains_2_regular_t4_s2",
+          "global_chains_2_regular_t8_s2",
+          "global_chains_2_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 2,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "chains_4",
+        "profile_ids": [
+          "global_chains_4_regular_t4_s2",
+          "global_chains_4_regular_t8_s2",
+          "global_chains_4_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 4,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "external_timepoint",
+        "profile_ids": [
+          "global_external_timepoint_regular_t4_s2",
+          "global_external_timepoint_regular_t8_s2",
+          "global_external_timepoint_regular_t16_s2",
+          "global_external_timepoint_irregular_t4_s2",
+          "global_external_timepoint_irregular_t8_s2",
+          "global_external_timepoint_irregular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": null,
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": [
+            "timepoint"
+          ]
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular",
+            "irregular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      },
+      {
+        "id": "link_pr_matrix3",
+        "profile_ids": [
+          "global_link_pr_matrix3_regular_t4_s2",
+          "global_link_pr_matrix3_regular_t8_s2",
+          "global_link_pr_matrix3_regular_t16_s2"
+        ],
+        "expected_params": {
+          "burn_in": 3000,
+          "its": 10000,
+          "nstep": 4,
+          "nr_pi": 50,
+          "Theur": 1,
+          "link_pr": [
+            [
+              0.1,
+              0.05,
+              0.2
+            ],
+            [
+              0.3,
+              0.1,
+              0.05
+            ],
+            [
+              0.05,
+              0.2,
+              0.1
+            ]
+          ],
+          "etraj": 0.1,
+          "egamma": 0.1,
+          "ea": 0.005,
+          "eb": 0.005,
+          "ebeta": 0.125,
+          "er": 0.0001,
+          "eq": 0.0002,
+          "seed": 0,
+          "chains": 1,
+          "external_input_columns": []
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            3
+          ],
+          "timepoints_per_series": [
+            4,
+            8,
+            16
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Finite crossed gene/visit/course coordinates at the specified exact parameter and input branch. Values not listed, parameter interactions, alternate expression distributions and prediction accuracy are not certified."
+      }
+    ],
+    "excluded_measurement_axes": {
+      "steady_state_samples": "BINGO selects only time_series. Stationary columns are excluded before native scaling and fitting and do not change effective scientific input dimensions; wrapper tests check their exclusion separately.",
+      "ragged_courses": "Unequal native course lengths are admitted functional inputs, but the current common finite panel represents one visits-per-series value. No unmeasured ragged geometry is certified.",
+      "matrix_link_pr": "One executable heterogeneous 3x3 odds matrix branch checks matrix forwarding. Matrices require gene-dependent dimensions; arbitrary matrix values and sizes have no dedicated finite calibration coverage.",
+      "external_covariate_distributions": "The executable timepoint-forcing branch exercises native external-input handling with an existing numeric descriptor. Arbitrary descriptors, signal dimensions and distributions are unmeasured; names alone do not certify their runtime behavior."
+    },
+    "scope": "Prospective finite panel for the admitted pinned BINGO implementation, with no timings and no fitted cost model. Defaults independently cross genes, visits, courses and regular/irregular sampling. Every exposed material scalar parameter, chain count, optional TF list, scalar and one fixed-size matrix odds prior, and a normalized numeric external-input branch have explicit bounded cases. These are selected branches, not the continuous Cartesian product of all parameters. Stationary observations do not enter fitting. Chain count is an explicit parameter held fixed within each branch; assigned runtime resources do not redefine scientific chain work. Native resource allocation remains separate from panel design and from the machine used for execution.",
+    "validation_policy": "Use independently seeded held-out matrices and intermediate sizes separately from calibration/reuse sources. Freeze image, source, normalized input identity, estimator predictions and acceptance criteria before collecting validation timings. Assess finite terminal-attempt coverage separately from prediction accuracy; timeout remains a terminal outcome, never an invented finite runtime. No calibration is started by this recipe."
+  }
+}

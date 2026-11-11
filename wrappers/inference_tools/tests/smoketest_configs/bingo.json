@@ -1,0 +1,69 @@
+{
+  "execution": {
+    "mode": "global"
+  },
+  "extra_files": [
+    "column_descriptors.tsv"
+  ],
+  "param_overrides": {
+    "burn_in": 20,
+    "its": 20,
+    "nstep": 2,
+    "nr_pi": 4
+  },
+  "require_progress": true,
+  "checks": {
+    "forbid_self_loops": true,
+    "allow_empty_network": true
+  },
+  "variants": [
+    {
+      "name": "short_native_sampling"
+    },
+    {
+      "name": "tf_restricted",
+      "extra_files": [
+        "column_descriptors.tsv",
+        "tf_list.txt"
+      ]
+    },
+    {
+      "name": "independent_chains",
+      "param_overrides": {
+        "chains": 2
+      }
+    },
+    {
+      "name": "heuristic_temperature",
+      "param_overrides": {
+        "Theur": 2.0
+      }
+    },
+    {
+      "name": "scalar_prior_odds",
+      "param_overrides": {
+        "link_pr": 0.2
+      }
+    },
+    {
+      "name": "discrete_time_single_pseudoinput",
+      "param_overrides": {
+        "nstep": 1,
+        "nr_pi": 1
+      }
+    },
+    {
+      "name": "proposal_steps_and_seed",
+      "param_overrides": {
+        "etraj": 0.05,
+        "egamma": 0.05,
+        "ea": 0.002,
+        "eb": 0.003,
+        "ebeta": 0.25,
+        "er": 5e-05,
+        "eq": 0.0001,
+        "seed": 17
+      }
+    }
+  ]
+}

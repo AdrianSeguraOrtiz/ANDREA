@@ -191,6 +191,14 @@
         "python_column_metadata"
       ],
       "native_threads": "single"
+    },
+    "bingo": {
+      "runtime": "python",
+      "bundles": [
+        "python_runtime_contract",
+        "python_column_metadata"
+      ],
+      "native_threads": "single"
     }
   }
 }
