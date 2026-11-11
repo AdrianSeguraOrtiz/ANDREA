@@ -1,8 +1,8 @@
 # Complete bulk time-series example
 
 This small example can be uploaded to **ANDREA GUI infer-network** or executed
-with the ordinary CLI. It exercises dynGENIE3, SWING, BiXGBoost and PFBNet
-in its expression-only scope using the existing normalized input catalog. It is
+with the ordinary CLI. It exercises dynGENIE3, SWING, BiXGBoost, PFBNet
+in its expression-only scope, NIMCE and BINGO using the existing normalized input catalog. It is
 an entirely
 **synthetic functional example**, not measured biological data, a validated
 regulatory network, an accuracy benchmark or a cost-calibration dataset.
@@ -42,7 +42,7 @@ not establish real biology or a reference network.
 | `tf_list.txt` | Optional `tf_list`: the three illustrative candidate regulators `TF_A`, `TF_B` and `TF_C`. |
 | `dataset-manifest.json` | Ordinary dataset manifest declaring `timepoints`, `bulk`, synthetic taxonomy and both extras. |
 | `dataset-manifest-no-tf.json` | Same matrix and metadata, omitting only the optional TF restriction. |
-| `tools-params.json` | Four small global runs covering the four tools. |
+| `tools-params.json` | Six small global runs covering the six tools. |
 | `tools-params-backends.json` | Three additional small runs: dynGENIE3 ExtraTrees, SWING Dionesus/PLSR and SWING Lasso. Use the manifest **without** TF restriction. |
 
 There is no `groups.tsv`: these tools infer a **global** network by pooling
@@ -59,12 +59,16 @@ The same files intentionally exercise each tool's native input interpretation:
 | SWING | Uses only the six aligned regular temporal courses; records all six stationary columns as unused. | Restricts candidates for RandomForest and Dionesus. Restricted TF subsets are unsupported by native Lasso; use the no-TF manifest for that run. |
 | BiXGBoost | Uses only the six temporal courses; records stationary columns as unused. | Has no native regulator-list parameter; fits all expression genes. |
 | PFBNet | Uses only the six temporal courses; all six stationary columns are unused. | Restricts candidate sources to the three listed genes. |
+| NIMCE | Pools lagged observations within the six regular equal-length courses; all stationary columns are unused. | No native TF restriction; fits all genes. |
+| BINGO | Passes each course and its observed times separately to the native GP/MCMC model; stationary columns are unused. | Encodes non-TF sources as excluded candidates through native network constraints. |
 
 These different scientific uses of the shared matrix mean that the runs are
 functional demonstrations, not matched-input evidence for comparing inference
 accuracy. All runs return global, directed, unsigned association scores in
 canonical `network.csv`; raw scores from different methods are not on a common
 scale. Per-method transformation and fitting details remain in `provenance`.
+The NIMCE and BINGO smoke fixtures link to these same expression and descriptor files;
+no duplicate input dataset is stored for those tools.
 
 ## Quick run settings
 
@@ -77,6 +81,8 @@ catalog defaults:
 | SWING RandomForest | Width 7, lags 1–2, 25 trees per target/window instead of 500, no permutations. There is no Lasso bootstrap stage in this backend. |
 | BiXGBoost | Native regularization and lag 2; its upstream 1,000 boosting rounds per target/direction remain fixed. |
 | PFBNet | Accumulation order 2, decay 0.45, 200 rounds per target instead of the published-example default 1,000. |
+| NIMCE | Native example defaults: window count 3, delay 2, bandwidth 0.45, CE threshold 0.04; no reduced scientific preset. |
+| BINGO | 20 burn-in and 20 sampling iterations, two trajectory substeps and four pseudoinputs. Only two posterior samples are retained; this checks functionality, not convergence or inference quality. |
 | SWING Dionesus/PLSR | Width 7, lags 1–2, one component, no permutations. |
 | SWING Lasso | Width 7, lags 1–2, fixed alpha 0.05 and null alpha 2.0, two bootstraps and three alpha levels, no permutations. |
 
@@ -89,10 +95,10 @@ biological conclusions.
 ## CLI
 
 Run the following from the ANDREA repository root with ANDREA installed and
-Docker available. The four catalog images must be available at their declared
+Docker available. The six catalog images must be available at their declared
 tags; this example does not build or publish images or start calibration.
 
-Inspect the four primary requests without executing them:
+Inspect the six primary requests without executing them:
 
 ```sh
 andrea infer-network preflight \
@@ -138,7 +144,7 @@ Launch `andrea gui infer-network`. In the dataset stage:
    profile **`bulk`**, taxonomic group **`synthetic`** and no organism taxon ID.
 2. Add the existing input fields for `column_descriptors.tsv` and, for the
    primary example, `tf_list.txt`.
-3. Analyze the dataset and select global runs for the four methods. Copy the
+3. Analyze the dataset and select global runs for the six methods. Copy the
    quick parameters from `tools-params.json`; leaving GUI defaults unchanged
    selects larger fits.
 4. Set one CPU and 2 GiB RAM per run with a 1,800-second task timeout; review the
@@ -148,6 +154,30 @@ For SWING Lasso, omit `tf_list.txt` from the uploaded extras and use the values
 in `tools-params-backends.json`. Warnings about unused stationary observations,
 an omitted optional TF list or an unavailable empirical cost model are expected
 where applicable; the supplied valid requests have no input-blocking issues.
+
+## Runtime estimates
+
+This is a short functional example, outside the measured dynGENIE3 cost domain.
+Its six courses, 21 visits per course and six stationary controls exceed the
+measured temporal grid. The measured main grid has 1/2/4 courses and
+4/8/16 visits without stationary samples; mixed profiles have two courses,
+eight visits and 10/20/40 stationary samples. The example also has only eight
+genes and requests 2 GiB; the measured levels are 50/100/200 genes and 8/32 GiB.
+
+With catalog defaults (1,000 trees) and the TF list, dynGENIE3 reuses compatible
+measurements through the common estimator and reports
+`cost_profile_extrapolated`. Its measured panel is complete; this smaller,
+differently shaped request is an uncalibrated estimate anchored to that panel.
+The estimator uses series, visits and stationary counts separately rather than
+treating all 132 columns as equivalent observations.
+
+The quick `tools-params.json` instead combines 100 trees with a TF restriction.
+That parameter/input combination has not been measured, so it reports
+`fallback_no_matching_cost_profile` under the same matching policy as the rest
+of the catalog. SWING, BiXGBoost, PFBNet, NIMCE and BINGO have no fitted cost file and use the
+ordinary missing-cost fallback. None of these example ETAs is a calibrated
+runtime guarantee. Changing the taxonomic selector or uploading the required
+descriptors does not make an unmeasured shape calibrated.
 
 See the [shared temporal contract](../../../../../docs/bulk-time-series-contract.md)
 for normalized field semantics and the [CLI guide](../../../../../docs/cli.md)

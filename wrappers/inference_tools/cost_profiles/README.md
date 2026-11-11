@@ -460,28 +460,38 @@ table, declare consumed observation roles, and vary temporal dimensions and
 resource assignments independently. A full declared panel is a finite domain,
 not coverage of every parameter/input combination.
 
-The ETA selector requires matching temporal geometry, units, sampling design,
-regularity and stationary sample count. Unsupported or unmeasured shapes use
-an explicit fallback estimate; this is not measured timing evidence. A complete
-calibration and independent prediction review remain necessary before claiming
-realistic measured costs for these tools.
+The shared ETA selector pools profiles with compatible execution modes,
+consumed inputs, cost-relevant parameters and group configurations. Temporal
+estimates use genes, independent series, visits per series and stationary
+samples as independent numeric axes. Total columns and transitions are derived,
+so changing the balance between series and visits is not treated as an ordinary
+column-count change. Schema, observed-time basis, sampling design and regularity
+must match; a different time-unit label alone does not split runtime evidence.
 
-## Current temporal integrations
+The common numeric estimator accepts exact measured points and interpolation
+supported by complete measured corners as calibrated estimates. Extrapolation,
+unsupported joint geometry and resource mismatches remain measurement-anchored,
+with the existing `cost_profile_extrapolated` source and an uncalibrated size
+model. They do not discard compatible measurements merely because no profile
+has the identical temporal shape. A missing compatible parameter/input branch
+still uses the ordinary fallback, as does a tool without a cost file. These
+policies do not change calibration receipts or establish prediction accuracy.
 
-| Tool | Profiles | Planned executions | Current cost state |
-| --- | ---: | ---: | --- |
-| dynGENIE3 | 68 | 3,348 | Complete measured panel: 1,116 points and 3,348 successful observations; strict provenance, attempt and coverage checks pass. |
-| SWING | 77 | 4,158 | Full panel designed; calibration deferred, no `cost.json`. |
-| BiXGBoost | 27 | 1,458 | Full panel designed; calibration deferred, no `cost.json`. |
-| PFBNet | 40 | 2,160 | Complete executable expression-only panel; calibration deferred, no `cost.json`. |
+## Temporal calibration recipes
+
+| Recipe | Profiles | Planned executions |
+| --- | ---: | ---: |
+| [dynGENIE3](dyngenie3.json) | 68 | 3,348 |
+| [SWING](swing.json) | 77 | 4,158 |
+| [BiXGBoost](bixgboost.json) | 27 | 1,458 |
+| [PFBNet](pfbnet.json) | 40 | 2,160 |
+| [NIMCE](nimce.json) | 33 | 1,782 |
+| [BINGO](bingo.json) | 123 | 6,534 |
 
 Each panel crosses CPU allocations 1/2/4 with RAM limits 8/32 GiB and uses three
-repetitions. No calibration is active or queued. Independent prediction accuracy
-remains deferred for all four tools. dynGENIE3's verified executor-only
-fingerprint reconciliation preserves original observations and provenance;
-it does not authorize reuse across a native image or input change. SWING's
-aggregation optimization changed native wall times, so previous-image timings
-are historical diagnostic evidence and are not a current cost model.
+repetitions. Resolve the recipe with `--plan-only` before launching a campaign;
+planned execution counts do not establish completed calibration or independent
+prediction accuracy.
 
 PFBNet's [executable design](pfbnet.json) covers expression-only inference with
 50/100/200 genes, 21/42/84 regular visits and 1/2/4 independent courses, plus
@@ -490,13 +500,16 @@ TF domain is all genes without a list or `max(3, genes/5)` with a list; other
 fractions remain unvalidated. The 40 profiles contain 120 size points per
 resource stratum and require 2,160 future executions at the same resource matrix,
 three repetitions and 1,800-second cap. KO inference is deliberately outside
-PFBNet's catalog scope. No cost model, partial campaign or new KO generator is
-introduced. Materialization and validation of synthetic inputs are preparation,
-not timing measurements.
+PFBNet's catalog scope. Materialization and validation of synthetic inputs are
+preparation, not timing measurements.
 
-After descriptor unification, scGeneRAI's previous model is archived outside the
-active catalog pending complete recalibration of the changed wrapper. dynGENIE3
-retains its complete measured panel after exhaustive byte-identity verification
-of all measured inputs and the unchanged timing component. Only derived profile
-fingerprints were refreshed; original observation/provenance bytes and times
-were retained. This adds no kernel exception to automatic resumption.
+BINGO's [finite design](bingo.json) crosses gene, observed-visit and course
+counts, regular/irregular sampling, TF restrictions, native proposal parameters,
+iterations, pseudoinputs, trajectory subdivisions, fixed chain counts and selected
+prior/covariate branches. These 123 profiles contain 363 size points per resource
+stratum. KO/KD handling is deliberately outside the catalog scope, with no
+pending generator extension or additional calibration branch. Stationary
+observations are ignored during fitting.
+Arbitrary ragged geometries, matrix priors and covariate distributions are not
+certified by the bounded design. Planning and synthetic input checks are not
+calibration measurements or independent prediction checks.

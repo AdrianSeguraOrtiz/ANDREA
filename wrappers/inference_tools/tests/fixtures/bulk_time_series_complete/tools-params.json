@@ -70,6 +70,40 @@
         "ram_gb": 2,
         "timeout_seconds": 1800
       }
+    },
+    {
+      "run_id": "nimce_native_defaults",
+      "tool_id": "nimce",
+      "execution": {
+        "mode": "global"
+      },
+      "params": {
+        "seed": 0
+      },
+      "resources": {
+        "threads": 1,
+        "ram_gb": 2,
+        "timeout_seconds": 1800
+      }
+    },
+    {
+      "run_id": "bingo_mcmc_quick",
+      "tool_id": "bingo",
+      "execution": {
+        "mode": "global"
+      },
+      "params": {
+        "burn_in": 20,
+        "its": 20,
+        "nstep": 2,
+        "nr_pi": 4,
+        "seed": 0
+      },
+      "resources": {
+        "threads": 1,
+        "ram_gb": 2,
+        "timeout_seconds": 1800
+      }
     }
   ]
 }

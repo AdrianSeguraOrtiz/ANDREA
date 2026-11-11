@@ -21,7 +21,7 @@ change its required headers or validation profile. The normalized temporal
 field names below retain the same meanings and types wherever they appear;
 their presence is not globally required.
 
-Requesting dynGENIE3, SWING, BiXGBoost or PFBNet additionally requires the metadata needed to
+Requesting dynGENIE3, SWING, BiXGBoost, PFBNet, NIMCE or BINGO requires the metadata needed to
 interpret that method's observations:
 
 | Field | Meaning |
@@ -49,7 +49,9 @@ controls or interventions affecting a vector of genes do not invent a single
 target. The existing `interventions.tsv` stores intervention definitions. There
 is no second normalized per-observation perturbation-design input.
 These optional fields describe actual perturbational simulation experiments;
-none of dynGENIE3, SWING, BiXGBoost or the admitted PFBNet workflow requires them.
+none of dynGENIE3, SWING, BiXGBoost, the admitted PFBNet workflow, NIMCE or BINGO
+requires them. KO/KD handling is deliberately outside PFBNet's and BINGO's
+admitted inference scope.
 Optional `intervention_timepoint` and `intervention_time_unit` describe onset,
 separately from the observed sampling coordinate. dyngen exports its native
 post-burn-in onset fraction with unit `simulation_fraction`; this is not an
@@ -64,9 +66,11 @@ table is not necessarily a scientifically appropriate set of covariates.
 
 ## Manifest and runtime
 
-No separate temporal declaration or GUI toggle is needed. The GUI may offer
-temporal guidance for `bulk + timepoints`, but those axes do not change the
-InputSpec or trigger scientific interpretation of every descriptor table.
+No separate temporal declaration or GUI toggle is needed. Selectors do not
+insert inputs or display a special temporal panel. The ordinary Add Input
+picker lists each input's required/optional tool relations from the ToolSpecs.
+Dataset axes do not change the InputSpec or trigger scientific interpretation
+of every descriptor table.
 When a temporal method is requested, its scientific facts come from
 `column_descriptors.tsv`. Its time-series rows must state one consistent unit
 and sampling design. The axes cannot establish longitudinal pairing:
@@ -90,6 +94,21 @@ blocks to native `TS_data`/`time_points`, and stationary columns to `SS_data`.
 SWING selects temporal columns before its optional z-score; it requires aligned,
 complete regular grids and at least `window_width + max_lag` visits per course.
 Stationary columns never enter its fitting or scaling.
+NIMCE also selects only temporal columns. Its native MATLAB functions run under
+Octave on equal-length regular courses with a common sampling interval, with no
+windows crossing courses. Window and lag parameters retain the pinned source's
+limitations; detailed settings and pruning behavior are recorded in its
+[integration decisions](../wrappers/inference_tools/tools/nimce/integration_decisions.md).
+
+BINGO also excludes stationary observations, while accepting irregular observed
+coordinates, different course lengths and sampling frequencies. Each native
+experiment remains separate. Optional numeric covariates are selected explicitly
+from the existing generic descriptor fields. Candidate TF lists map
+to native network restrictions, not a post-fit output filter. Independent MCMC
+chain count is a scientific parameter, held fixed when resource allocations
+change; assigned threads control concurrent chains and their native BLAS pools.
+See its [integration decisions](../wrappers/inference_tools/tools/bingo/integration_decisions.md)
+for native sampler limits and excluded capabilities.
 
 Catalog filtering uses declared dataset metadata, available input keys and
 the established parameter/execution compatibility rules. It does not inspect
@@ -121,7 +140,7 @@ algorithm inputs are `expression.tsv` and `column_descriptors.tsv`. The optional
 `tf_list.txt` narrows regulators;
 stationary observations are optional rows/columns in the same required inputs.
 
-A [complete small example for all four temporal tools](../wrappers/inference_tools/tests/fixtures/bulk_time_series_complete/README.md)
+A [complete small example for the temporal tools](../wrappers/inference_tools/tests/fixtures/bulk_time_series_complete/README.md)
 is stored alongside the historical inference expression/TF/group fixtures.
 It contains eight genes, two conditions, three biological courses per condition,
 21 regular timepoints and six stationary controls: 132 expression columns in
@@ -133,26 +152,31 @@ synthetic functional data, not a measured dataset or cost calibration.
 
 ## Outputs and calibration
 
-The four integrations export the catalog's six-field canonical `network.csv` in global
+The temporal integrations export the catalog's six-field canonical `network.csv` in global
 mode. Native window/lag tables, degradation rates, diagnostics and saved models
 remain tool-specific auxiliary artifacts under `provenance`, following the
 other catalog wrappers. They do not need separate normalized output types.
 
-The existing `wrappers/inference_tools/cost_profiles/` directory contains the
-complete declarative panels for dynGENIE3 (68 profiles, 3,348 executions), SWING
-(77 profiles, 4,158 executions) and BiXGBoost (27 profiles, 1,458 executions).
-Each crosses CPU allocations 1/2/4 and RAM limits 8/32 GiB with three repetitions.
-dynGENIE3 has its complete measured `cost.json` with strict provenance, attempt
-and coverage checks passing. SWING and BiXGBoost have no `cost.json`; their full
-calibrations are deferred. PFBNet's executable panel has 40 profiles, 120 size
-points per resource stratum and 2,160 future executions. It uses the existing
-generator, requires no KO support and has no measured cost model. No campaign
-is running or queued.
-
-Independent prediction-accuracy checks remain deferred. Measurements are bound
+The [inference calibration guide](../wrappers/inference_tools/cost_profiles/README.md)
+describes the declarative panels, coverage gates and common executor. A panel
+defines a finite input/parameter/resource domain; it is not a measured cost model.
+Measurements are bound
 to their actual input contract and immutable image; invalidated timings are not
-reused. The estimator requires matching measured temporal geometry. Arbitrary
-parameters, TF counts, temporal shapes and extrapolation remain unvalidated.
+reused. The common estimator pools compatible profiles with the same execution
+mode, consumed inputs, cost-relevant parameters and group configuration. Temporal
+sizes use independent gene, series, visits-per-series and stationary-sample axes;
+total columns and transitions are derived quantities. An identical temporal
+shape is not required, and a time-unit label alone does not select a different
+runtime category. Schema, observed-time basis, sampling design and regularity
+must remain compatible.
+
+Exact measured points and interpolation supported by complete measured corners
+use the ordinary calibrated estimate. Extrapolation, unsupported joint geometry
+or a resource mismatch retain a measurement-anchored estimate marked
+`cost_profile_extrapolated`, without a calibrated prediction claim. Missing
+compatible parameter/input measurements use the same fallback policy as other
+catalog tools. Arbitrary parameters, TF counts, temporal shapes and
+extrapolation remain unvalidated.
 Accuracy checks use frozen cost and estimator snapshots with predefined
 error/budget criteria. Full measurement coverage alone does not prove
 prediction accuracy.
