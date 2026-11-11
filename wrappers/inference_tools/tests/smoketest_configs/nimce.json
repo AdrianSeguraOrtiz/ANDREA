@@ -1,0 +1,55 @@
+{
+  "execution": {
+    "mode": "global"
+  },
+  "extra_files": [
+    "column_descriptors.tsv"
+  ],
+  "require_progress": true,
+  "checks": {
+    "forbid_self_loops": true
+  },
+  "variants": [
+    {
+      "name": "published_defaults"
+    },
+    {
+      "name": "window_four",
+      "param_overrides": {
+        "window_num": 4
+      }
+    },
+    {
+      "name": "native_lag_three",
+      "param_overrides": {
+        "window_num": 4,
+        "time_lag": 3
+      }
+    },
+    {
+      "name": "native_lag_four",
+      "param_overrides": {
+        "window_num": 5,
+        "time_lag": 4
+      }
+    },
+    {
+      "name": "narrow_kernel",
+      "param_overrides": {
+        "h": 0.2
+      }
+    },
+    {
+      "name": "zero_ce_threshold",
+      "param_overrides": {
+        "lamda2": 0
+      }
+    },
+    {
+      "name": "changed_seed",
+      "param_overrides": {
+        "seed": 17
+      }
+    }
+  ]
+}

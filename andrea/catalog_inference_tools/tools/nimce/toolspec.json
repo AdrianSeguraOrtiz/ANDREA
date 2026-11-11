@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "id": "nimce",
+  "name": "NIMCE",
+  "publication": [
+    "https://doi.org/10.1109/TCBB.2020.3029846"
+  ],
+  "first_author": "Haonan Feng",
+  "year": 2022,
+  "method_summary": "NIMCE reconstructs directed networks from independent, equally sampled longitudinal bulk courses using kernel estimates of multi-delay transfer entropy, two-cluster thresholding and causation-entropy filtering. The original MATLAB implementation runs under GNU Octave. Defaults use delays 1 and 2. Other executable window/lag settings preserve the upstream final-window and fixed-filter-lag behavior; the native first-common-neighbor filtering limitation is retained and documented. Scores are unsigned information strengths, not calibrated probabilities or demonstrated causal effects.",
+  "method_family": "information",
+  "method_keywords": [
+    "transfer_entropy",
+    "causation_entropy",
+    "kernel_estimation",
+    "observed_time_series",
+    "bulk"
+  ],
+  "implementation_url": "https://github.com/CSUBioGroup/NIMCE",
+  "docker_image": "adriansegura99/inference-tools_nimce:1.0.0",
+  "execution_capabilities": [
+    "global"
+  ],
+  "runtime_resources": {
+    "threading": {
+      "supported": true,
+      "default_threads": 1,
+      "max_threads": 128,
+      "upstream_mapping": "ANDREA --threads sets OpenBLAS/OpenMP limits in the child environment before the Octave interpreter starts. The Python adapter keeps its NumPy BLAS serial. The pinned OpenBLAS pthread backend accelerates eligible native matrix products; NIMCE gene and filtering loops remain sequential. Auxiliary receipts distinguish assigned limits, native BLAS identity, affinity and observed Octave process threads. Extra threads do not guarantee speedup. The fixed native OpenBLAS build supports at most 128 threads (MAX_THREADS=128)."
+    }
+  },
+  "accepts": [
+    "timepoints"
+  ],
+  "assumes": "bulk_specific",
+  "temporal_requirements": {
+    "required": true,
+    "sampling_designs": [
+      "longitudinal"
+    ],
+    "min_timepoints_per_series": 3,
+    "require_regular_sampling": true,
+    "require_aligned_timepoints": false,
+    "observation_types": [
+      "time_series"
+    ],
+    "technical_replicates": "reject"
+  },
+  "taxonomic_scope": {
+    "allowed_groups": [
+      "animal",
+      "plant",
+      "fungi",
+      "bacteria",
+      "archaea",
+      "protist",
+      "viral",
+      "synthetic",
+      "unknown"
+    ],
+    "supported_species": []
+  },
+  "compatibility_rules": [
+    {
+      "conditions": [
+        {
+          "field": "dataset.expression.genes",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "action": "block",
+      "message": "NIMCE requires at least two expression genes."
+    },
+    {
+      "conditions": [
+        {
+          "op": "gt",
+          "value": 3,
+          "field": "param.window_num"
+        }
+      ],
+      "action": "warn",
+      "message": "The pinned native code retains only the last matching window pair. Increasing window_num reduces pooled observations; it does not aggregate all windows."
+    },
+    {
+      "conditions": [
+        {
+          "op": "gt",
+          "value": 2,
+          "field": "param.time_lag"
+        }
+      ],
+      "action": "warn",
+      "message": "The pinned native transfer-entropy step uses delays 1 and time_lag, while causation-entropy filtering always uses delays 1 and 2. This preserves upstream behavior beyond the published default."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.h",
+          "op": "lte",
+          "value": 0
+        }
+      ],
+      "action": "block",
+      "message": "NIMCE kernel bandwidth h must be strictly positive."
+    }
+  ],
+  "extra_inputs": {
+    "required": [
+      {
+        "input": "column_descriptors",
+        "usage": "Exact metadata row per expression column. Temporal observations form separate equal-length longitudinal courses with regular common sampling intervals; origins may differ. Native windows never cross independent courses. Stationary observations are excluded and recorded as unused. Selected temporal observations must have one measurement, and their pooled usable count must be at least two. Every gene must vary beyond float64 relative precision in each pooled shifted block actually used by the native algorithm; degenerate blocks are rejected during execution before native rank transformation. Nondegenerate ties retain the original native ordering with a warning.",
+        "delivery": "runtime"
+      }
+    ],
+    "optional": []
+  },
+  "outputs": {
+    "directed": true,
+    "sign": "none",
+    "evidence": "association"
+  },
+  "progress": {
+    "kind": "task_partitions",
+    "note": "Count actual completed native target loops during transfer-entropy estimation, then completed source loops during causation-entropy filtering. Report input validation/preparation, thresholding, inference, export and completion separately. Native counters describe completed work, not elapsed-time fractions. Failed runs retain their last observed state and do not report completion."
+  },
+  "params": {
+    "window_num": {
+      "type": "int",
+      "required": false,
+      "default": 3,
+      "min": 3,
+      "description": "Native number of shifted windows. Default 3 is from run_main.m; the native function has no defaults. Each course needs at least window_num points. Only the final matching pair is retained upstream, leaving T-window_num+1 pooled rows per course. Must exceed time_lag."
+    },
+    "time_lag": {
+      "type": "int",
+      "required": false,
+      "default": 2,
+      "min": 2,
+      "description": "Native transfer-entropy lag paired with lag 1; default 2 from run_main.m. Must be smaller than window_num. The original causation-entropy filter always uses lags 1 and 2, including for larger time_lag; the wrapper preserves and warns about that limitation."
+    },
+    "h": {
+      "type": "float",
+      "required": false,
+      "default": 0.45,
+      "min": 0,
+      "description": "Strictly positive finite kernel bandwidth passed unchanged to both entropy stages. Default 0.45 is the native example recommendation. Zero is rejected before inference."
+    },
+    "lamda2": {
+      "type": "float",
+      "required": false,
+      "default": 0.04,
+      "min": 0,
+      "description": "Non-negative finite native causation-entropy pruning threshold, preserving the upstream spelling. Default 0.04 is from run_main.m. The initial transfer-entropy threshold remains native: the midpoint between two k-means centers, with three random-uniform starts."
+    },
+    "seed": {
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 4294967295,
+      "description": "ANDREA reproducibility extension passed to Octave rng(seed, twister) before native k-means. The original example does not seed its random starts. Reproducibility applies to the tested pinned image, inputs and resources."
+    }
+  },
+  "artifacts_aux": [
+    {
+      "path_pattern": "provenance",
+      "kind": "dir",
+      "require_non_empty": true,
+      "description": "Unmodified native score matrix, ordered temporal blocks and original identifiers; resolved parameters, native window/lag selections, excluded observations, source/patch/input identities, native stdout, software/resource receipts and progress events. These are method-specific informative artifacts, not additional normalized inputs or outputs."
+    }
+  ]
+}
