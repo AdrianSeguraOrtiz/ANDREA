@@ -107,7 +107,7 @@
           "seed": 12345,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "888d3a894c7439333113b8340401510be8b60e5085b934baac17e7ed7d445060",
+        "profile_sha256": "7569a04d028dab4025a094269c16e7a5d02c232c4c59048985c2c9bbc4b55d74",
         "planned_points": [
           {
             "genes": 50,
@@ -1983,7 +1983,7 @@
           "seed": 1729,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "a9c093e0e5ff9bf8ba94f6d9842c6a1936fd64f64e5f9d34c52a0bdf99632fdb",
+        "profile_sha256": "ad47373d9421e03d1cafcd166c7daa379bfc3d6bbc6d3c0ec4956cd69e13b95c",
         "calibration_evidence": [
           {
             "fixture_key": "run00035",
@@ -2127,7 +2127,71 @@
             "error": 0
           },
           "seconds_p50": 1194.974248200655,
-          "seconds_p90": 1195.2210179686547
+          "seconds_p90": 1195.2210179686547,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "90d5769265b6d1f18a4a585019008aa92b31836f10f8fa8d763596f2207c39ca",
+              "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+            },
+            "observations": [
+              {
+                "fixture_key": "run00035",
+                "role": "calibration",
+                "status": "ok",
+                "task_id": "planet-representative-repeat1",
+                "seconds": 1194.974248200655,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "90d5769265b6d1f18a4a585019008aa92b31836f10f8fa8d763596f2207c39ca",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "report_sha256": "b8a5cb5739341cd6469e0632015c516fb1c6c7f9fdb6d6c1bf6865a439e73f86",
+                "genes": 80,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "run00035",
+                "role": "calibration",
+                "status": "ok",
+                "task_id": "planet-representative-repeat2",
+                "seconds": 1192.215534850955,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "90d5769265b6d1f18a4a585019008aa92b31836f10f8fa8d763596f2207c39ca",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "report_sha256": "dfe993fab77dd2e8272e0ff7d812d62c14ef40f56c49e15ab074e06a9bc6c1e8",
+                "genes": 80,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "run00035",
+                "role": "calibration",
+                "status": "ok",
+                "task_id": "planet-representative-repeat3",
+                "seconds": 1195.2827104106545,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "90d5769265b6d1f18a4a585019008aa92b31836f10f8fa8d763596f2207c39ca",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "report_sha256": "85a78973dc4e3725b446d89d581f8a144bf9df41eeb238fc10f97cbb32f6fa9b",
+                "genes": 80,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 40,
@@ -2145,7 +2209,74 @@
             "error": 0
           },
           "seconds_p50": 944.273504011333,
-          "seconds_p90": 953.4764206692575
+          "seconds_p90": 953.4764206692575,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "a94aa79fdf68b551b6fbb84513b53aae3cae0f42b2cdfbbe7c131ec1acf4db3d",
+              "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_planet_representative_global_82e50e2393_g40_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/cost-coverage-recovery-20261013/run/measurements/representative/planet/representative_global_82e50e2393/coverage_v1_planet_representative_global_82e50e2393_g40_c100/aaa8a2125f2c05030052551e9be394f72a88ea35cf08846476818bdfc5b42b35/repeat1/measurement.json",
+                "report_sha256": "2f13693cd9459297cfabd441e65c680c89772a766d33974a93c20a5f478ec6d5",
+                "task_id": "aaa8a2125f2c05030052551e9be394f72a88ea35cf08846476818bdfc5b42b35/repeat1",
+                "seconds": 955.7771498337388,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a94aa79fdf68b551b6fbb84513b53aae3cae0f42b2cdfbbe7c131ec1acf4db3d",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "genes": 40,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_planet_representative_global_82e50e2393_g40_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/cost-coverage-recovery-20261013/run/measurements/representative/planet/representative_global_82e50e2393/coverage_v1_planet_representative_global_82e50e2393_g40_c100/aaa8a2125f2c05030052551e9be394f72a88ea35cf08846476818bdfc5b42b35/repeat2/measurement.json",
+                "report_sha256": "f072bbb75dc0fcb21a8fb2ce6980aff3962e8b97ac5f5d32d85712f01b75a20e",
+                "task_id": "aaa8a2125f2c05030052551e9be394f72a88ea35cf08846476818bdfc5b42b35/repeat2",
+                "seconds": 944.273504011333,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a94aa79fdf68b551b6fbb84513b53aae3cae0f42b2cdfbbe7c131ec1acf4db3d",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "genes": 40,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_planet_representative_global_82e50e2393_g40_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/cost-coverage-recovery-20261013/run/measurements/representative/planet/representative_global_82e50e2393/coverage_v1_planet_representative_global_82e50e2393_g40_c100/aaa8a2125f2c05030052551e9be394f72a88ea35cf08846476818bdfc5b42b35/repeat3/measurement.json",
+                "report_sha256": "730ac7606891ceb689a721f356a8d93bf58a4306e71e211be5ab76878ecc8235",
+                "task_id": "aaa8a2125f2c05030052551e9be394f72a88ea35cf08846476818bdfc5b42b35/repeat3",
+                "seconds": 939.2198384702206,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a94aa79fdf68b551b6fbb84513b53aae3cae0f42b2cdfbbe7c131ec1acf4db3d",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "genes": 40,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 60,
@@ -2163,7 +2294,74 @@
             "error": 0
           },
           "seconds_p50": 1037.9199486672878,
-          "seconds_p90": 1049.6184421598912
+          "seconds_p90": 1049.6184421598912,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "cddd76dcc95e64212ec15fcc00a7a5e15312e49ecdd4d270cd3f0df42f57750e",
+              "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_planet_representative_global_82e50e2393_g60_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/cost-coverage-recovery-20261013/run/measurements/representative/planet/representative_global_82e50e2393/coverage_v1_planet_representative_global_82e50e2393_g60_c100/b36c5c98bd74a9aabc529720957be597fccda887e08679b6c32ad73d44c5d3ad/repeat1/measurement.json",
+                "report_sha256": "63f742e8cc9e57370eafb007ad950c7ea8ab29599abcd29590893363a062ea7a",
+                "task_id": "b36c5c98bd74a9aabc529720957be597fccda887e08679b6c32ad73d44c5d3ad/repeat1",
+                "seconds": 953.9781297296286,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "cddd76dcc95e64212ec15fcc00a7a5e15312e49ecdd4d270cd3f0df42f57750e",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "genes": 60,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_planet_representative_global_82e50e2393_g60_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/cost-coverage-recovery-20261013/run/measurements/representative/planet/representative_global_82e50e2393/coverage_v1_planet_representative_global_82e50e2393_g60_c100/b36c5c98bd74a9aabc529720957be597fccda887e08679b6c32ad73d44c5d3ad/repeat2/measurement.json",
+                "report_sha256": "3084b0a01ca1562be81af255cc1657c9e27aa62f784d60f1d59040118ce5ecb0",
+                "task_id": "b36c5c98bd74a9aabc529720957be597fccda887e08679b6c32ad73d44c5d3ad/repeat2",
+                "seconds": 1037.9199486672878,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "cddd76dcc95e64212ec15fcc00a7a5e15312e49ecdd4d270cd3f0df42f57750e",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "genes": 60,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_planet_representative_global_82e50e2393_g60_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/cost-coverage-recovery-20261013/run/measurements/representative/planet/representative_global_82e50e2393/coverage_v1_planet_representative_global_82e50e2393_g60_c100/b36c5c98bd74a9aabc529720957be597fccda887e08679b6c32ad73d44c5d3ad/repeat3/measurement.json",
+                "report_sha256": "d91e2ecfddbdec9e8796f56dfe1e6f74ad88061f490654cfc7e32d97f23ff353",
+                "task_id": "b36c5c98bd74a9aabc529720957be597fccda887e08679b6c32ad73d44c5d3ad/repeat3",
+                "seconds": 1052.543065533042,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "cddd76dcc95e64212ec15fcc00a7a5e15312e49ecdd4d270cd3f0df42f57750e",
+                  "params.json": "8f74606ac3601966cf9b1369e68fcb9c9296f6aba6381dce09eba12356dbd0ee"
+                },
+                "genes": 60,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         }
       ]
     },
@@ -2293,7 +2491,7 @@
           "seed": 12345,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "e0ed5cf13bfd9b5a0f742f478dff249723417e63417e2cb8f831cb84d1211bec",
+        "profile_sha256": "cc28f91c4c6729928d793c2eac2a1e6e22dda84caf294427cda81dca065b9f17",
         "planned_points": [
           {
             "genes": 50,

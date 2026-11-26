@@ -221,6 +221,7 @@ def test_baseline_command_freezes_explicit_panel_budget_and_profile_selection(tm
         concurrency=2,
         resource_state_dir=tmp_path / "global-resources",
         max_cpu=None,
+        max_concurrent_jobs=None,
         max_ram_gb=None,
         cpu_headroom=0,
         ram_headroom_gb=1,
@@ -240,6 +241,7 @@ def test_baseline_command_freezes_explicit_panel_budget_and_profile_selection(tm
     assert "--merge-existing" in command
     assert "--fail-fast" not in command
     assert "--force-rerun" not in command
+    assert "--max-concurrent-jobs" not in command
     assert "--max-cpu" not in command
     assert "--max-ram-gb" not in command
     assert command[command.index("--reuse-results-dir") + 1] == str(
@@ -251,6 +253,23 @@ def test_baseline_command_freezes_explicit_panel_budget_and_profile_selection(tm
     assert command[command.index("--reuse-source-manifest") + 1] == str(
         (tmp_path / "seal.json").resolve()
     )
+
+
+@pytest.mark.parametrize("cap", [880.0, 37.5, 0.5])
+def test_worker_accepts_shared_ram_budget_from_coordinator(tmp_path, cap):
+    args = SimpleNamespace(
+        timeout=1800, seed=12345, min_free_gb=100, concurrency=32,
+        resource_state_dir=tmp_path / "broker", max_cpu=112, max_ram_gb=cap, max_concurrent_jobs=4,
+        cpu_headroom=0, ram_headroom_gb=1.0, ram_headroom_fraction=0.1,
+        reuse_results_dir=[], reuse_source_root=None, remeasure_incompatible_history=False,
+    )
+    rows = [{"profile_id": "global_defaults_t4_s1", "selected_threads": [1, 2, 4],
+             "selected_ram_gb": [8, 32], "repeats": 3}]
+    command = module.baseline_command("bixgboost", tmp_path, {}, args, rows=rows)
+    assert command[command.index("--max-concurrent-jobs") + 1] == "4"
+    result = subprocess.run([*command, "--plan-only"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "planned_runs=54" in result.stdout
 
 
 @pytest.mark.parametrize("timeout_seconds, accepted", [(1800.1, True), (1799.9, False)])

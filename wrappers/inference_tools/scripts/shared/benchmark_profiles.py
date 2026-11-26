@@ -8,6 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+from andrea.core.commands.infer_network.commons.cost_inputs import (
+    benchmark_temporal_columns,
+)
+
 from .benchmark_inputs import GENERATED_EXTRA_INPUTS, validate_temporal_fixture
 from .param_profiles import (
     DEFAULT_PARAM_OVERRIDES_DIR,
@@ -291,9 +295,7 @@ def _resolve_one_profile(
     sizes = _profile_sizes(raw_profile=raw_profile, profile_id=profile_id)
     if "temporal" in input_profile and sizes:
         geometry = input_profile["temporal_fixture"]
-        expected_columns = geometry["series_count"] * geometry[
-            "timepoints_per_series"
-        ] + geometry.get("steady_state_samples", 0)
+        expected_columns = benchmark_temporal_columns(geometry)
         for size in sizes:
             try:
                 genes, columns = (int(value) for value in size.lower().split("x"))
@@ -304,7 +306,7 @@ def _resolve_one_profile(
             if genes < 1 or columns != expected_columns:
                 raise ValueError(
                     f"profile {profile_id}: temporal size {size!r} must have "
-                    f"{expected_columns} columns (series_count * timepoints_per_series + steady_state_samples)."
+                    f"{expected_columns} columns (temporal visits plus steady-state samples)."
                 )
     return BenchmarkProfile(
         tool_id=tool_id,

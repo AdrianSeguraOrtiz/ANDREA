@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "wrappers/inference_tools/scripts"))
+import shared.cost_resources as cost_resources
 from shared.cost_resources import (
     GIB,
     ResourcePool,
@@ -201,6 +202,48 @@ def test_active_stricter_global_budget_is_respected_by_other_campaign(tmp_path):
     second.release()
 
 
+def test_job_limit_counts_existing_leases_and_follows_active_policies(tmp_path):
+    limited = pool(tmp_path, max_concurrent_jobs=2)
+    broad = pool(tmp_path)
+    with broad.reserve(1, 1):
+        with limited.reserve(1, 1):
+            assert broad.snapshot()["job_budget"] == 2
+            assert broad.snapshot()["available_jobs"] == 0
+            assert broad.reserve(1, 1) is None
+            with pytest.raises(UnsatisfiableResources):
+                limited.reserve(9, 1)
+        assert broad.snapshot()["job_budget"] is None
+        with limited.reserve(2, 1) as resumed:
+            assert len(resumed.cpus) == 2
+
+
+def test_saturated_job_limit_avoids_native_smt_probes_but_detects_orphans(
+    tmp_path, monkeypatch
+):
+    topology_probes = []
+
+    def discover(*, include_smt):
+        topology_probes.append(include_smt)
+        return capabilities()
+
+    monkeypatch.setattr(cost_resources, "discover_resources", discover)
+    broker = ResourcePool(tmp_path, max_concurrent_jobs=1)
+    lease = broker.reserve(1, 1)
+    assert broker.reserve(1, 1) is None
+    state = json.loads(broker.state_path.read_text())
+    state["leases"][lease.lease_id]["owner"]["start_ticks"] = "different-start"
+    broker.state_path.write_text(json.dumps(state))
+    with pytest.raises(ResourceStateError, match="Orphaned"):
+        broker.reserve(1, 1)
+    assert topology_probes == [True, False, False]
+
+
+@pytest.mark.parametrize("value", [0, -1, True, 1.5])
+def test_invalid_concurrent_job_limit_is_rejected(tmp_path, value):
+    with pytest.raises(ValueError, match="max_concurrent_jobs"):
+        pool(tmp_path, max_concurrent_jobs=value)
+
+
 def test_active_larger_headroom_is_kept_for_other_campaigns(tmp_path):
     live = capabilities()
     strict = ResourcePool(
@@ -251,10 +294,10 @@ def test_bad_state_is_never_replaced_with_empty_capacity(tmp_path, state):
     assert broker.state_path.read_text() == state
 
 
-def compete(directory, start, finish, output):
-    broker = pool(Path(directory))
+def compete(directory, start, finish, output, threads, job_limit):
+    broker = pool(Path(directory), max_concurrent_jobs=job_limit)
     start.wait(5)
-    lease = broker.reserve(4, 8)
+    lease = broker.reserve(threads, 8)
     output.put(None if lease is None else {"cpus": lease.cpus, "id": lease.lease_id})
     if lease is not None:
         finish.wait(5)
@@ -282,21 +325,30 @@ def test_dead_owner_does_not_authorize_reclaim_of_possible_surviving_worker(tmp_
     assert lease_id in broker.snapshot()["leases"]
 
 
-def test_two_processes_atomically_compete_for_same_cpu_groups(tmp_path):
+@pytest.mark.parametrize(
+    "n_workers,threads,job_limit,expected",
+    [(2, 4, None, 1), (5, 1, 2, 2)],
+    ids=["cpu-groups", "global-job-limit"],
+)
+def test_processes_atomically_compete_for_shared_capacity(
+    tmp_path, n_workers, threads, job_limit, expected
+):
     context = multiprocessing.get_context("fork")
     start, finish, output = context.Event(), context.Event(), context.Queue()
     processes = [
-        context.Process(target=compete, args=(str(tmp_path), start, finish, output))
-        for _ in range(2)
+        context.Process(
+            target=compete,
+            args=(str(tmp_path), start, finish, output, threads, job_limit),
+        )
+        for _ in range(n_workers)
     ]
     try:
         for process in processes:
             process.start()
         start.set()
-        results = [output.get(timeout=5), output.get(timeout=5)]
-        assert sum(result is not None for result in results) == 1
-        assert sum(result is None for result in results) == 1
-        assert len(pool(tmp_path).snapshot()["leases"]) == 1
+        results = [output.get(timeout=5) for _ in processes]
+        assert sum(result is not None for result in results) == expected
+        assert len(pool(tmp_path).snapshot()["leases"]) == expected
     finally:
         finish.set()
         for process in processes:

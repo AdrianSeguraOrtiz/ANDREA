@@ -1,6 +1,6 @@
 """Incrementally measure checksum-pinned representative calibration fixtures.
 
-Successful observations are reused only when their input bytes, immutable image,
+Terminal observations are reused only when their input bytes, immutable image,
 parameters, execution mode, resources and hardware agree. Expanding a recipe or
 editing the orchestration script does not invalidate identical measurements.
 The results directory is resumable; completed receipts survive interruption.
@@ -11,32 +11,38 @@ from __future__ import annotations
 import argparse
 import copy
 import fcntl
+from functools import partial
 import hashlib
 import json
 import math
 from pathlib import Path
 import shutil
+import signal
 import sys
+import threading
+import time
 from typing import Any, Sequence
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'wrappers'))
-from benchmark_support import atomic_json, collect_provenance, merge_profiles
-from benchmark_costs import acquire_cost_lock, percentile, run_container_once
+from benchmark_support import (
+    atomic_json, collect_provenance, merge_profiles, runtime_point_errors,
+)
+from benchmark_costs import (
+    BenchmarkInterrupted, UnsafeContainerCleanup, acquire_cost_lock, aggregate_runtime_points,
+    docker_container_name, percentile, run_container_once, verify_owned_container_cleanup,
+)
+from shared.cost_resources import ResourcePool, ResourceStateError, UnsatisfiableResources, default_state_dir
 from shared.representative_profiles import (
     DEFAULT_REPRESENTATIVE_DIR, load_representative_profiles, representative_fingerprint,
+    verify_fixture,
 )
+
+FAILURES = {"timeout", "oom", "error"}
 
 
 def file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def verify_fixture(directory: Path, expected: dict[str, str]) -> None:
-    for name, digest in expected.items():
-        path = (directory / name).resolve()
-        if not path.is_relative_to(directory.resolve()) or not path.is_file() or file_hash(path) != digest:
-            raise ValueError(f'Missing, changed or unsafe fixture input: {name}')
 
 
 def timing_scope(provenance: dict) -> str | None:
@@ -114,21 +120,61 @@ def reusable_observations(old: dict | None, config: dict, fixture: dict) -> tupl
     point = points[0] if points else None
     if point is not None and samples:
         seconds = [sample['seconds'] for sample in samples]
-        if (point.get('repeats_ok') != len(samples) or point.get('status') != 'ok'
+        if (point.get('repeats_ok') != len(samples)
                 or not math.isclose(point.get('seconds_p50', -1), percentile(seconds, 50), rel_tol=1e-6, abs_tol=1e-6)
                 or not math.isclose(point.get('seconds_p90', -1), percentile(seconds, 90), rel_tol=1e-6, abs_tol=1e-6)):
             raise ValueError(f'Cost summary disagrees with its observations: {fixture["fixture_key"]}')
-    return samples, point
+    observations = (point or {}).get('measurement_evidence', {}).get('observations')
+    if observations is not None:
+        if runtime_point_errors(point, repeats=old_config['repeats'], require_attempts=True) or any(
+            observation.get('fixture_key') != fixture['fixture_key']
+            or observation.get('role') != 'calibration'
+            or observation.get('input_sha256') != fixture['input_sha256']
+            or not observation.get('report_sha256')
+            for observation in observations
+        ):
+            raise ValueError(f'Unverifiable terminal attempts for {fixture["fixture_key"]}')
+        if {(s['task_id'], s['report_sha256'], s['seconds']) for s in samples} != {
+            (observation['task_id'], observation['report_sha256'], observation['seconds'])
+            for observation in observations if observation['status'] == 'ok'
+        }:
+            raise ValueError(f'Cost summary disagrees with its observations: {fixture["fixture_key"]}')
+        samples = [
+            {**sample, 'status': 'completed' if sample['status'] == 'ok' else sample['status']}
+            for sample in observations
+        ]
+    compatible = [
+        {**sample, 'repeat': sample.get('repeat', repeat)}
+        for repeat, sample in enumerate(samples, start=1)
+        if observation_compatible(sample, old_config.get('timeout_seconds'), config['timeout_seconds'])
+    ]
+    return compatible, point if len(compatible) == len(samples) else None
+
+
+def observation_compatible(sample: dict, measured_cap: int | None, requested_cap: int) -> bool:
+    status = sample.get('status')
+    seconds = sample.get('seconds')
+    if not valid_seconds(seconds):
+        return False
+    if status in {'ok', 'completed'}:
+        return seconds <= requested_cap
+    return (
+        status in FAILURES and measured_cap == requested_cap
+        and (status != 'timeout' or seconds >= requested_cap)
+    )
 
 
 def sample_from_receipt(path: Path, fixture: dict, identity: str,
-                        expected_scope: str | None = None) -> dict | None:
+                        expected_scope: str | None, *, timeout_seconds: int,
+                        repeat: int) -> dict | None:
     if not path.is_file():
         return None
     receipt = json.loads(path.read_text())
-    if (receipt.get('measurement_identity') != identity or receipt.get('status') != 'ok'
+    if (receipt.get('measurement_identity') != identity
             or receipt.get('input_sha256') != fixture['input_sha256']
-            or receipt.get('role') != 'calibration' or not valid_seconds(receipt.get('seconds'))):
+            or receipt.get('role') != 'calibration' or not receipt.get('task_id')
+            or receipt.get('repeat', repeat) != repeat
+            or not observation_compatible(receipt, receipt.get('timeout_seconds'), timeout_seconds)):
         return None
     if timing_scope(receipt.get('provenance', {})) != expected_scope:
         return None
@@ -138,26 +184,75 @@ def sample_from_receipt(path: Path, fixture: dict, identity: str,
         verify_fixture(path.parent / 'io', fixture['input_sha256'])
     except ValueError:
         return None
-    return {'fixture_key': fixture['fixture_key'], 'role': 'calibration', 'status': 'completed',
+    return {'fixture_key': fixture['fixture_key'], 'role': 'calibration',
+            'status': 'completed' if receipt['status'] == 'ok' else receipt['status'],
             'report_path': str(path.resolve()), 'report_sha256': file_hash(path),
-            'task_id': receipt['task_id'], 'seconds': receipt['seconds'],
+            'task_id': receipt['task_id'], 'seconds': receipt['seconds'], 'repeat': repeat,
             'input_sha256': fixture['input_sha256']}
 
 
 def make_point(fixture: dict, config: dict, samples: list[dict]) -> dict:
-    seconds = [sample['seconds'] for sample in samples]
-    return {'genes': fixture['genes'], 'columns': fixture['columns'],
-            'threads': config['threads_tested'][0], 'ram_gb': config['ram_gb_tested'][0],
-            'status': 'ok', 'repeats_total': len(seconds), 'repeats_ok': len(seconds),
-            'repeats_failed': 0, 'ok_rate': 1.0,
-            'failure_breakdown': {'oom': 0, 'timeout': 0, 'error': 0},
-            'seconds_p50': percentile(seconds, 50), 'seconds_p90': percentile(seconds, 90)}
+    observations = [
+        {**sample, 'genes': fixture['genes'], 'columns': fixture['columns'],
+         'threads': config['threads_tested'][0], 'ram_gb': config['ram_gb_tested'][0],
+         'status': 'ok' if sample.get('status', 'completed') == 'completed' else sample['status'],
+         'repeat': sample.get('repeat', repeat)}
+        for repeat, sample in enumerate(samples, start=1)
+    ]
+    point, = aggregate_runtime_points(
+        observations,
+        execution_profile=config.get('execution_profile', {}),
+        input_profile=config.get('input_profile', {}),
+    )
+    point['measurement_evidence'] = {
+        'version': 1,
+        'input_sha256': fixture.get('input_sha256', {}),
+        'observations': observations,
+    }
+    return point
+
+
+def successful_samples(samples: list[dict]) -> list[dict]:
+    return [sample for sample in samples if sample['status'] == 'completed']
+
+
+def run_reserved_fixture(*, pool, cancelled, image_tag, io_dir, threads, ram_gb, timeout_s):
+    container = docker_container_name(image_tag=image_tag, io_dir=io_dir, threads=threads, ram_gb=ram_gb)
+    last_report = None
+    while not cancelled.is_set():
+        lease = pool.reserve(threads, ram_gb)
+        if lease is not None:
+            break
+        now = time.monotonic()
+        if last_report is None or now - last_report >= 60:
+            print(f'Waiting for representative fixture resources: {threads} CPU, {ram_gb} GiB', flush=True)
+            last_report = now
+        cancelled.wait(1)
+    else:
+        raise BenchmarkInterrupted('Representative measurement cancelled while waiting for resources.')
+    try:
+        atomic_json(io_dir.parent / 'resource-allocation.json', {**lease.context, 'lease_id': lease.lease_id})
+    except BaseException:
+        lease.release()
+        raise
+    try:
+        return run_container_once(image_tag=image_tag, io_dir=io_dir, threads=threads, ram_gb=ram_gb,
+                                  timeout_s=timeout_s, cpuset_cpus=lease.cpus, container_name=container,
+                                  cancel_event=cancelled)
+    finally:
+        # Verification failure leaves the reservation in place for the potentially live worker.
+        verify_owned_container_cleanup(container_name=container, cidfile=io_dir / '.docker-container.cid')
+        lease.release()
 
 
 def measure_profile(*, recipe: dict, old: dict | None, provenance: dict, fixture_root: Path,
                     results_dir: Path, plan_only: bool = False, run_once=None,
-                    reuse_results_dirs: Sequence[Path] = (), on_progress=None) -> tuple[dict, dict]:
-    run_once = run_once or run_container_once
+                    reuse_results_dirs: Sequence[Path] = (), on_progress=None,
+                    resource_pool=None, cancel_event=None) -> tuple[dict, dict]:
+    if run_once is None and not plan_only:
+        pool = resource_pool if resource_pool is not None else ResourcePool(default_state_dir())
+        cancelled = cancel_event if cancel_event is not None else threading.Event()
+        run_once = partial(run_reserved_fixture, pool=pool, cancelled=cancelled)
     config = copy.deepcopy(recipe['benchmark_config'])
     config.update(provenance=provenance, profile_sha256=representative_fingerprint(recipe), calibration_evidence=[])
     if len(config['threads_tested']) != 1 or len(config['ram_gb_tested']) != 1:
@@ -172,7 +267,6 @@ def measure_profile(*, recipe: dict, old: dict | None, provenance: dict, fixture
     if old_keys - requested:
         raise ValueError('The expanded recipe would discard historical points; keep their fixtures in the recipe.')
     points = []
-    failures = []
     old_fixtures = {}
     retained_points, retained_samples = {}, {}
     for fixture in recipe['fixtures']:
@@ -180,36 +274,40 @@ def measure_profile(*, recipe: dict, old: dict | None, provenance: dict, fixture
         samples, point = reusable_observations(old, config, fixture)
         old_fixtures[fixture['fixture_key']] = samples, point
         if len(samples) == config['repeats'] and point is not None:
-            retained_points[fixture['fixture_key']] = copy.deepcopy(point)
-            retained_samples[fixture['fixture_key']] = copy.deepcopy(samples)
+            retained_points[fixture['fixture_key']] = make_point(fixture, config, samples)
+            retained_samples[fixture['fixture_key']] = successful_samples(samples)
     summary = {'profile_id': recipe['profile_id'], 'planned_repeats': 0, 'reused_repeats': 0,
                'new_repeats': 0, 'pending_repeats': 0, 'reused_points': 0, 'new_points': 0}
     for fixture in recipe['fixtures']:
         source = fixture_root / fixture['fixture_key']
         verify_fixture(source, fixture['input_sha256'])
         samples, original_point = copy.deepcopy(old_fixtures[fixture['fixture_key']])
-        if len(samples) > config['repeats']:
-            raise ValueError('Recipe repeats cannot discard existing calibration observations.')
+        by_repeat = {sample['repeat']: sample for sample in samples}
+        planned_repeats = set(range(1, config['repeats'] + 1))
+        if len(by_repeat) != len(samples) or not set(by_repeat) <= planned_repeats:
+            raise ValueError('Recipe repeats cannot discard or duplicate existing calibration observations.')
         originally_complete = len(samples) == config['repeats'] and original_point is not None
         summary['planned_repeats'] += config['repeats']
         summary['reused_repeats'] += len(samples)
         identity = fixture_identity(config, fixture, threads, ram)
-        for repeat in range(len(samples), config['repeats']):
-            work = results_dir / recipe['profile_id'] / fixture['fixture_key'] / identity / f'repeat{repeat + 1}'
-            receipt_path = work / 'measurement.json'
-            sample = sample_from_receipt(receipt_path, fixture, identity, timing_scope(provenance))
+        for repeat in sorted(planned_repeats - by_repeat.keys()):
+            relative = Path(recipe['profile_id']) / fixture['fixture_key'] / identity / f'repeat{repeat}' / 'measurement.json'
+            receipt_path = results_dir / relative
+            work = receipt_path.parent
+            receipt_scope = timing_scope(provenance)
+            receipt_context = {'timeout_seconds': config['timeout_seconds'], 'repeat': repeat}
+            sample = sample_from_receipt(receipt_path, fixture, identity, receipt_scope, **receipt_context)
             if sample is None:
-                relative = Path(recipe['profile_id']) / fixture['fixture_key'] / identity / f'repeat{repeat + 1}' / 'measurement.json'
                 for previous in reuse_results_dirs:
                     # Accept either a representative phase root or one tool root.
                     for base in (previous, previous / provenance.get('tool_id', results_dir.name)):
-                        sample = sample_from_receipt(base / relative, fixture, identity, timing_scope(provenance))
+                        sample = sample_from_receipt(base / relative, fixture, identity, receipt_scope, **receipt_context)
                         if sample is not None:
                             break
                     if sample is not None:
                         break
             if sample is not None:
-                samples.append(sample)
+                by_repeat[repeat] = sample
                 summary['reused_repeats'] += 1
                 continue
             if plan_only:
@@ -233,41 +331,40 @@ def measure_profile(*, recipe: dict, old: dict | None, provenance: dict, fixture
                 target = io / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((source / name).read_bytes())
-            print(f'[{recipe["profile_id"]}/{fixture["fixture_key"]}] repeat {repeat + 1}/{config["repeats"]}', flush=True)
+            print(f'[{recipe["profile_id"]}/{fixture["fixture_key"]}] repeat {repeat}/{config["repeats"]}', flush=True)
             status, elapsed, error = run_once(image_tag=provenance['image_id'], io_dir=io,
                                             threads=threads, ram_gb=ram, timeout_s=config['timeout_seconds'])
             receipt = {'status': status, 'seconds': elapsed, 'error': error, 'role': 'calibration',
-                       'task_id': f'{identity}/repeat{repeat + 1}', 'measurement_identity': identity,
+                       'task_id': f'{identity}/{config["timeout_seconds"]}s/repeat{repeat}', 'measurement_identity': identity,
                        'image_id': provenance['image_id'], 'input_sha256': fixture['input_sha256'],
-                       'provenance': provenance, 'threads': threads, 'ram_gb': ram}
+                       'provenance': provenance, 'threads': threads, 'ram_gb': ram, **receipt_context}
             atomic_json(receipt_path, receipt)
-            if status != 'ok' or not valid_seconds(elapsed):
-                failures.append(str(receipt_path))
-                print(f'Calibration point failed; evidence retained: {receipt_path}', flush=True)
-                break
-            samples.append(sample_from_receipt(receipt_path, fixture, identity, timing_scope(provenance)))
+            sample = sample_from_receipt(receipt_path, fixture, identity, receipt_scope, **receipt_context)
+            if sample is None:
+                raise RuntimeError(f'Invalid representative timing receipt: {receipt_path}')
+            by_repeat[repeat] = sample
+            if status != 'ok':
+                print(f'Calibration attempt ended as {status}; evidence retained: {receipt_path}', flush=True)
             summary['new_repeats'] += 1
-        config['calibration_evidence'].extend(samples)
+        samples = [by_repeat[repeat] for repeat in sorted(by_repeat)]
+        successful = successful_samples(samples)
+        config['calibration_evidence'].extend(successful)
         if len(samples) == config['repeats']:
-            points.append(copy.deepcopy(original_point) if originally_complete else make_point(fixture, config, samples))
+            points.append(make_point(fixture, config, samples))
             summary['reused_points' if originally_complete else 'new_points'] += 1
             if on_progress is not None and not plan_only:
                 retained_points[fixture['fixture_key']] = copy.deepcopy(points[-1])
-                retained_samples[fixture['fixture_key']] = copy.deepcopy(samples)
+                retained_samples[fixture['fixture_key']] = successful
                 checkpoint_config = copy.deepcopy(config)
                 checkpoint_config['calibration_evidence'] = [sample
                     for f in recipe['fixtures'] for sample in retained_samples.get(f['fixture_key'], [])]
                 on_progress({'profile_id': recipe['profile_id'], 'benchmark_config': checkpoint_config,
                              'runtime_points': [retained_points[f['fixture_key']]
                                 for f in recipe['fixtures'] if f['fixture_key'] in retained_points]})
-    if failures:
-        summary['failed_fixtures'] = failures
-        atomic_json(results_dir / recipe['profile_id'] / 'summary.json', summary)
-        raise RuntimeError(f'Calibration failed at {len(failures)} fixture(s); completed points checkpointed; evidence: {failures}')
     return {'profile_id': recipe['profile_id'], 'benchmark_config': config, 'runtime_points': points}, summary
 
 
-def main(argv: Sequence[str] | None = None):
+def main(argv: Sequence[str] | None = None, *, cancel_event=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tool', required=True)
     parser.add_argument('--fixture-root', type=Path, required=True)
@@ -276,8 +373,26 @@ def main(argv: Sequence[str] | None = None):
                         help='Reuse verified successful receipts from a previous representative phase/tool directory.')
     parser.add_argument('--recipes-dir', type=Path, default=DEFAULT_REPRESENTATIVE_DIR)
     parser.add_argument('--profile', action='append', default=[])
+    parser.add_argument('--resource-state-dir', type=Path)
+    parser.add_argument(
+        "--max-concurrent-jobs", type=int,
+        help="Maximum simultaneous measurements across all cost executors sharing the resource registry.",
+    )
+    parser.add_argument('--max-cpu', type=int)
+    parser.add_argument('--max-ram-gb', type=float)
+    parser.add_argument('--cpu-headroom', type=int, default=0)
+    parser.add_argument('--ram-headroom-gb', type=float, default=1)
+    parser.add_argument('--ram-headroom-fraction', type=float, default=0.1)
     parser.add_argument('--plan-only', action='store_true', help='Verify inputs and report missing observations without executing or changing costs.')
     args = parser.parse_args(argv)
+    if args.max_concurrent_jobs is not None and args.max_concurrent_jobs < 1:
+        parser.error("--max-concurrent-jobs must be positive")
+    pool = None if args.plan_only else ResourcePool(
+        args.resource_state_dir or default_state_dir(), max_threads=args.max_cpu,
+        max_concurrent_jobs=args.max_concurrent_jobs,
+        max_ram_gb=args.max_ram_gb, cpu_headroom=args.cpu_headroom,
+        ram_headroom_gb=args.ram_headroom_gb, ram_headroom_fraction=args.ram_headroom_fraction,
+    )
     recipes = load_representative_profiles(args.tool, args.recipes_dir)
     if args.profile:
         unknown = set(args.profile) - {r['profile_id'] for r in recipes}
@@ -311,7 +426,15 @@ def main(argv: Sequence[str] | None = None):
         try:
             measured, summary = measure_profile(recipe=recipe, old=existing.get(recipe['profile_id']), provenance=provenance,
                                                 fixture_root=args.fixture_root, results_dir=args.results_dir, plan_only=args.plan_only,
-                                                reuse_results_dirs=args.reuse_results_dir, on_progress=checkpoint)
+                                                reuse_results_dirs=args.reuse_results_dir, on_progress=checkpoint,
+                                                resource_pool=pool, cancel_event=cancel_event)
+        except BenchmarkInterrupted:
+            return 130
+        except UnsatisfiableResources as exc:
+            print(f'Fixed representative resource request is pending: {exc}', file=sys.stderr, flush=True)
+            return 75
+        except (ResourceStateError, UnsafeContainerCleanup):
+            raise
         except RuntimeError as exc:
             errors.append({'profile_id': recipe['profile_id'], 'error': str(exc)})
             print(str(exc), file=sys.stderr, flush=True)
@@ -328,4 +451,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    cancelled = threading.Event()
+    for signum in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(signum, lambda *_: cancelled.set())
+    sys.exit(main(cancel_event=cancelled))

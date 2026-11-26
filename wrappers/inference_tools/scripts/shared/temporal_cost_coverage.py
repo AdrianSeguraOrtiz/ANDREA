@@ -7,6 +7,8 @@ import math
 import statistics
 from typing import Any
 
+from andrea.core.commands.infer_network.commons.cost_inputs import benchmark_temporal_columns
+
 from .benchmark_inputs import validate_temporal_fixture
 from .cost_resume import measurement_context
 
@@ -158,7 +160,7 @@ def _family_domains(
             ):
                 raise ValueError(f"{name}: branch axes need distinct nonempty levels.")
             if axis == "sampling":
-                valid = all(value in {"regular", "irregular"} for value in levels)
+                valid = all(value in {"regular", "irregular", "mixed"} for value in levels)
             else:
                 valid = all(
                     type(value) is int
@@ -215,6 +217,26 @@ def _positive(value: Any) -> bool:
     )
 
 
+def _resource_strata(allocation: dict) -> list[tuple[int, float]]:
+    threads, memory = allocation.get("threads"), allocation.get("ram_gb")
+    if (
+        not isinstance(threads, list)
+        or not threads
+        or not isinstance(memory, list)
+        or not memory
+        or any(type(value) is not int or value < 1 for value in threads)
+        or any(not _positive(value) for value in memory)
+    ):
+        raise ValueError("Temporal resource strata must declare positive threads and RAM.")
+    strata = list(product(threads, memory))
+    if (
+        len(set(strata)) != len(strata)
+        or allocation.get("strata_count", len(strata)) != len(strata)
+    ):
+        raise ValueError("Temporal panel requires distinct registered resource strata.")
+    return strata
+
+
 def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
     """Require the actual registered shapes/resources and three distinct receipts.
 
@@ -237,37 +259,37 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
         )
     if design.get("kind") not in SUPPORTED_DESIGNS:
         raise ValueError("Unsupported temporal calibration design.")
-    allocation = design["resources"]
-    if (
-        any(type(value) is not int or value < 1 for value in allocation["threads"])
-        or any(not _positive(value) for value in allocation["ram_gb"])
-        or type(design["repetitions"]) is not int
-        or design["repetitions"] < 3
-    ):
-        raise ValueError(
-            "Temporal resources must be positive and at least three repetitions are required."
-        )
-    resources = list(product(allocation["threads"], allocation["ram_gb"]))
+    resources = _resource_strata(design["resources"])
     repeats = design["repetitions"]
+    if type(repeats) is not int or repeats < 3:
+        raise ValueError("Temporal calibration requires at least three repetitions.")
     wanted = {row["id"]: row for row in recipe["profiles"]}
-    if (
-        len(wanted) != len(recipe["profiles"])
-        or not resources
-        or len(set(resources)) != len(resources)
-        or allocation.get("strata_count", len(resources)) != len(resources)
-    ):
+    if len(wanted) != len(recipe["profiles"]):
         raise ValueError(
             "Temporal panel needs distinct registered profiles and the declared resource strata."
         )
+    profile_resources = {}
+    for name, row in wanted.items():
+        extra = row.get("calibration_design", {})
+        if extra.get("repetitions", repeats) != repeats:
+            raise ValueError(f"{name}: all temporal strata must use the declared repetitions.")
+        allocation = extra.get("resources")
+        selected = resources if allocation is None else _resource_strata(allocation)
+        if not set(resources).issubset(selected):
+            raise ValueError(f"{name}: sparse resource anchors cannot remove base strata.")
+        profile_resources[name] = selected
     families = _family_domains(design, wanted, scientific_defaults)
     fixed_axes = _growth_axes(design)
     point_count = sum(
         len(row.get("sizes", recipe.get("sizes", []))) for row in wanted.values()
     )
+    planned_runs = repeats * sum(
+        len(row.get("sizes", recipe.get("sizes", []))) * len(profile_resources[name])
+        for name, row in wanted.items()
+    )
     if (
         design.get("total_points_per_resource_stratum") != point_count
-        or design.get("planned_calibration_runs")
-        != point_count * len(resources) * repeats
+        or design.get("planned_calibration_runs") != planned_runs
     ):
         raise ValueError(
             "Temporal point/run budget differs from registered sizes and resource strata."
@@ -286,15 +308,14 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
     }
     successful_repetitions = 0
     family_measured = {
-        name: {tuple(resource): set() for resource in resources} for name in wanted
+        name: {resource: set() for resource in profile_resources[name]} for name in wanted
     }
     for name, raw in wanted.items():
         geometry = raw.get("temporal_fixture", recipe.get("temporal_fixture"))
         temporal = raw.get("temporal", recipe.get("temporal"))
         validate_temporal_fixture(temporal, geometry)
-        expected_columns = geometry["series_count"] * geometry[
-            "timepoints_per_series"
-        ] + geometry.get("steady_state_samples", 0)
+        lengths = geometry.get("series_lengths")
+        expected_columns = benchmark_temporal_columns(geometry)
         sizes = [
             tuple(map(int, value.lower().split("x")))
             for value in raw.get("sizes", recipe.get("sizes", []))
@@ -306,6 +327,7 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
         overrides = raw.get("param_overrides", {})
         default = (
             not raw.get("optional_inputs")
+            and lengths is None
             and geometry.get("steady_state_samples", 0)
             == default_input["steady_state_samples"]
             and geometry.get("sampling", "regular") == default_input["sampling"]
@@ -326,7 +348,8 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
             raise ValueError(
                 f"{name}: vector alpha fixes the gene axis to its exact length."
             )
-        expected = {(g, c, t, float(r)) for (g, c), (t, r) in product(sizes, resources)}
+        selected_resources = profile_resources[name]
+        expected = {(g, c, t, float(r)) for (g, c), (t, r) in product(sizes, selected_resources)}
         profile = present.get(name, {})
         config = profile.get("benchmark_config", {})
         input_profile = config.get("input_profile", {})
@@ -454,7 +477,7 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
                 family_measured[name][(key[2], key[3])].add(
                     _coordinate(key[0], geometry)
                 )
-                if default:
+                if default and (key[2], key[3]) in default_coordinates:
                     default_coordinates[(key[2], key[3])].add(
                         (
                             key[0],
@@ -463,7 +486,7 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
                         )
                     )
         resource_reports = []
-        for threads, ram in resources:
+        for threads, ram in selected_resources:
             expected_slice = {
                 (g, c) for g, c, t, r in expected if (t, r) == (threads, float(ram))
             }
@@ -538,19 +561,30 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
     family_reports = []
     for family in families:
         resource_reports = []
-        for threads, ram in resources:
+        family_resources = sorted(
+            {stratum for name in family["profile_ids"] for stratum in profile_resources[name]}
+        )
+        for threads, ram in family_resources:
+            active_profiles = [
+                name for name in family["profile_ids"]
+                if (threads, ram) in profile_resources[name]
+            ]
             observed = set().union(
                 *(
                     family_measured[name][(threads, ram)]
-                    for name in family["profile_ids"]
+                    for name in active_profiles
                 )
             )
-            missing = family["coordinates"] - observed
+            registered = {
+                _coordinate(int(size.split("x")[0]), wanted[name]["temporal_fixture"])
+                for name in active_profiles for size in wanted[name]["sizes"]
+            }
+            missing = registered - observed
             resource_reports.append(
                 {
                     "threads": threads,
                     "ram_gb": ram,
-                    "expected_points": len(family["coordinates"]),
+                    "expected_points": len(registered),
                     "successful_points": len(observed),
                     "missing_coordinates": [
                         dict(zip(COORDINATE_AXES, point)) for point in sorted(missing)
@@ -582,11 +616,12 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
         "unplanned_profiles": sorted(set(present) - set(wanted)),
         "aggregate_default_temporal_domain": aggregate,
         "branch_families": family_reports,
-        "resource_strata": [{"threads": t, "ram_gb": r} for t, r in resources],
+        "resource_strata": [
+            {"threads": t, "ram_gb": r}
+            for t, r in sorted({stratum for rows in profile_resources.values() for stratum in rows})
+        ],
         "registered_points_per_resource": point_count,
-        "required_successful_repetitions": len(resources)
-        * sum(len(row.get("sizes", recipe.get("sizes", []))) for row in wanted.values())
-        * repeats,
+        "required_successful_repetitions": planned_runs,
         "retained_successful_repetitions": successful_repetitions,
         "calibration_adequate_for_planned_range": not duplicates
         and not (set(present) - set(wanted))

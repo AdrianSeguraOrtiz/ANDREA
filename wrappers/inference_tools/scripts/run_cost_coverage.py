@@ -426,6 +426,23 @@ def baseline_groups(tool, plan):
     return list(groups.values())
 
 
+def resource_options(args):
+    options = [
+        "--ram-headroom-gb", str(args.ram_headroom_gb),
+        "--ram-headroom-fraction", str(args.ram_headroom_fraction),
+        "--cpu-headroom", str(args.cpu_headroom),
+    ]
+    for flag, value in (
+        ("--max-cpu", args.max_cpu),
+        ("--max-concurrent-jobs", args.max_concurrent_jobs),
+        ("--max-ram-gb", args.max_ram_gb),
+        ("--resource-state-dir", args.resource_state_dir.resolve() if args.resource_state_dir is not None else None),
+    ):
+        if value is not None:
+            options.extend([flag, str(value)])
+    return options
+
+
 def baseline_command(tool, evidence, plan, args, rows=None):
     rows = (
         rows
@@ -470,27 +487,8 @@ def baseline_command(tool, evidence, plan, args, rows=None):
         "--merge-existing",
         "--concurrency",
         str(args.concurrency),
-        "--ram-headroom-gb",
-        str(args.ram_headroom_gb),
-        "--ram-headroom-fraction",
-        str(args.ram_headroom_fraction),
-        "--cpu-headroom",
-        str(args.cpu_headroom),
+        *resource_options(args),
     ]
-    for flag, value in (
-        ("--max-cpu", args.max_cpu),
-        ("--max-ram-gb", args.max_ram_gb),
-        (
-            "--resource-state-dir",
-            (
-                args.resource_state_dir.resolve()
-                if args.resource_state_dir is not None
-                else None
-            ),
-        ),
-    ):
-        if value is not None:
-            command += [flag, str(value)]
     for row in rows:
         command += ["--profile", row["profile_id"]]
     for previous in args.reuse_results_dir:
@@ -526,6 +524,7 @@ def runtime_resource_snapshot(args):
         ram_headroom_fraction=args.ram_headroom_fraction,
         cpu_headroom=args.cpu_headroom,
         max_threads=args.max_cpu,
+        max_concurrent_jobs=args.max_concurrent_jobs,
         max_ram_gb=args.max_ram_gb,
     )
     snapshot = pool.snapshot()
@@ -651,6 +650,10 @@ def main(argv=None):
         help="Select a debug subset of the declared RAM panel.",
     )
     parser.add_argument(
+        "--max-concurrent-jobs", type=int,
+        help="Maximum simultaneous measurements across all cost executors sharing the resource registry.",
+    )
+    parser.add_argument(
         "--concurrency",
         type=int,
         default=0,
@@ -703,6 +706,8 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=12345)
     parser.add_argument("--min-free-gb", type=float, default=20)
     args = parser.parse_args(argv)
+    if args.max_concurrent_jobs is not None and args.max_concurrent_jobs < 1:
+        parser.error("--max-concurrent-jobs must be positive")
     if args.timeout <= 0:
         parser.error(
             "A positive per-run timeout is required for a finite campaign budget"
@@ -787,10 +792,21 @@ def main(argv=None):
             else None
         ),
     }
+    if args.max_concurrent_jobs is not None:
+        plan["executor_policy"]["max_concurrent_jobs"] = args.max_concurrent_jobs
     ledger = recorded_slot_ledger(plan)
     if args.plan_only:
         print(json.dumps({**plan, "recorded_slot_ledger": ledger}, indent=2))
         return 0
+    if not args.skip_representative:
+        from shared.representative_profiles import load_representative_profiles, verify_fixture
+
+        for tool_id, _ in selected:
+            for representative in load_representative_profiles(tool_id):
+                for fixture in representative["fixtures"]:
+                    verify_fixture(
+                        args.fixture_root / fixture["fixture_key"], fixture["input_sha256"]
+                    )
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     lock = (evidence / "campaign.lock").open("a")
@@ -902,6 +918,7 @@ def main(argv=None):
                     str(args.fixture_root.resolve()),
                     "--results-dir",
                     str(results),
+                    *resource_options(args),
                 ]
                 for previous in args.reuse_representative_results_dir:
                     command += ["--reuse-results-dir", str(previous.resolve())]
@@ -1090,6 +1107,18 @@ def main(argv=None):
             result = subprocess.run(
                 validation, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT
             )
+        coverage_path = evidence / "coverage-final.json"
+        coverage = (
+            json.loads(coverage_path.read_text()).get("tools", {})
+            if result.returncode == 0 and coverage_path.is_file()
+            else {}
+        )
+        covered = {
+            tool["tool"]: coverage.get(tool["tool"], {}).get(
+                "calibration_adequate_for_planned_range", False
+            )
+            for tool in tools
+        }
         state.update(
             status=(
                 "completed"
@@ -1097,10 +1126,12 @@ def main(argv=None):
                 else "failed"
             ),
             validation_exit_code=result.returncode,
+            calibration_adequate_for_planned_range=covered,
             finished_at=now(),
         )
         atomic_json(state_path, state)
         print(f"[{now()}] CAMPAIGN {state['status'].upper()}", flush=True)
+        print(f"[{now()}] NUMERICAL COVERAGE {covered}", flush=True)
         return 0 if state["status"] == "completed" else 1
     except BaseException as exc:
         if child is not None and child.poll() is None:

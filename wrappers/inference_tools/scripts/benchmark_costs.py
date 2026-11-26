@@ -77,6 +77,8 @@ from typing import Any, Callable, Iterator, Sequence
 from shared.benchmark_inputs import (
     BenchmarkInputProfile,
     BenchmarkInputSize,
+    benchmark_series,
+    benchmark_temporal_columns,
     write_benchmark_io_dir,
     validate_temporal_fixture,
 )
@@ -272,7 +274,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--max-ram-gb",
-        type=int,
+        type=float,
         default=None,
         help="Optional shared RAM allocation cap in GiB; requests remain in the declared panel.",
     )
@@ -377,6 +379,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=float,
         default=0,
         help="Require this much free disk space before each new fit (default: 0).",
+    )
+    parser.add_argument(
+        "--max-concurrent-jobs", type=int,
+        help="Maximum simultaneous measurements across all cost executors sharing the resource registry.",
     )
     parser.add_argument(
         "--concurrency",
@@ -1141,7 +1147,7 @@ def build_feature_vector(
             raise ValueError(
                 "Temporal cost features require only consumed observation types."
             )
-        if int(columns) != series * points + steady:
+        if int(columns) != benchmark_temporal_columns(geometry):
             raise ValueError(
                 "Temporal cost columns must match the unified TS+SS matrix."
             )
@@ -1150,7 +1156,7 @@ def build_feature_vector(
                 "n_timepoints_per_series": points,
                 "n_independent_series": series,
                 "n_steady_state_samples": int(geometry.get("steady_state_samples", 0)),
-                "n_temporal_transitions": series * (points - 1),
+                "n_temporal_transitions": sum(length - 1 for length, _ in benchmark_series(geometry)),
                 "temporal_sampling": geometry.get("sampling", "regular"),
             }
         )
@@ -1207,10 +1213,14 @@ def validate_runtime_args(args: argparse.Namespace) -> None:
         or not 0 <= args.ram_headroom_fraction < 1
     ):
         raise RuntimeError("--ram-headroom-fraction must be >= 0 and < 1.")
+    if args.max_concurrent_jobs is not None and args.max_concurrent_jobs < 1:
+        raise RuntimeError("--max-concurrent-jobs must be positive.")
     if args.max_cpu is not None and args.max_cpu < 1:
         raise RuntimeError("--max-cpu must be >= 1.")
-    if args.max_ram_gb is not None and args.max_ram_gb < 1:
-        raise RuntimeError("--max-ram-gb must be >= 1.")
+    if args.max_ram_gb is not None and (
+        not math.isfinite(args.max_ram_gb) or args.max_ram_gb <= 0
+    ):
+        raise RuntimeError("--max-ram-gb must be finite and positive.")
 
 
 def resolve_benchmark_dimensions(
@@ -1638,9 +1648,13 @@ def execute_tool_benchmarks(
     ) as executor:
         while pending or active:
             if not cancelled.is_set() and not stopped and not errors:
+                unavailable = set()
                 for index, plan in list(pending):
                     if len(active) >= concurrency:
                         break
+                    request = (plan.threads, plan.ram_gb)
+                    if request in unavailable:
+                        continue
                     try:
                         lease = pool.reserve(threads=plan.threads, ram_gb=plan.ram_gb)
                     except UnsatisfiableResources as exc:
@@ -1661,6 +1675,9 @@ def execute_tool_benchmarks(
                         cancelled.set()
                         break
                     if lease is None:
+                        # Only CPU and RAM determine admission. Try other budgets
+                        # now and retry this budget after waiting for resources.
+                        unavailable.add(request)
                         continue
                     try:
                         future = executor.submit(measure, plan, lease)
@@ -2210,6 +2227,7 @@ def _run(argv: Sequence[str] | None = None, *, cancel_event: threading.Event) ->
             ram_headroom_fraction=args.ram_headroom_fraction,
             cpu_headroom=args.cpu_headroom,
             max_threads=args.max_cpu,
+            max_concurrent_jobs=args.max_concurrent_jobs,
             max_ram_gb=args.max_ram_gb,
         )
     )

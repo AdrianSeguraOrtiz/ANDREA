@@ -119,7 +119,7 @@
           "seed": 12345,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "b90859a8b1b1faaae940ea065b21824f9bb1982b8db5450ce30a9afc2e422b79",
+        "profile_sha256": "eda3fcc9cbd70e0dbf036f4d7b9264b6a52048a99215b6f98d665ed64a19923c",
         "planned_points": [
           {
             "genes": 50,
@@ -5438,7 +5438,7 @@
           "seed": 12345,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "df0d914b5769d7f2546d0cc55e01cdb2e37ffca9d2e5aaacfefa8579990639a8",
+        "profile_sha256": "253a623155c7588462e255f7aaadf3d7c0044a2cd8d617aabe74b7bb53441750",
         "planned_points": [
           {
             "genes": 50,
@@ -10903,7 +10903,7 @@
           "seed": 12345,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "eab077231345e856582fac11e17183e3cb22464af4f257954ed3716ee794bbb3",
+        "profile_sha256": "0dd5fd9794bce3030456db338270c7dc7cbe866c82103c21a10a1158594dedf4",
         "planned_points": [
           {
             "genes": 50,
@@ -16222,7 +16222,7 @@
           "seed": 12345,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "89b05141bc69551ff5a44ef7b3b54e033810c902098e8a598a0763f5a87cd20c",
+        "profile_sha256": "894eb10a8c92d62332d0c1affc17e7c93e0d72ad3d6a7799e83f0f0861eff777",
         "planned_points": [
           {
             "genes": 50,
@@ -21684,7 +21684,7 @@
           "seed": 1729,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "9e45d942a8e545ce024ae3c56d8b3228e84e019957343333ead565386647adb6",
+        "profile_sha256": "473209e2796fb0fe907d7417092cc3267ab52ad13f7981c83a6de1992436fe61",
         "calibration_evidence": [
           {
             "fixture_key": "run00003",
@@ -22083,7 +22083,74 @@
             "error": 0
           },
           "seconds_p50": 7.387293875217438,
-          "seconds_p90": 7.912829113006592
+          "seconds_p90": 7.912829113006592,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "run00003",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/run00003/1c6107a8facd5fdeb6a95a0ff967c717ba46b0d38aba546f7775d14b1f59d8c8/repeat1/measurement.json",
+                "report_sha256": "b1dc76b5e087f28e8017d2e9b845aed15c71fb5dcd08ade80abdc4fb173170c9",
+                "task_id": "1c6107a8facd5fdeb6a95a0ff967c717ba46b0d38aba546f7775d14b1f59d8c8/repeat1",
+                "seconds": 8.04421292245388,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "run00003",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/run00003/1c6107a8facd5fdeb6a95a0ff967c717ba46b0d38aba546f7775d14b1f59d8c8/repeat2/measurement.json",
+                "report_sha256": "8768a165cb5d6ccb069b9c19620a5a67a02f63243c20ddc22a7920407f86e5f2",
+                "task_id": "1c6107a8facd5fdeb6a95a0ff967c717ba46b0d38aba546f7775d14b1f59d8c8/repeat2",
+                "seconds": 7.319482021033764,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "run00003",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/run00003/1c6107a8facd5fdeb6a95a0ff967c717ba46b0d38aba546f7775d14b1f59d8c8/repeat3/measurement.json",
+                "report_sha256": "8fc29fc32c31dc9620520df28106947aafcd5ce37eeabfe63d1451e89f52f4c1",
+                "task_id": "1c6107a8facd5fdeb6a95a0ff967c717ba46b0d38aba546f7775d14b1f59d8c8/repeat3",
+                "seconds": 7.387293875217438,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 50,
@@ -22101,7 +22168,74 @@
             "error": 0
           },
           "seconds_p50": 6.050979554653168,
-          "seconds_p90": 6.078525024652482
+          "seconds_p90": 6.078525024652482,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c100/8cfddd6b94f100e8b256f307185d7d342f13372a3bb0a9d91f2c8f76ac99d220/repeat1/measurement.json",
+                "report_sha256": "39b8c623c3368003bb2730e51b4d97f7b91dab98339c6c1485744b1f5823c9e8",
+                "task_id": "8cfddd6b94f100e8b256f307185d7d342f13372a3bb0a9d91f2c8f76ac99d220/repeat1",
+                "seconds": 6.024636246263981,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c100/8cfddd6b94f100e8b256f307185d7d342f13372a3bb0a9d91f2c8f76ac99d220/repeat2/measurement.json",
+                "report_sha256": "0b9f964fb52aa8875e22fe0e4e7044590aa8a88e4d27d09bd9c529db98804956",
+                "task_id": "8cfddd6b94f100e8b256f307185d7d342f13372a3bb0a9d91f2c8f76ac99d220/repeat2",
+                "seconds": 6.085411392152309,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c100/8cfddd6b94f100e8b256f307185d7d342f13372a3bb0a9d91f2c8f76ac99d220/repeat3/measurement.json",
+                "report_sha256": "edc8ad43392a1575055697db003fe522b88f786a30fbda34fd3f10209c1ab78f",
+                "task_id": "8cfddd6b94f100e8b256f307185d7d342f13372a3bb0a9d91f2c8f76ac99d220/repeat3",
+                "seconds": 6.050979554653168,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 50,
@@ -22119,7 +22253,74 @@
             "error": 0
           },
           "seconds_p50": 6.052453801035881,
-          "seconds_p90": 6.07757331430912
+          "seconds_p90": 6.07757331430912,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c200/426db81cf28b231c3b797f2858ce1744521b0440c8be6619166e83b0870ef2b3/repeat1/measurement.json",
+                "report_sha256": "44637b83ab3d9c86cf76a6f35287f96656a5d50e4b91032f2fdbb4a92bb9114b",
+                "task_id": "426db81cf28b231c3b797f2858ce1744521b0440c8be6619166e83b0870ef2b3/repeat1",
+                "seconds": 6.08385319262743,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c200/426db81cf28b231c3b797f2858ce1744521b0440c8be6619166e83b0870ef2b3/repeat2/measurement.json",
+                "report_sha256": "23b5e6f07ca083caa5f8f021942f69fef7f61b5cfa856962bd04a2fec6bda633",
+                "task_id": "426db81cf28b231c3b797f2858ce1744521b0440c8be6619166e83b0870ef2b3/repeat2",
+                "seconds": 5.978456251323223,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c200/426db81cf28b231c3b797f2858ce1744521b0440c8be6619166e83b0870ef2b3/repeat3/measurement.json",
+                "report_sha256": "0df4cc5709c89446383f6682fee426d0723aff5b9fa5e02384ed02c11a025534",
+                "task_id": "426db81cf28b231c3b797f2858ce1744521b0440c8be6619166e83b0870ef2b3/repeat3",
+                "seconds": 6.052453801035881,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 50,
@@ -22137,7 +22338,74 @@
             "error": 0
           },
           "seconds_p50": 6.2693992257118225,
-          "seconds_p90": 6.316360622644424
+          "seconds_p90": 6.316360622644424,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c400/5946926460b4889c56941d4fe167b0f7179e259b98e901e99ef56c7c7c41553e/repeat1/measurement.json",
+                "report_sha256": "d5dd141d868849e06616e74492082474082e2e24446699a3e3162cb1d8c04e89",
+                "task_id": "5946926460b4889c56941d4fe167b0f7179e259b98e901e99ef56c7c7c41553e/repeat1",
+                "seconds": 6.328100971877575,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c400/5946926460b4889c56941d4fe167b0f7179e259b98e901e99ef56c7c7c41553e/repeat2/measurement.json",
+                "report_sha256": "66b72bebf757d4cff7b6781c1fd2495959ccaeabe569df8155843ce9d103137b",
+                "task_id": "5946926460b4889c56941d4fe167b0f7179e259b98e901e99ef56c7c7c41553e/repeat2",
+                "seconds": 6.2693992257118225,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g50_c400/5946926460b4889c56941d4fe167b0f7179e259b98e901e99ef56c7c7c41553e/repeat3/measurement.json",
+                "report_sha256": "a7a583e627822848117f2035ab2bdfd2ff69d13d6cbfff43d978d436a723558c",
+                "task_id": "5946926460b4889c56941d4fe167b0f7179e259b98e901e99ef56c7c7c41553e/repeat3",
+                "seconds": 6.253108635544777,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 50,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 100,
@@ -22155,7 +22423,74 @@
             "error": 0
           },
           "seconds_p50": 7.273175120353699,
-          "seconds_p90": 7.312871581315995
+          "seconds_p90": 7.312871581315995,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "c97f2766b93724594d4d0c6020abc0c4ecd5602734c8c605990b4c95c9e33a20",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c100/23f0e23811fb8c62c991f0fd9aa2474e8535e487c795c52eb9b36aafffeb0d36/repeat1/measurement.json",
+                "report_sha256": "09aae60354fe482301ba04214bc226da2f6e9fad3603b9cf9558de48b7c3f863",
+                "task_id": "23f0e23811fb8c62c991f0fd9aa2474e8535e487c795c52eb9b36aafffeb0d36/repeat1",
+                "seconds": 7.273175120353699,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "c97f2766b93724594d4d0c6020abc0c4ecd5602734c8c605990b4c95c9e33a20",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c100/23f0e23811fb8c62c991f0fd9aa2474e8535e487c795c52eb9b36aafffeb0d36/repeat2/measurement.json",
+                "report_sha256": "ce7c775844c8bc9a9601a4018631f492675fcdfb2a839c008fe36c12a1e4d12a",
+                "task_id": "23f0e23811fb8c62c991f0fd9aa2474e8535e487c795c52eb9b36aafffeb0d36/repeat2",
+                "seconds": 7.20503605902195,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "c97f2766b93724594d4d0c6020abc0c4ecd5602734c8c605990b4c95c9e33a20",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c100/23f0e23811fb8c62c991f0fd9aa2474e8535e487c795c52eb9b36aafffeb0d36/repeat3/measurement.json",
+                "report_sha256": "2fae033fcd45091aace718e26dc82b25e000a1609c6da8febe00e65816543193",
+                "task_id": "23f0e23811fb8c62c991f0fd9aa2474e8535e487c795c52eb9b36aafffeb0d36/repeat3",
+                "seconds": 7.322795696556568,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "c97f2766b93724594d4d0c6020abc0c4ecd5602734c8c605990b4c95c9e33a20",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 100,
@@ -22173,7 +22508,74 @@
             "error": 0
           },
           "seconds_p50": 7.825237810611725,
-          "seconds_p90": 7.886876547336579
+          "seconds_p90": 7.886876547336579,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c400/70b613e4f3d21d4c1072300615600f1648a56e7387bd331700e977b90808346f/repeat1/measurement.json",
+                "report_sha256": "4cb4204b573940891cde3b43d3889d5a53d6d1a91a85e0233c1c71a0aed7f5c1",
+                "task_id": "70b613e4f3d21d4c1072300615600f1648a56e7387bd331700e977b90808346f/repeat1",
+                "seconds": 7.825237810611725,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c400/70b613e4f3d21d4c1072300615600f1648a56e7387bd331700e977b90808346f/repeat2/measurement.json",
+                "report_sha256": "7025cb81cfe42731d181143cc3f57d0a02cc1f0d1a24a02cacbf76fbf9e220d8",
+                "task_id": "70b613e4f3d21d4c1072300615600f1648a56e7387bd331700e977b90808346f/repeat2",
+                "seconds": 7.902286231517792,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g100_c400/70b613e4f3d21d4c1072300615600f1648a56e7387bd331700e977b90808346f/repeat3/measurement.json",
+                "report_sha256": "2a3f7f40e02bf16434b1c771317fd25d3016fcacff9ce65851fcecf21b4ccf6f",
+                "task_id": "70b613e4f3d21d4c1072300615600f1648a56e7387bd331700e977b90808346f/repeat3",
+                "seconds": 7.77474532276392,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 100,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 200,
@@ -22191,7 +22593,74 @@
             "error": 0
           },
           "seconds_p50": 9.694370865821838,
-          "seconds_p90": 9.7427394926548
+          "seconds_p90": 9.7427394926548,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c100/2136ea159891a58549b5cd0b4ef1fd8da83135e5991704ea4e588b6c6413bd4c/repeat1/measurement.json",
+                "report_sha256": "4b551fb6e0bc6c84ed2a5e3b8ee78147549dfb790dfd7d56253a3fc637bf8b03",
+                "task_id": "2136ea159891a58549b5cd0b4ef1fd8da83135e5991704ea4e588b6c6413bd4c/repeat1",
+                "seconds": 9.694370865821838,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c100/2136ea159891a58549b5cd0b4ef1fd8da83135e5991704ea4e588b6c6413bd4c/repeat2/measurement.json",
+                "report_sha256": "f658ecf5906b9fc60d88e08f849ec1c97efc728f6fe6bfc57fe399e2037a23fa",
+                "task_id": "2136ea159891a58549b5cd0b4ef1fd8da83135e5991704ea4e588b6c6413bd4c/repeat2",
+                "seconds": 9.754831649363041,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c100/2136ea159891a58549b5cd0b4ef1fd8da83135e5991704ea4e588b6c6413bd4c/repeat3/measurement.json",
+                "report_sha256": "8b2b5b3cb2113d6966ab76fb40a9b325fbbdd84a303dfcbc726e97d307010a62",
+                "task_id": "2136ea159891a58549b5cd0b4ef1fd8da83135e5991704ea4e588b6c6413bd4c/repeat3",
+                "seconds": 9.685710296034813,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 200,
@@ -22209,7 +22678,74 @@
             "error": 0
           },
           "seconds_p50": 10.374800950288773,
-          "seconds_p90": 10.411952114105224
+          "seconds_p90": 10.411952114105224,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c200/432a79ca3e2e5cb94ef8701323d6d83e947e2c1934ca5f3c1db1f8256f5a884b/repeat1/measurement.json",
+                "report_sha256": "2a0a096255b376c2d44bd856cb0d4f4f5c307b14409c59026e3fcd66e2581cda",
+                "task_id": "432a79ca3e2e5cb94ef8701323d6d83e947e2c1934ca5f3c1db1f8256f5a884b/repeat1",
+                "seconds": 10.32261998206377,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c200/432a79ca3e2e5cb94ef8701323d6d83e947e2c1934ca5f3c1db1f8256f5a884b/repeat2/measurement.json",
+                "report_sha256": "b51f233deacd35a50a2d987b74f40ae8df9b8a3ab4c4fa046856901a0cfb94ca",
+                "task_id": "432a79ca3e2e5cb94ef8701323d6d83e947e2c1934ca5f3c1db1f8256f5a884b/repeat2",
+                "seconds": 10.374800950288773,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c200/432a79ca3e2e5cb94ef8701323d6d83e947e2c1934ca5f3c1db1f8256f5a884b/repeat3/measurement.json",
+                "report_sha256": "7ccfa6dcc460dc27be357f25d8f8bc979b5009f61298c44270093a92241adabc",
+                "task_id": "432a79ca3e2e5cb94ef8701323d6d83e947e2c1934ca5f3c1db1f8256f5a884b/repeat3",
+                "seconds": 10.421239905059338,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         },
         {
           "genes": 200,
@@ -22227,7 +22763,74 @@
             "error": 0
           },
           "seconds_p50": 12.099242687225342,
-          "seconds_p90": 12.22904092669487
+          "seconds_p90": 12.22904092669487,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+              "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c400/8d05d86a64cf1143d5f7812548d41c66fdaf857354f7776bdc032189f553eef3/repeat1/measurement.json",
+                "report_sha256": "7ce83d35e3b599b19108496815ea84b27a443ba360f40a3248d3d4b34efccdcc",
+                "task_id": "8d05d86a64cf1143d5f7812548d41c66fdaf857354f7776bdc032189f553eef3/repeat1",
+                "seconds": 12.099242687225342,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c400/8d05d86a64cf1143d5f7812548d41c66fdaf857354f7776bdc032189f553eef3/repeat2/measurement.json",
+                "report_sha256": "5b13fbea5edb2568cd418db2ee5a03a43df11b0a834af91961a1329ce7cb7f2e",
+                "task_id": "8d05d86a64cf1143d5f7812548d41c66fdaf857354f7776bdc032189f553eef3/repeat2",
+                "seconds": 12.052929446101189,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_3abbb1aa18/coverage_v1_grnboost2_representative_global_3abbb1aa18_g200_c400/8d05d86a64cf1143d5f7812548d41c66fdaf857354f7776bdc032189f553eef3/repeat3/measurement.json",
+                "report_sha256": "c7f283d9ae27fe5c98d9c4efe67e585c766dd5dc00e0b10bb3564528dd18c0eb",
+                "task_id": "8d05d86a64cf1143d5f7812548d41c66fdaf857354f7776bdc032189f553eef3/repeat3",
+                "seconds": 12.261490486562252,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+                  "params.json": "8a4d8086e2d2235d5997e5a3b91fddfe3f018eb447bdb6b866050969c09fa2f1"
+                },
+                "genes": 200,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          }
         }
       ]
     },
@@ -22350,7 +22953,7 @@
           "seed": 1729,
           "timing_scope": "docker run wall time including container startup and output writing"
         },
-        "profile_sha256": "6a973b2e7cb30229086e3a42ad0bc9e39383b033fab57568c386e7e0e85a9959",
+        "profile_sha256": "5c934a913c1a4cae682a4b8df729aa7be5469be03d78abb6b3c15f37e5383362",
         "calibration_evidence": [
           {
             "fixture_key": "run00013",
@@ -22776,7 +23379,92 @@
             "error": 0
           },
           "seconds_p50": 7.135923624038696,
-          "seconds_p90": 7.191819941997528
+          "seconds_p90": 7.191819941997528,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+              "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "run00013",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/run00013/4d5d48eec8cdc941e57d0ab6df2ff0fb109a034a09f6ecb18c9f0f897aef0f38/repeat1/measurement.json",
+                "report_sha256": "a6a31f6da6f9a742ae5ab4777386381f287cd1acb0959e528b7bab5c90ddde58",
+                "task_id": "4d5d48eec8cdc941e57d0ab6df2ff0fb109a034a09f6ecb18c9f0f897aef0f38/repeat1",
+                "seconds": 7.135923624038696,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+                  "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 100,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "run00013",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/run00013/4d5d48eec8cdc941e57d0ab6df2ff0fb109a034a09f6ecb18c9f0f897aef0f38/repeat2/measurement.json",
+                "report_sha256": "3eacfc347eaf12a4e4dca1c8af6897476ce01a098f1232f5c23717b06ccc5949",
+                "task_id": "4d5d48eec8cdc941e57d0ab6df2ff0fb109a034a09f6ecb18c9f0f897aef0f38/repeat2",
+                "seconds": 7.205794021487236,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+                  "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 100,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "run00013",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/run00013/4d5d48eec8cdc941e57d0ab6df2ff0fb109a034a09f6ecb18c9f0f897aef0f38/repeat3/measurement.json",
+                "report_sha256": "571251573044abf6f6e43a58a1cfc09a0b2cbe48b4d6c7f204da35192169440d",
+                "task_id": "4d5d48eec8cdc941e57d0ab6df2ff0fb109a034a09f6ecb18c9f0f897aef0f38/repeat3",
+                "seconds": 7.093868024647236,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "44d3075d7f96be52caf3eccb689842511b2d12ce0287db2ab99a3a4df667e5a5",
+                  "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 100,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 200,
+            "n_genes": 100,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 1980000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 20
+          }
         },
         {
           "genes": 100,
@@ -22794,7 +23482,92 @@
             "error": 0
           },
           "seconds_p50": 7.115221932530403,
-          "seconds_p90": 7.125979194045067
+          "seconds_p90": 7.125979194045067,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "9eee42adb7d91924de1492922ca6c3f994632f8a2aa72976d36aa09e532441cd",
+              "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+              "params.json": "822b6d14fce293b2b95e4338357e828a384ece90805f392c60e89367fe855d99"
+            },
+            "observations": [
+              {
+                "fixture_key": "run00025",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/run00025/14c3330bef2064395e4353780ede8f2c673bf715ceb15a48b00d7e5f2a18657e/repeat1/measurement.json",
+                "report_sha256": "34cba78a41f12f4c0782c8df7afe3de1d25ad0d8eb203fc2f6cd301dfc6a53d2",
+                "task_id": "14c3330bef2064395e4353780ede8f2c673bf715ceb15a48b00d7e5f2a18657e/repeat1",
+                "seconds": 7.002973310649395,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "9eee42adb7d91924de1492922ca6c3f994632f8a2aa72976d36aa09e532441cd",
+                  "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+                  "params.json": "822b6d14fce293b2b95e4338357e828a384ece90805f392c60e89367fe855d99"
+                },
+                "genes": 100,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "run00025",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/run00025/14c3330bef2064395e4353780ede8f2c673bf715ceb15a48b00d7e5f2a18657e/repeat2/measurement.json",
+                "report_sha256": "33b03bdb4837044919d2011684ac9434f05300232597a745440c577337116d53",
+                "task_id": "14c3330bef2064395e4353780ede8f2c673bf715ceb15a48b00d7e5f2a18657e/repeat2",
+                "seconds": 7.115221932530403,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "9eee42adb7d91924de1492922ca6c3f994632f8a2aa72976d36aa09e532441cd",
+                  "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+                  "params.json": "822b6d14fce293b2b95e4338357e828a384ece90805f392c60e89367fe855d99"
+                },
+                "genes": 100,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "run00025",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/run00025/14c3330bef2064395e4353780ede8f2c673bf715ceb15a48b00d7e5f2a18657e/repeat3/measurement.json",
+                "report_sha256": "e6b6cb744115673f9d654b26545adba558e36c1e6b2e7080bb26040f246b21c5",
+                "task_id": "14c3330bef2064395e4353780ede8f2c673bf715ceb15a48b00d7e5f2a18657e/repeat3",
+                "seconds": 7.128668509423733,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "9eee42adb7d91924de1492922ca6c3f994632f8a2aa72976d36aa09e532441cd",
+                  "extra/tf_list.txt": "5f50c5ed49d93c3d6c236c3252e14dbeb759176a00fc450abf28f3c29c9612a3",
+                  "params.json": "822b6d14fce293b2b95e4338357e828a384ece90805f392c60e89367fe855d99"
+                },
+                "genes": 100,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 100,
+            "n_genes": 100,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 990000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 20
+          }
         },
         {
           "genes": 50,
@@ -22812,7 +23585,92 @@
             "error": 0
           },
           "seconds_p50": 5.941136598587036,
-          "seconds_p90": 5.956557440757751
+          "seconds_p90": 5.956557440757751,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+              "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c100/51450f5bb885c1bcf47f4663e4d63c0e9e31c7c232545db23d0b0303592e407c/repeat1/measurement.json",
+                "report_sha256": "afa626929fb79b0dcd763323f5d1bb1cbdf3f72caa3ff864865401c833b0391d",
+                "task_id": "51450f5bb885c1bcf47f4663e4d63c0e9e31c7c232545db23d0b0303592e407c/repeat1",
+                "seconds": 5.941136598587036,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c100/51450f5bb885c1bcf47f4663e4d63c0e9e31c7c232545db23d0b0303592e407c/repeat2/measurement.json",
+                "report_sha256": "bb7928f62296372162208f75320a8f0e0cf3a2fb8824538a585b0d7b5c154c83",
+                "task_id": "51450f5bb885c1bcf47f4663e4d63c0e9e31c7c232545db23d0b0303592e407c/repeat2",
+                "seconds": 5.96041265130043,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c100/51450f5bb885c1bcf47f4663e4d63c0e9e31c7c232545db23d0b0303592e407c/repeat3/measurement.json",
+                "report_sha256": "37b6968702ddd5cc48c3036c6b8bafeb4fe8e6d120672992c054f56930f2a738",
+                "task_id": "51450f5bb885c1bcf47f4663e4d63c0e9e31c7c232545db23d0b0303592e407c/repeat3",
+                "seconds": 5.90999236702919,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "62e4600402c0f5cfcab030a750040075e14187ed803486a7ef40369b75e65d19",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 100,
+            "n_genes": 50,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 245000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 10
+          }
         },
         {
           "genes": 50,
@@ -22830,7 +23688,92 @@
             "error": 0
           },
           "seconds_p50": 6.054555423557758,
-          "seconds_p90": 6.061345775425433
+          "seconds_p90": 6.061345775425433,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+              "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c200/910beabe4ad539d314b3c8f7d5d09fd13bf9718816c9d6fe2d1996732a81b21e/repeat1/measurement.json",
+                "report_sha256": "b89fbcae2e0135b72b36eeef0c477cabc3ec7e83c5ba791317de06e14d43b584",
+                "task_id": "910beabe4ad539d314b3c8f7d5d09fd13bf9718816c9d6fe2d1996732a81b21e/repeat1",
+                "seconds": 6.034297324717045,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c200/910beabe4ad539d314b3c8f7d5d09fd13bf9718816c9d6fe2d1996732a81b21e/repeat2/measurement.json",
+                "report_sha256": "35ab288799ca58947c0753c8cf92a23ac4ffc07d1a675c9caa2316e44a723ce9",
+                "task_id": "910beabe4ad539d314b3c8f7d5d09fd13bf9718816c9d6fe2d1996732a81b21e/repeat2",
+                "seconds": 6.063043363392353,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c200/910beabe4ad539d314b3c8f7d5d09fd13bf9718816c9d6fe2d1996732a81b21e/repeat3/measurement.json",
+                "report_sha256": "f48bf9999262a959e30f0fc73600a194510ae2acfa6f184d4eb5677d7f499d76",
+                "task_id": "910beabe4ad539d314b3c8f7d5d09fd13bf9718816c9d6fe2d1996732a81b21e/repeat3",
+                "seconds": 6.054555423557758,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "e07404af9a070521de8c083dace27392a98a077e49abdc90b7d8edab77020306",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 200,
+            "n_genes": 50,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 490000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 10
+          }
         },
         {
           "genes": 50,
@@ -22848,7 +23791,92 @@
             "error": 0
           },
           "seconds_p50": 6.161218158900738,
-          "seconds_p90": 6.222706310451031
+          "seconds_p90": 6.222706310451031,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+              "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c400/ce63c01f19794ba281196172c310be1088b5d1dabd4f14d21122d721b7dfeb11/repeat1/measurement.json",
+                "report_sha256": "592d04b27d68b642565fa35813c372b98d3688091c60483271783bf0ce89c04c",
+                "task_id": "ce63c01f19794ba281196172c310be1088b5d1dabd4f14d21122d721b7dfeb11/repeat1",
+                "seconds": 6.064227491617203,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c400/ce63c01f19794ba281196172c310be1088b5d1dabd4f14d21122d721b7dfeb11/repeat2/measurement.json",
+                "report_sha256": "72eb447d34811e3a744f8e426ecd8bd02035c3c73b4f1239b96e06531487b92e",
+                "task_id": "ce63c01f19794ba281196172c310be1088b5d1dabd4f14d21122d721b7dfeb11/repeat2",
+                "seconds": 6.161218158900738,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g50_c400/ce63c01f19794ba281196172c310be1088b5d1dabd4f14d21122d721b7dfeb11/repeat3/measurement.json",
+                "report_sha256": "c94a7cfa41450844957f5fbda5191f228be832d5b17e5db89bbcf1ac970a71c3",
+                "task_id": "ce63c01f19794ba281196172c310be1088b5d1dabd4f14d21122d721b7dfeb11/repeat3",
+                "seconds": 6.238078348338604,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "d2ddcf5071594a3a871faf7aef2a1762714fd1a4ecad897be6e168bdcff21ec7",
+                  "extra/tf_list.txt": "6f7a121ae2ab2e4c93ec96d18bb69e1e126e79f8a9f09bf1f054c8e22ac63f64",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 50,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 400,
+            "n_genes": 50,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 980000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 10
+          }
         },
         {
           "genes": 100,
@@ -22866,7 +23894,92 @@
             "error": 0
           },
           "seconds_p50": 7.444077245891094,
-          "seconds_p90": 7.475971685349942
+          "seconds_p90": 7.475971685349942,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+              "extra/tf_list.txt": "59b524a97f694e5fddea04bab915ab28bd0a67021f8a77030345c515d94486f2",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g100_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g100_c400/2fd00425914766a5ce177bf02ad2def2ff790463379b8a9b28b4889010a465ef/repeat1/measurement.json",
+                "report_sha256": "64d5086ad1a5689d434fe56b08ea4c95aea9705692c5e7e84b3196ef5978a176",
+                "task_id": "2fd00425914766a5ce177bf02ad2def2ff790463379b8a9b28b4889010a465ef/repeat1",
+                "seconds": 7.483945295214653,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+                  "extra/tf_list.txt": "59b524a97f694e5fddea04bab915ab28bd0a67021f8a77030345c515d94486f2",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 100,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g100_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g100_c400/2fd00425914766a5ce177bf02ad2def2ff790463379b8a9b28b4889010a465ef/repeat2/measurement.json",
+                "report_sha256": "77c9d729b88dada2023e43f96803141b5f7019c604b4c5fce492feb5925da7f3",
+                "task_id": "2fd00425914766a5ce177bf02ad2def2ff790463379b8a9b28b4889010a465ef/repeat2",
+                "seconds": 7.444077245891094,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+                  "extra/tf_list.txt": "59b524a97f694e5fddea04bab915ab28bd0a67021f8a77030345c515d94486f2",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 100,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g100_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g100_c400/2fd00425914766a5ce177bf02ad2def2ff790463379b8a9b28b4889010a465ef/repeat3/measurement.json",
+                "report_sha256": "81a9549506814aa55a81bcdcf1635e6eeb7a4c0b5b03c4685d57c6d2c431d7a0",
+                "task_id": "2fd00425914766a5ce177bf02ad2def2ff790463379b8a9b28b4889010a465ef/repeat3",
+                "seconds": 7.384773023426533,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "df696886eccb47a1ee046758ae50e717bfaa72b3e8793b26f13c34323f51fb33",
+                  "extra/tf_list.txt": "59b524a97f694e5fddea04bab915ab28bd0a67021f8a77030345c515d94486f2",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 100,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 400,
+            "n_genes": 100,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 3960000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 20
+          }
         },
         {
           "genes": 200,
@@ -22884,7 +23997,92 @@
             "error": 0
           },
           "seconds_p50": 9.20918207615614,
-          "seconds_p90": 9.245315597951413
+          "seconds_p90": 9.245315597951413,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+              "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c100/551caabce7682c74f838d1a2683d7c0d0226e24c3dbe7e93ecc4dab50a64e54f/repeat1/measurement.json",
+                "report_sha256": "a00acb50d3b9fa29f752bd98120933c0bc964a67bfdcf93908427a5f7c7c3da6",
+                "task_id": "551caabce7682c74f838d1a2683d7c0d0226e24c3dbe7e93ecc4dab50a64e54f/repeat1",
+                "seconds": 9.20918207615614,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c100/551caabce7682c74f838d1a2683d7c0d0226e24c3dbe7e93ecc4dab50a64e54f/repeat2/measurement.json",
+                "report_sha256": "9c00902b9c2133622815cc11d11ad26a57e6ce809a02aaa5617c414e0e067700",
+                "task_id": "551caabce7682c74f838d1a2683d7c0d0226e24c3dbe7e93ecc4dab50a64e54f/repeat2",
+                "seconds": 9.172643847763538,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c100",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c100/551caabce7682c74f838d1a2683d7c0d0226e24c3dbe7e93ecc4dab50a64e54f/repeat3/measurement.json",
+                "report_sha256": "f701fc67499343d1e0687b4527dfa2be40309f1ed49eb4632da3821eeee3a698",
+                "task_id": "551caabce7682c74f838d1a2683d7c0d0226e24c3dbe7e93ecc4dab50a64e54f/repeat3",
+                "seconds": 9.25434897840023,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "b4f1f0fd3d003dd92e7e43e54d5e5d7bc2c1bdfcb4458ab4cc0901b600981713",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 100,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 100,
+            "n_genes": 200,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 3980000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 40
+          }
         },
         {
           "genes": 200,
@@ -22902,7 +24100,92 @@
             "error": 0
           },
           "seconds_p50": 9.447864323854446,
-          "seconds_p90": 9.473060029745103
+          "seconds_p90": 9.473060029745103,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+              "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c200/6600747521f5d883b6770f0c398e3103432b4f6c2e7279d64e74dcca08e2cdec/repeat1/measurement.json",
+                "report_sha256": "4a150b880a044d1000862615f8d557b717cd1c8ce86ff171e9c7e82c110210d5",
+                "task_id": "6600747521f5d883b6770f0c398e3103432b4f6c2e7279d64e74dcca08e2cdec/repeat1",
+                "seconds": 9.443470515310764,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c200/6600747521f5d883b6770f0c398e3103432b4f6c2e7279d64e74dcca08e2cdec/repeat2/measurement.json",
+                "report_sha256": "18fe32ac78e8da4ecbee29de6d53fcf42a83e3b381012fa8af549b418b7bd211",
+                "task_id": "6600747521f5d883b6770f0c398e3103432b4f6c2e7279d64e74dcca08e2cdec/repeat2",
+                "seconds": 9.447864323854446,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c200",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c200/6600747521f5d883b6770f0c398e3103432b4f6c2e7279d64e74dcca08e2cdec/repeat3/measurement.json",
+                "report_sha256": "ee1b7e6d78e6c44b7dc0cb98e0c3401c0dfb3789671b68c7ec48ecf0b48f1785",
+                "task_id": "6600747521f5d883b6770f0c398e3103432b4f6c2e7279d64e74dcca08e2cdec/repeat3",
+                "seconds": 9.479358956217766,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "93ed90b339d145db0e66950e56e198ddc7a9d2dd7b0c531675f72157d3cddb7b",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 200,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 200,
+            "n_genes": 200,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 7960000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 40
+          }
         },
         {
           "genes": 200,
@@ -22920,7 +24203,92 @@
             "error": 0
           },
           "seconds_p50": 9.844067260622978,
-          "seconds_p90": 9.851767459511757
+          "seconds_p90": 9.851767459511757,
+          "measurement_evidence": {
+            "version": 1,
+            "input_sha256": {
+              "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+              "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+              "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+              "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+            },
+            "observations": [
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c400/f9b9e728633f9a6b40b7aa97c8001ef44c8f32480ea3d90624c63f8b19288293/repeat1/measurement.json",
+                "report_sha256": "1c369544f7ac1466f019e9eaeb7113eb3c26b69e4a43ee4a08d7f806918c8e13",
+                "task_id": "f9b9e728633f9a6b40b7aa97c8001ef44c8f32480ea3d90624c63f8b19288293/repeat1",
+                "seconds": 9.844067260622978,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 1
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c400/f9b9e728633f9a6b40b7aa97c8001ef44c8f32480ea3d90624c63f8b19288293/repeat2/measurement.json",
+                "report_sha256": "913060295e95039a7b30baa07f63abe18c18684a50b5c307a1fef81ea7068c12",
+                "task_id": "f9b9e728633f9a6b40b7aa97c8001ef44c8f32480ea3d90624c63f8b19288293/repeat2",
+                "seconds": 9.836395114660263,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 2
+              },
+              {
+                "fixture_key": "coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c400",
+                "role": "calibration",
+                "status": "ok",
+                "report_path": "/home/adrian/Salonica/ANDREA/release-logs/thread-controls-20261015/run/measurements/representative/grnboost2/representative_global_e03d4215f0/coverage_v1_grnboost2_representative_global_e03d4215f0_g200_c400/f9b9e728633f9a6b40b7aa97c8001ef44c8f32480ea3d90624c63f8b19288293/repeat3/measurement.json",
+                "report_sha256": "2d21e7b7930a301ff7a3259f3c2c5ae34f6c0f16c1f5b64abda6b7b5aac8cc8a",
+                "task_id": "f9b9e728633f9a6b40b7aa97c8001ef44c8f32480ea3d90624c63f8b19288293/repeat3",
+                "seconds": 9.853692509233952,
+                "input_sha256": {
+                  "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+                  "expression.tsv": "a946a4bda219816c4809f5b7e05951f298e5552307ac76bff238bdc947045123",
+                  "extra/tf_list.txt": "7247b97eaa15d5bf24a8b3738df7d4b80d05768a2951d0cce6081abbb55a6ef6",
+                  "params.json": "232aac5699739ac6c26a25e93841c59211b0ff7439b39e50ec94afec87308784"
+                },
+                "genes": 200,
+                "columns": 400,
+                "threads": 2,
+                "ram_gb": 8.0,
+                "repeat": 3
+              }
+            ]
+          },
+          "feature_vector": {
+            "execution_mode": "global",
+            "n_cells": 400,
+            "n_genes": 200,
+            "n_groups": 0,
+            "expected_contexts": 1,
+            "expected_dense_edges": 15920000,
+            "has_tf_list": true,
+            "output_density_class": "sparse",
+            "aggregation_step": "none",
+            "threads": 2,
+            "ram_gb": 8.0,
+            "tf_count": 40
+          }
         }
       ]
     }

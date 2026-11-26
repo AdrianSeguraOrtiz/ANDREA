@@ -11,6 +11,23 @@ The existing Git tags `v0.2.0` and `v0.2.1` identify source snapshots prepared
 before Osaka. Use the exact clean Osaka commit to identify its artifacts, and
 record the final Osaka image digests in a separate lock.
 
+### Reuse of inference measurements
+
+Osaka derives profile fingerprints from the current calibration code. When that
+code changes, verify the resolved recipes, input files, original timing receipts,
+and immutable image IDs before reusing measurements with a new fingerprint.
+Keep the original durations, repetition counts, resources and measurement
+provenance. For representative profiles with a fixed TF list, record the measured
+count per point from the pinned fixture.
+
+This check reconciled 23 inference cost files from the frozen CMPB `0.2.0`
+wheel, covering 83 profiles and 4,704 original observations. It recorded the 720
+representative observations as point-level terminal attempts using their original
+receipts and repeat indices. It also retained the 3,348 observations in 68
+dynGENIE3 profiles already measured on Osaka. The inherited observations carry
+their original timing environments and limits.
+[CMPB image lock](releases/0.2.0-images.json)
+
 ## Historical 0.2.1 source snapshot
 
 This snapshot contains expanded calibration, corrected simulation planning and

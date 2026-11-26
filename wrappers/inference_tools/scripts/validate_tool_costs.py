@@ -25,6 +25,7 @@ from typing import Any, Sequence
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError, ValidationError
+from andrea.core.commands.infer_network.commons.cost_inputs import benchmark_series
 from shared.catalog_tools import (
     CATALOG_ROOT,
     DEFAULT_CATALOG_TOOLS_ROOT,
@@ -40,7 +41,7 @@ from shared.benchmark_profiles import (
     physical_execution_capabilities,
 )
 from shared.temporal_cost_coverage import temporal_calibration_coverage
-from shared.benchmark_inputs import validate_temporal_fixture
+from shared.benchmark_inputs import benchmark_temporal_columns, validate_temporal_fixture
 from shared.param_profiles import DEFAULT_PARAM_OVERRIDES_DIR
 from shared.representative_profiles import (
     load_representative_profiles,
@@ -377,10 +378,62 @@ def calibration_coverage(
     *,
     tool_id: str | None = None,
     temporal_recipe: dict | None = None,
+    representative_recipes: Sequence[dict] = (),
 ) -> dict:
     attempts = attempt_coverage(instance, set(planned or {}))
     if temporal_recipe is not None:
-        report = temporal_calibration_coverage(instance, temporal_recipe)
+        registered = {recipe["profile_id"]: recipe for recipe in representative_recipes}
+        representatives = {}
+        baseline = []
+        for profile in instance.get("profiles", []):
+            profile_id = profile["profile_id"]
+            if profile_id in registered:
+                representatives.setdefault(profile_id, []).append(profile)
+            else:
+                baseline.append(profile)
+        report = temporal_calibration_coverage({**instance, "profiles": baseline}, temporal_recipe)
+        for profile_id, recipe in registered.items():
+            config = recipe["benchmark_config"]
+            expected = {
+                (fixture["genes"], fixture["columns"], config["threads_tested"][0],
+                 float(config["ram_gb_tested"][0]))
+                for fixture in recipe["fixtures"]
+            }
+            matches = representatives.get(profile_id, [])
+            accepted = set()
+            if len(matches) == 1:
+                for point in matches[0]["runtime_points"]:
+                    if (
+                        point.get("repeats_ok") == config["repeats"]
+                        and all(
+                            type(point.get(stat)) in {int, float}
+                            and math.isfinite(point[stat]) and point[stat] > 0
+                            for stat in ("seconds_p50", "seconds_p90")
+                        )
+                    ):
+                        accepted.add(
+                            (point["genes"], point["columns"], point["threads"],
+                             float(point["ram_gb"]))
+                        )
+            adequate = (
+                len(matches) == 1 and accepted == expected
+                and len(expected) == len(matches[0]["runtime_points"])
+                and not representative_profile_errors(
+                    {"profiles": matches}, [recipe]
+                )
+            )
+            report["profiles"].append({
+                "profile_id": profile_id,
+                "declared_points": len(expected),
+                "successful_points": len(expected & accepted),
+                "calibration_adequate_for_planned_range": adequate,
+            })
+            report["required_successful_repetitions"] += len(expected) * config["repeats"]
+            if adequate:
+                report["retained_successful_repetitions"] += len(accepted) * config["repeats"]
+            report["calibration_adequate_for_planned_range"] &= adequate
+            if not matches:
+                report["missing_profiles"].append(profile_id)
         report["attempt_coverage"] = attempts
         return report
     planned = planned or {}
@@ -934,9 +987,7 @@ def semantic_errors_for_cost(
                     errors.append(
                         f"{profile_prefix}: temporal profiles require column_descriptors input."
                     )
-                expected_columns = geometry["series_count"] * geometry[
-                    "timepoints_per_series"
-                ] + geometry.get("steady_state_samples", 0)
+                expected_columns = benchmark_temporal_columns(geometry)
                 temporal_sizes = list(benchmark_config.get("sizes", []))
                 if isinstance(runtime_points, list):
                     temporal_sizes.extend(runtime_points)
@@ -946,7 +997,7 @@ def semantic_errors_for_cost(
                         and point.get("columns") != expected_columns
                     ):
                         errors.append(
-                            f"{profile_prefix}: temporal columns must equal series_count * timepoints_per_series + steady_state_samples ({expected_columns})."
+                            f"{profile_prefix}: temporal columns must equal temporal visits plus steady-state samples ({expected_columns})."
                         )
         required_satisfied = _string_set(input_profile.get("required_inputs_satisfied"))
         optional_provided = _string_set(input_profile.get("optional_inputs_provided"))
@@ -1098,8 +1149,9 @@ def semantic_errors_for_cost(
                         "n_steady_state_samples": geometry.get(
                             "steady_state_samples", 0
                         ),
-                        "n_temporal_transitions": geometry["series_count"]
-                        * (geometry["timepoints_per_series"] - 1),
+                        "n_temporal_transitions": sum(
+                            length - 1 for length, _ in benchmark_series(geometry)
+                        ),
                         "temporal_sampling": geometry.get("sampling", "regular"),
                     }
                     for name, expected in expected_temporal_features.items():
@@ -1220,6 +1272,9 @@ def run(
             if isinstance(instance, dict):
                 if not schema_errors:
                     planned = {}
+                    representative_recipes = load_representative_profiles(
+                        tool_id, cost_profiles_dir / "representative"
+                    )
                     if (
                         coverage_report is not None
                         or require_coverage
@@ -1241,9 +1296,7 @@ def run(
                                     )
                                     for size in profile.sizes
                                 ]
-                        for recipe in load_representative_profiles(
-                            tool_id, cost_profiles_dir / "representative"
-                        ):
+                        for recipe in representative_recipes:
                             planned[recipe["profile_id"]] = recipe["benchmark_config"][
                                 "sizes"
                             ]
@@ -1264,6 +1317,7 @@ def run(
                         planned,
                         tool_id=tool_id,
                         temporal_recipe=temporal_recipe,
+                        representative_recipes=representative_recipes,
                     )
                     coverage_results[tool_id] = coverage
                     attempts = coverage["attempt_coverage"]

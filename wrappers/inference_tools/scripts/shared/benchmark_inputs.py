@@ -12,6 +12,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+from andrea.core.commands.infer_network.commons.cost_inputs import (
+    benchmark_series,
+    benchmark_temporal_columns,
+    benchmark_tf_count,
+)
+
 GENERATED_EXTRA_INPUTS = {
     "column_phenotypes",
     "column_descriptors",
@@ -384,12 +390,10 @@ def write_expression_matrix(
 ) -> tuple[list[str], list[str]]:
     genes = gene_names(size.genes, source=profile.gene_id_source)
     columns = column_names(size.columns, profile.column_kind)
+    visits = []
     if profile.temporal is not None:
-        temporal_count = (
-            profile.temporal_fixture["series_count"]
-            * profile.temporal_fixture["timepoints_per_series"]
-        )
-        columns = column_names(temporal_count, profile.column_kind) + [
+        visits = temporal_visits(profile)
+        columns = column_names(len(visits), profile.column_kind) + [
             f"SS{index + 1}"
             for index in range(profile.temporal_fixture.get("steady_state_samples", 0))
         ]
@@ -402,16 +406,14 @@ def write_expression_matrix(
             row = []
             for col_idx in range(1, size.columns + 1):
                 if profile.temporal is not None:
-                    point_count = int(profile.temporal_fixture["timepoints_per_series"])
-                    if col_idx > temporal_count:
+                    if col_idx > len(visits):
                         # Independent steady-state values share the same gene axis
                         # and expression scale; they carry no time or transition.
                         row.append(
                             f"{1.0 + gene_idx * 0.03 + rng.uniform(0.0, 0.1):.6f}"
                         )
                         continue
-                    series_idx, point_idx = divmod(col_idx - 1, point_count)
-                    time = temporal_timepoint(point_idx, profile)
+                    series_idx, time = visits[col_idx - 1]
                     baseline = 1.0 + gene_idx * 0.03
                     amplitude = 0.5 + (gene_idx % 11) * 0.07 + series_idx * 0.02
                     decay = 0.03 + (gene_idx % 7) * 0.01
@@ -549,11 +551,11 @@ def write_column_descriptors(
                     "sampling_design",
                 ]
             )
-            points = profile.temporal_fixture["timepoints_per_series"]
-            temporal_count = points * profile.temporal_fixture["series_count"]
+            visits = temporal_visits(profile)
+            temporal_count = len(visits)
             for index, column in enumerate(columns):
                 if index < temporal_count:
-                    series, point = divmod(index, points)
+                    series, time = visits[index]
                     writer.writerow(
                         [
                             column,
@@ -563,7 +565,7 @@ def write_column_descriptors(
                             f"bio_{series + 1}",
                             f"observation_{index + 1}",
                             "tech1",
-                            f"{temporal_timepoint(point, profile):g}",
+                            f"{time:g}",
                             profile.temporal["time_unit"],
                             profile.temporal["sampling_design"],
                         ]
@@ -584,9 +586,7 @@ def write_column_descriptors(
                         ]
                     )
             return
-        writer.writerow(
-            ["column", "batch", "condition", "cell_type"]
-        )
+        writer.writerow(["column", "batch", "condition", "cell_type"])
         for idx, column in enumerate(columns):
             writer.writerow(
                 [
@@ -598,10 +598,17 @@ def write_column_descriptors(
             )
 
 
-def temporal_timepoint(index: int, profile: BenchmarkInputProfile) -> float:
-    """Return an increasing observed time within one independent series."""
-    sampling = (profile.temporal_fixture or {}).get("sampling", "regular")
-    return float(index) if sampling == "regular" else index + 0.25 * index * index
+def temporal_visits(profile: BenchmarkInputProfile) -> list[tuple[int, float]]:
+    return [
+        (
+            series,
+            float(index) if sampling == "regular" else index + 0.25 * index * index,
+        )
+        for series, (length, sampling) in enumerate(
+            benchmark_series(profile.temporal_fixture)
+        )
+        for index in range(length)
+    ]
 
 
 def write_interventions(path: Path, *, genes: Sequence[str]) -> None:
@@ -754,11 +761,9 @@ def assign_groups(
 def select_tfs(genes: Sequence[str], policy: str | None) -> list[str]:
     if not genes:
         return []
-    if policy is None:
-        policy = "max(3, genes/5)"
-    if policy != "max(3, genes/5)":
+    count = benchmark_tf_count(len(genes), policy or "max(3, genes/5)")
+    if count is None:
         raise ValueError(f"Unsupported TF count policy: {policy}")
-    count = max(1, min(len(genes), max(3, len(genes) // 5)))
     return list(genes[:count])
 
 
@@ -916,12 +921,10 @@ def _validate_profile(
     validate_temporal_fixture(profile.temporal, profile.temporal_fixture)
     if profile.temporal is not None:
         geometry = profile.temporal_fixture
-        expected = geometry["series_count"] * geometry[
-            "timepoints_per_series"
-        ] + geometry.get("steady_state_samples", 0)
+        expected = benchmark_temporal_columns(geometry)
         if size.columns != expected:
             raise ValueError(
-                "Temporal fixture columns must equal series_count * timepoints_per_series + steady_state_samples "
+                "Temporal fixture columns must equal temporal visits plus steady-state samples "
                 f"({expected}), got {size.columns}."
             )
         if "column_descriptors" not in profile.extras_provided:
@@ -966,8 +969,7 @@ def validate_temporal_fixture(temporal: Any, geometry: Any) -> None:
         value = geometry.get(key, 0 if key == "steady_state_samples" else None)
         if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
             raise ValueError(f"Temporal fixture {key} must be an integer >= {minimum}.")
-    if geometry.get("sampling", "regular") not in {"regular", "irregular"}:
-        raise ValueError("Temporal fixture sampling must be regular or irregular.")
+    benchmark_series(geometry)
 
 
 def _as_int(value: Any, *, default: int) -> int:

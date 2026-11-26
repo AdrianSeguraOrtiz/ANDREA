@@ -114,12 +114,14 @@ def discover_resources(
     proc_root: Path = Path("/proc"),
     sys_root: Path = Path("/sys"),
     affinity: set[int] | None = None,
+    include_smt: bool = True,
 ) -> dict[str, Any]:
     """Read visible affinity, SMT, inherited cgroup quotas and available RAM.
 
     CPU capacity floors fractional quotas: a measurement requiring one full
     CPU is not admitted into half a CPU of quota. Memory availability is the
     minimum of MemAvailable and every finite ancestor's limit minus usage.
+    Callers checking capacity without allocating CPUs may skip SMT discovery.
     No Docker daemon calls, resource changes or worker executions are made.
     """
     try:
@@ -196,7 +198,7 @@ def discover_resources(
         if not allowed:
             raise ValueError("Affinity and cgroup cpuset have empty intersection")
         groups: list[set[int]] = []
-        for cpu in sorted(allowed):
+        for cpu in sorted(allowed) if include_smt else ():
             siblings = _text(
                 sys_root / f"devices/system/cpu/cpu{cpu}/topology/thread_siblings_list"
             )
@@ -310,6 +312,7 @@ class ResourcePool:
         cpu_headroom: int = 0,
         max_threads: int | None = None,
         max_ram_gb: float | None = None,
+        max_concurrent_jobs: int | None = None,
         probe: Callable[[], dict[str, Any]] | None = None,
     ) -> None:
         for name, value in (
@@ -331,18 +334,20 @@ class ResourcePool:
             or cpu_headroom < 0
         ):
             raise ValueError("cpu_headroom must be a nonnegative integer")
-        if max_threads is not None and (
-            isinstance(max_threads, bool)
-            or not isinstance(max_threads, int)
-            or max_threads < 1
+        for name, value in (
+            ("max_threads", max_threads),
+            ("max_concurrent_jobs", max_concurrent_jobs),
         ):
-            raise ValueError("max_threads must be a positive integer")
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value < 1
+            ):
+                raise ValueError(f"{name} must be a positive integer")
         if max_ram_gb is not None:
             self._request(1, max_ram_gb)
         self.state_dir = Path(state_dir)
         self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.state_path = self.state_dir / "leases.json"
-        self._probe = probe or discover_resources
+        self._probe = probe
         self._identity = _owner()
         self._options = {
             "ram_headroom_gb": ram_headroom_gb,
@@ -350,6 +355,7 @@ class ResourcePool:
             "cpu_headroom": cpu_headroom,
             "max_threads": max_threads,
             "max_ram_gb": max_ram_gb,
+            "max_concurrent_jobs": max_concurrent_jobs,
         }
 
     @staticmethod
@@ -420,6 +426,13 @@ class ResourcePool:
                             raise ValueError("Malformed lease record")
                         if allocated & set(row["blocked_cpus"]):
                             raise ValueError("Overlapping visible CPU/SMT leases")
+                        job_limit = row.get("max_concurrent_jobs")
+                        if job_limit is not None and (
+                            isinstance(job_limit, bool)
+                            or not isinstance(job_limit, int)
+                            or job_limit < 1
+                        ):
+                            raise ValueError("Malformed concurrent job limit")
                         allocated.update(row["blocked_cpus"])
                 except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
                     raise ResourceStateError(
@@ -446,9 +459,28 @@ class ResourcePool:
             if os.path.exists(name):
                 os.unlink(name)
 
-    def _snapshot(self, state: dict[str, Any]) -> dict[str, Any]:
-        capabilities = self._probe()
+    def _snapshot(
+        self, state: dict[str, Any], *, for_admission: bool = False
+    ) -> dict[str, Any]:
         options = self._options
+        active = state["leases"]
+        job_limits = [row.get("max_concurrent_jobs") for row in active.values()]
+        job_limits.append(options["max_concurrent_jobs"])
+        job_budget = min(
+            (value for value in job_limits if value is not None), default=None
+        )
+        available_jobs = (
+            None if job_budget is None else max(0, job_budget - len(active))
+        )
+        # A saturated broker still checks live quotas and orphaned leases, but
+        # can omit the per-CPU topology reads until it can assign an actual fit.
+        capabilities = (
+            self._probe()
+            if self._probe is not None
+            else discover_resources(
+                include_smt=not for_admission or available_jobs != 0
+            )
+        )
         headroom = math.ceil(
             max(
                 options["ram_headroom_gb"] * GIB,
@@ -464,6 +496,8 @@ class ResourcePool:
         return {
             "capabilities": capabilities,
             "cpu_budget": cpu_budget,
+            "job_budget": job_budget,
+            "available_jobs": available_jobs,
             "ram_budget_bytes": ram_budget,
             "ram_headroom_bytes": headroom,
             "available_ram_bytes": max(
@@ -491,7 +525,7 @@ class ResourcePool:
                 "A forked process must construct its own ResourcePool"
             )
         with self._locked() as state:
-            snapshot = self._snapshot(state)
+            snapshot = self._snapshot(state, for_admission=True)
             if snapshot["orphaned_leases"]:
                 raise ResourceStateError(
                     f"Orphaned cost leases require verified worker/container cleanup: {snapshot['orphaned_leases']}"
@@ -503,6 +537,8 @@ class ResourcePool:
                 raise UnsatisfiableResources(
                     f"Unchanged request {threads} threads/{ram_gb:g} GiB exceeds effective budget {snapshot['cpu_budget']} threads/{snapshot['ram_budget_bytes'] / GIB:g} GiB; leave this point pending"
                 )
+            if snapshot["available_jobs"] == 0:
+                return None
             active = list(state["leases"].values())
             used_threads = sum(row["threads"] for row in active)
             reserved_ram = sum(row["ram_bytes"] for row in active)
@@ -579,6 +615,7 @@ class ResourcePool:
                 "cpu_budget": snapshot["cpu_budget"],
                 "ram_budget_bytes": snapshot["ram_budget_bytes"],
                 "ram_headroom_bytes": snapshot["ram_headroom_bytes"],
+                "max_concurrent_jobs": self._options["max_concurrent_jobs"],
                 "created_at_unix": time.time(),
                 "context": context,
             }

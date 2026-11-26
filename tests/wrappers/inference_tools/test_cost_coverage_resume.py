@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import threading
+from unittest.mock import Mock
 
 import pytest
 
@@ -15,6 +17,34 @@ sys.path.insert(0, str(SCRIPTS))
 import benchmark_representative_costs as runner
 import validate_tool_costs as validation
 from benchmark_support import release_profile_errors
+
+
+@pytest.mark.parametrize("cleanup_confirmed", [True, False])
+def test_representative_fit_respects_shared_cpu_and_ram_until_container_exit(tmp_path, monkeypatch, cleanup_confirmed):
+    lease = Mock(cpus=(7, 11), context={'cpus': [7, 11]}, lease_id='fixture-lease')
+    pool = Mock()
+    pool.reserve.return_value = lease
+    native = Mock(return_value=('timeout', 1800.1, 'timeout'))
+    monkeypatch.setattr(runner, 'run_container_once', native)
+    def verify(**kwargs):
+        lease.release.assert_not_called()
+        assert kwargs['container_name'] == native.call_args.kwargs['container_name']
+        if not cleanup_confirmed:
+            raise runner.UnsafeContainerCleanup('container cleanup unverified')
+    monkeypatch.setattr(runner, 'verify_owned_container_cleanup', verify)
+    args = dict(pool=pool, cancelled=threading.Event(), image_tag='testing', io_dir=tmp_path/'io',
+                threads=2, ram_gb=8, timeout_s=1800)
+    if cleanup_confirmed:
+        assert runner.run_reserved_fixture(**args) == ('timeout', 1800.1, 'timeout')
+        lease.release.assert_called_once_with()
+    else:
+        with pytest.raises(runner.UnsafeContainerCleanup):
+            runner.run_reserved_fixture(**args)
+        lease.release.assert_not_called()
+    pool.reserve.assert_called_once_with(2, 8)
+    assert native.call_args.kwargs['cpuset_cpus'] == (7, 11)
+    assert native.call_args.kwargs['timeout_s'] == 1800
+    assert json.loads((tmp_path/'resource-allocation.json').read_text())['lease_id'] == 'fixture-lease'
 
 
 @pytest.fixture
@@ -88,8 +118,10 @@ def test_interruption_keeps_successful_repeat_and_resumes_only_missing(setup_fix
     calls = []
     def interrupted(**kwargs):
         calls.append(kwargs)
-        return ('ok', 1.0, None) if len(calls) == 1 else ('error', 1.0, 'failed')
-    with pytest.raises(RuntimeError, match='Calibration failed'):
+        if len(calls) != 1:
+            raise KeyboardInterrupt
+        return 'ok', 1.0, None
+    with pytest.raises(KeyboardInterrupt):
         runner.measure_profile(recipe=recipe, old=None, provenance=provenance,
                                fixture_root=fixtures, results_dir=results, run_once=interrupted)
     resumed = []
@@ -158,8 +190,10 @@ def test_partial_receipts_reused_from_previous_campaign(setup_fixture):
     calls = []
     def interrupted(**kwargs):
         calls.append(kwargs)
-        return ('ok', 1., None) if len(calls)==1 else ('error', 1., 'failure')
-    with pytest.raises(RuntimeError, match='Calibration failed'):
+        if len(calls) != 1:
+            raise KeyboardInterrupt
+        return 'ok', 1.0, None
+    with pytest.raises(KeyboardInterrupt):
         runner.measure_profile(recipe=recipe, old=None, provenance=provenance,
                                fixture_root=fixtures, results_dir=results, run_once=interrupted)
     resumed = []
@@ -199,11 +233,53 @@ def test_failed_fixture_does_not_prevent_later_checkpoint(setup_fixture):
     checkpoints=[]
     def run_once(**kwargs):
         return ('error',1.,'failure') if 'one' in kwargs['io_dir'].parts else ('ok',2.,None)
-    with pytest.raises(RuntimeError,match='Calibration failed at 1'):
-        runner.measure_profile(recipe=recipe,old=None,provenance=provenance,fixture_root=fixtures,
-            results_dir=results,run_once=run_once,on_progress=checkpoints.append)
-    assert len(checkpoints)==1
-    assert [p['genes'] for p in checkpoints[0]['runtime_points']]==[200]
+    profile, summary = runner.measure_profile(
+        recipe=recipe, old=None, provenance=provenance, fixture_root=fixtures,
+        results_dir=results, run_once=run_once, on_progress=checkpoints.append,
+    )
+    assert len(checkpoints) == 2
+    assert [point["status"] for point in profile["runtime_points"]] == ["error", "ok"]
+    assert summary["new_repeats"] == 6
+
+
+def test_representative_timeouts_are_terminal_and_reused_only_at_the_same_cap(setup_fixture):
+    recipe, provenance, fixtures, results = setup_fixture
+    calls = []
+
+    def run_once(**kwargs):
+        calls.append(kwargs["timeout_s"])
+        if len(calls) % 3 == 2:
+            return "timeout", float(kwargs["timeout_s"]), "Time limit"
+        return "ok", 10.0, None
+
+    profile, summary = runner.measure_profile(
+        recipe=recipe, old=None, provenance=provenance, fixture_root=fixtures,
+        results_dir=results, run_once=run_once,
+    )
+    point, = profile["runtime_points"]
+    assert point["status"] == "partial"
+    assert point["failure_breakdown"]["timeout"] == 1
+    assert point["seconds_p50"] == point["seconds_p90"] == 10.0
+    assert summary["new_repeats"] == 3
+    assert not validation.representative_profile_errors({"profiles": [profile]}, [recipe])
+    assert validation.attempt_coverage({"profiles": [profile]})["complete"]
+
+    _, resumed = runner.measure_profile(
+        recipe=recipe, old=profile, provenance=provenance, fixture_root=fixtures,
+        results_dir=results, run_once=run_once,
+    )
+    assert resumed["reused_repeats"] == 3
+    assert len(calls) == 3
+
+    recipe["benchmark_config"]["timeout_seconds"] = 50
+    new, adjusted = runner.measure_profile(
+        recipe=recipe, old=profile, provenance=provenance, fixture_root=fixtures,
+        results_dir=results, run_once=run_once,
+    )
+    assert adjusted["reused_repeats"] == 2
+    assert adjusted["new_repeats"] == 1
+    assert calls == [100, 100, 100, 50]
+    assert new["runtime_points"][0]["status"] == "ok"
 
 
 def test_checkpoint_preserves_preexisting_points_not_yet_visited(setup_fixture):
