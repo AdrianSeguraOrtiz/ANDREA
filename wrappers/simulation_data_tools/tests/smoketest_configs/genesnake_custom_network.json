@@ -1,0 +1,78 @@
+{
+  "simulator_id": "genesnake",
+  "request": {
+    "data_axes": {
+      "measurement": "rna_expression",
+      "resolution": "bulk",
+      "column_kind": "timepoints",
+      "experimental_design": "time_series"
+    },
+    "truth_requirements": {
+      "contexts": [
+        "global"
+      ]
+    },
+    "seed": 19,
+    "effective_extras": [
+      "column_descriptors",
+      "tf_list",
+      "interventions",
+      "prior_grn",
+      "enrichment_background"
+    ],
+    "inputs": {
+      "regulatory_network": "../fixtures/regulatory_network.tsv"
+    },
+    "params": {
+      "network_source": "input_tsv",
+      "num_genes": 9,
+      "time_points": 5,
+      "draw_pattern": "log",
+      "include_control": true,
+      "noise_model": "rnaseq",
+      "perturbation": {
+        "scheme": "targeted",
+        "targets": [
+          "G1",
+          [
+            "G2",
+            "G3"
+          ]
+        ],
+        "replicates": 2
+      }
+    },
+    "runtime_resources": {
+      "threads": 1
+    },
+    "native_outputs": [
+      "network_matrix",
+      "noise_free_expression",
+      "perturbation_matrix",
+      "model_state"
+    ]
+  },
+  "expect_progress": true,
+  "required_files": [
+    "expression.tsv",
+    "extras/tf_list.txt",
+    "extras/column_descriptors.tsv",
+    "extras/interventions.tsv",
+    "extras/prior_grn.tsv",
+    "extras/enrichment_background.txt",
+    "truth/networks.csv",
+    "truth/gene_universe.txt",
+    "simulator-output-manifest.json",
+    "progress.json",
+    "native/network_matrix.tsv",
+    "native/noise_free_expression.tsv",
+    "native/perturbation_matrix.tsv",
+    "native/model.pickle",
+    "provenance/raw/resolved_params.json",
+    "provenance/raw/solver_observations.json",
+    "provenance/raw/session.json"
+  ],
+  "required_truth_context_prefixes": [
+    "global"
+  ]
+}

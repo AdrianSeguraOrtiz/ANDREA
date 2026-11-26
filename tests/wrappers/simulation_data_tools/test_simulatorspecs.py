@@ -28,7 +28,6 @@ VALIDATOR_SCRIPT = (
 )
 SCAFFOLD_SCRIPT = VALIDATOR_SCRIPT.parent / "scaffold_simulator.py"
 WRAPPERS_DIR = REPO_ROOT / "wrappers" / "simulation_data_tools" / "simulators"
-DRAFT_SIMULATORS_TO_SKIP = {"genespider2"}
 
 
 def _load_validator_module():
@@ -203,12 +202,50 @@ class SimulatorSpecCatalogTest(unittest.TestCase):
         cls.spec_paths = sorted(
             path
             for path in SIMULATORS_DIR.glob("*/simulatorspec.json")
-            if path.parent.name not in DRAFT_SIMULATORS_TO_SKIP
         )
         cls.specs = {path.parent.name: _load_json(path) for path in cls.spec_paths}
 
     def test_catalog_contains_dyngen_spec(self) -> None:
         self.assertIn("dyngen", self.specs)
+
+    def test_genespider2_temporal_controls_use_shared_parameter_validation(self) -> None:
+        from andrea.core.commands.generate_data.request import (
+            _resolve_simulator_params,
+            collect_simulator_compatibility_rule_issues,
+        )
+
+        spec = self.specs["genespider2"]
+        capability = next(
+            item for item in spec["capabilities"]
+            if item["data_axes"]["experimental_design"] == "time_series"
+        )
+        for temporal, expected_block in (
+            ({"input_vectors": [[-1, 0, 0], [0, 0.5, 0]]}, False),
+            ({"input_vectors": [[-1, 0, 0]], "perturbed_gene_index": 1}, True),
+            ({"input_noise_by_gene": [0, 0.1, 0], "input_noise_std": 0.1}, True),
+            ({"perturbation_strength": 0, "input_noise_std": 0.1}, False),
+            ({"perturbation_strength": 0}, True),
+        ):
+            with self.subTest(temporal=temporal):
+                params = _resolve_simulator_params(
+                    simulator_id="genespider2",
+                    user_params={"num_genes": 3, "average_degree": 1, "time_series": temporal},
+                    spec_params=spec["params"],
+                    capability=capability,
+                )
+                self.assertEqual(params["time_series"]["replicates_per_condition"], 1)
+                self.assertEqual(params["time_series"]["observation_steps"], [])
+                blocking, warnings, errors = collect_simulator_compatibility_rule_issues(
+                    simulator_id="genespider2",
+                    simulator_spec=spec,
+                    data_axes=capability["data_axes"],
+                    truth_requirements=capability["truth_requirements"],
+                    requested_extras=["column_descriptors"],
+                    simulator_params=params,
+                )
+                self.assertEqual(errors, [])
+                self.assertEqual(warnings, [])
+                self.assertEqual(bool(blocking), expected_block)
 
     def test_all_simulator_specs_validate(self) -> None:
         for simulator_id, spec in self.specs.items():
@@ -266,7 +303,7 @@ class SimulatorSpecCatalogTest(unittest.TestCase):
         self.assertEqual(dyngen["first_author"], "Robrecht Cannoodt")
         self.assertEqual(
             dyngen["docker_image"],
-            "adriansegura99/simulator_dyngen:1.1.0",
+            "adriansegura99/simulator_dyngen:1.2.0",
         )
 
     def test_dyngen_capabilities_are_single_cell_only(self) -> None:
@@ -598,7 +635,7 @@ class SimulatorSpecCatalogTest(unittest.TestCase):
         marker = "effective_extras must include required extra tf_list."
         wrapper_paths = sorted(WRAPPERS_DIR.glob("*/run_simulator.*"))
 
-        self.assertEqual(len(wrapper_paths), 8)
+        self.assertEqual(len(wrapper_paths), 9)
         for wrapper_path in wrapper_paths:
             source = wrapper_path.read_text(encoding="utf-8")
             self.assertIn(marker, source, msg=wrapper_path.parent.name)

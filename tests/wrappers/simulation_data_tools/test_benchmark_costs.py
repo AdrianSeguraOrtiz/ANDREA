@@ -49,6 +49,7 @@ ACTIVE_SIMULATORS = (
     "dyngen",
     "genenetweaver",
     "genespider2",
+    "genesnake",
     "groundgan",
     "scmultisim",
     "sergio",
@@ -474,6 +475,67 @@ class SimulatorBenchmarkCostsTests(unittest.TestCase):
                             truth_requirements,
                         ),
                     )
+
+    def test_genesnake_panel_resolves_actual_columns_across_temporal_axes(self) -> None:
+        spec = json.loads(
+            (CATALOG_SIMULATORS_ROOT / "genesnake" / "simulatorspec.json").read_text()
+        )
+        profiles = benchmark_costs.resolve_benchmark_profiles(
+            simulator_id="genesnake",
+            spec=spec,
+            cost_profiles_dir=COST_PROFILES_DIR,
+            param_overrides_dir=PARAM_OVERRIDES_DIR,
+            default_group_count=2,
+        )
+        temporal_replicates, temporal_conditions, temporal_times = set(), set(), set()
+        sources, modes, noises, schemes = set(), set(), set(), set()
+        for profile in profiles:
+            for size in profile.sizes:
+                params = benchmark_costs.apply_dimensions_to_params(
+                    base_params=profile.params,
+                    dimension_profile=profile.dimension_profile,
+                    size=size,
+                )
+                benchmark_costs._resolve_simulator_params(
+                    simulator_id="genesnake",
+                    user_params=params,
+                    spec_params=spec["params"],
+                )
+                perturbation = params["perturbation"]
+                scheme = perturbation["scheme"]
+                if scheme == "diag":
+                    conditions = params["num_genes"]
+                elif scheme == "targeted":
+                    conditions = len(perturbation["targets"]) or 1
+                else:
+                    conditions = perturbation["experiments"] or params["num_genes"]
+                temporal = params["experiment_type"] == "ts"
+                time_points = params["time_points"] if temporal else 1
+                expected_columns = conditions * perturbation["replicates"] * time_points
+                expected_columns += int(params["include_control"])
+                with self.subTest(profile=profile.profile_id, size=size):
+                    self.assertEqual(params["num_genes"], size.genes)
+                    self.assertEqual(expected_columns, size.cells)
+                    self.assertTrue(
+                        all(path.is_file() for path in profile.input_paths.values())
+                    )
+                sources.add(params["network_source"])
+                modes.add(params["experiment_type"])
+                noises.add(params["noise_model"])
+                schemes.add(scheme)
+                if temporal and scheme == "targeted":
+                    temporal_replicates.add(perturbation["replicates"])
+                    temporal_conditions.add(conditions)
+                    temporal_times.add(time_points)
+        self.assertEqual(sources, set(spec["params"]["network_source"]["enum"]))
+        self.assertEqual(modes, {"ss", "ts"})
+        self.assertEqual(noises, set(spec["params"]["noise_model"]["enum"]))
+        self.assertEqual(
+            schemes, set(spec["params"]["perturbation"]["properties"]["scheme"]["enum"])
+        )
+        self.assertTrue({1, 3, 5}.issubset(temporal_replicates))
+        self.assertTrue({1, 3, 5}.issubset(temporal_conditions))
+        self.assertTrue({5, 10, 20}.issubset(temporal_times))
 
     def test_column_truth_cost_profiles_record_group_dimensions(self) -> None:
         for simulator_id in ACTIVE_SIMULATORS:

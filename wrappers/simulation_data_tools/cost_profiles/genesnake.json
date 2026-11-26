@@ -1,0 +1,1808 @@
+{
+  "cost_relevant_params": [
+    "network_source",
+    "num_genes",
+    "average_degree",
+    "network.self_loops",
+    "network.fflatt.edge_bias",
+    "network.fflatt.ffl_enriched",
+    "network.fflatt.no_cycles",
+    "network.fflatt.other_motif_depletion",
+    "network.fflatt.shuffled",
+    "network.dag.single_component",
+    "network.dag.sign_bias",
+    "network.scalefree.alpha",
+    "network.scalefree.activation_probability",
+    "experiment_type",
+    "time_points",
+    "draw_pattern",
+    "include_control",
+    "perturbation.scheme",
+    "perturbation.effect",
+    "perturbation.replicates",
+    "perturbation.experiments",
+    "perturbation.noise",
+    "perturbation.multipert",
+    "perturbation.targets",
+    "perturbation.sign",
+    "noise_model",
+    "snr",
+    "rnaseq_snr",
+    "model_parameters.start_rna.low_exp",
+    "model_parameters.start_rna.high_exp",
+    "model_parameters.start_prot.low_exp",
+    "model_parameters.start_prot.high_exp",
+    "model_parameters.max_rna_exp.Emin",
+    "model_parameters.max_rna_exp.Emax",
+    "model_parameters.max_prot_exp.Emin",
+    "model_parameters.max_prot_exp.Emax",
+    "model_parameters.hill_coef.Emin",
+    "model_parameters.hill_coef.Emax",
+    "model_parameters.combinations.max_comb",
+    "model_parameters.combinations.comb_prob",
+    "model_parameters.alphas.mina",
+    "model_parameters.alphas.maxa",
+    "model_parameters.dis_const.Emin",
+    "model_parameters.dis_const.Emax",
+    "model_parameters.lambda_RNA.Emin",
+    "model_parameters.lambda_RNA.Emax",
+    "model_parameters.lambda_prot.Emin",
+    "model_parameters.lambda_prot.Emax"
+  ],
+  "dimension_params": {
+    "genes": "num_genes",
+    "cells": {
+      "param": "time_points",
+      "multiplier_param": "perturbation.replicates"
+    }
+  },
+  "input_source_params": [
+    "network_source"
+  ],
+  "profiles": [
+    {
+      "id": "ts_fflatt_default",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30",
+        "50x102"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_dag",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "dag"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_random",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "random"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_scalefree",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "scalefree"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_input_network",
+      "sizes": [
+        "9x15",
+        "9x30",
+        "9x60"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {
+        "regulatory_network": "../tests/fixtures/regulatory_network.tsv"
+      },
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "input_tsv",
+        "num_genes": 9
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 9
+        },
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_noise_log_normal",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "log_normal"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_noise_normal_with_log_normal",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "normal_with_log_normal"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_noise_rnaseq",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "rnaseq"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_rnaseq_very_low",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "rnaseq",
+        "rnaseq_snr": "very_low"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_rnaseq_very_high",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "rnaseq",
+        "rnaseq_snr": "very_high"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_diagonal_interventions",
+      "sizes": [
+        "25x250",
+        "50x250",
+        "50x500",
+        "50x1000",
+        "100x1000"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 1,
+          "scheme": "diag"
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier_param": "num_genes"
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_multi_interventions",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3,
+          "scheme": "multi",
+          "experiments": 1,
+          "multipert": 2
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_random_interventions",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3,
+          "scheme": "random",
+          "experiments": 1,
+          "multipert": 2
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_combined_interventions",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3,
+          "scheme": "combined",
+          "experiments": 1,
+          "multipert": 2
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_control_endpoint",
+      "sizes": [
+        "25x31",
+        "50x16",
+        "50x31",
+        "50x61",
+        "100x31"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "include_control": true
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3,
+          "offset": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_kinetics_and_density",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3,
+          "effect": [
+            0.3,
+            0.7
+          ],
+          "noise": 0.05,
+          "sign": 1
+        },
+        "average_degree": 3.0,
+        "model_parameters": {
+          "hill_coef": {
+            "Emin": 3,
+            "Emax": 6
+          },
+          "combinations": {
+            "max_comb": 3,
+            "comb_prob": 0.8
+          },
+          "lambda_RNA": {
+            "Emin": 0.3,
+            "Emax": 0.5
+          },
+          "lambda_prot": {
+            "Emin": 0.3,
+            "Emax": 0.5
+          }
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_fflatt_default",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_dag",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "dag"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_random",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "random"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_scalefree",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "scalefree"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_input_network",
+      "sizes": [
+        "9x3",
+        "9x10",
+        "9x20"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {
+        "regulatory_network": "../tests/fixtures/regulatory_network.tsv"
+      },
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "network_source": "input_tsv",
+        "num_genes": 9
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 9
+        },
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_noise_log_normal",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "log_normal"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_noise_normal_with_log_normal",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "normal_with_log_normal"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_noise_rnaseq",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "rnaseq"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_rnaseq_very_low",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "rnaseq",
+        "rnaseq_snr": "very_low"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_rnaseq_very_high",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "noise_model": "rnaseq",
+        "rnaseq_snr": "very_high"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_diagonal_interventions",
+      "sizes": [
+        "25x75",
+        "50x50",
+        "50x150",
+        "50x250",
+        "100x300"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 1,
+          "scheme": "diag"
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier_param": "num_genes"
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_multi_interventions",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3,
+          "scheme": "multi",
+          "experiments": 1,
+          "multipert": 2
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_random_interventions",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3,
+          "scheme": "random",
+          "experiments": 1,
+          "multipert": 2
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_combined_interventions",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3,
+          "scheme": "combined",
+          "experiments": 1,
+          "multipert": 2
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_control_endpoint",
+      "sizes": [
+        "25x11",
+        "50x4",
+        "50x11",
+        "50x21",
+        "100x11"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3
+        },
+        "include_control": true
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1,
+          "offset": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ss_kinetics_and_density",
+      "sizes": [
+        "25x10",
+        "50x3",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ss",
+        "perturbation": {
+          "replicates": 3,
+          "effect": [
+            0.3,
+            0.7
+          ],
+          "noise": 0.05,
+          "sign": 1
+        },
+        "average_degree": 3.0,
+        "model_parameters": {
+          "hill_coef": {
+            "Emin": 3,
+            "Emax": 6
+          },
+          "combinations": {
+            "max_comb": 3,
+            "comb_prob": 0.8
+          },
+          "lambda_RNA": {
+            "Emin": 0.3,
+            "Emax": 0.5
+          },
+          "lambda_prot": {
+            "Emin": 0.3,
+            "Emax": 0.5
+          }
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "perturbation.replicates",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_replicates_1",
+      "sizes": [
+        "25x10",
+        "50x5",
+        "50x10",
+        "50x20",
+        "100x10"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 1
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 1
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_replicates_5",
+      "sizes": [
+        "25x50",
+        "50x25",
+        "50x50",
+        "50x100",
+        "100x50"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 5
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 5
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_conditions_3",
+      "sizes": [
+        "25x90",
+        "50x45",
+        "50x90",
+        "50x180",
+        "100x90"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3,
+          "targets": [
+            "G1",
+            "G2",
+            "G3"
+          ]
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 9
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_conditions_5",
+      "sizes": [
+        "25x150",
+        "50x75",
+        "50x150",
+        "50x300",
+        "100x150"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3,
+          "targets": [
+            "G1",
+            "G2",
+            "G3",
+            "G4",
+            "G5"
+          ]
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 15
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "ts_log_observations",
+      "sizes": [
+        "25x30",
+        "50x15",
+        "50x30",
+        "50x60",
+        "100x30"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "enrichment_background",
+        "prior_grn"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "experiment_type": "ts",
+        "perturbation": {
+          "replicates": 3
+        },
+        "draw_pattern": "log"
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    }
+  ]
+}

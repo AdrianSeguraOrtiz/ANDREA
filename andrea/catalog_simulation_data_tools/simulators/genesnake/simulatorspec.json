@@ -1,0 +1,1262 @@
+{
+  "schema_version": "1.0",
+  "id": "genesnake",
+  "name": "GeneSNAKE",
+  "publication": [
+    "https://doi.org/10.1093/bioadv/vbag039"
+  ],
+  "first_author": "Thomas Hillerton",
+  "year": 2026,
+  "simulation_summary": "Generates signed regulatory networks and bulk perturbation-induced RNA trajectories or endpoint responses with the pinned GeneSNAKE ODE model. Exposes native FFLATT, DAG, random and scale-free networks or a supplied signed network, kinetic parameter generators, intervention schemes and observation-noise families. Native time coordinates, replicates and interventions are normalized without changing the simulator dynamics. RNA-seq-like noise produces continuous abundance, not read counts.",
+  "simulation_keywords": [
+    "bulk",
+    "time_series",
+    "gene_regulatory_network",
+    "perturbation",
+    "ode",
+    "feed_forward_loop",
+    "rna_expression"
+  ],
+  "implementation_url": "https://bitbucket.org/sonnhammergrni/genesnake/",
+  "docker_image": "adriansegura99/simulator_genesnake:1.0.0",
+  "extra_inputs": {
+    "required": [],
+    "optional": [],
+    "conditional_required": [
+      {
+        "input": "regulatory_network",
+        "usage": "Existing signed target/regulator/effect TSV; the wrapper preserves identifiers and creates the native source-row/target-column matrix. Zero-effect rows retain isolated genes. Duplicate pairs are rejected.",
+        "conditions": [
+          {
+            "field": "param.network_source",
+            "op": "eq",
+            "value": "input_tsv"
+          }
+        ],
+        "message": "regulatory_network is required when network_source=input_tsv."
+      }
+    ]
+  },
+  "compatibility_rules": [
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "param.network_source",
+          "op": "eq",
+          "value": "input_tsv"
+        },
+        {
+          "field": "param.num_genes",
+          "op": "ne",
+          "value_from": "input.regulatory_network.unique_gene_count"
+        }
+      ],
+      "message": "num_genes must equal the unique gene count of regulatory_network."
+    },
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "param.perturbation.scheme",
+          "op": "in",
+          "value": [
+            "multi",
+            "random",
+            "combined"
+          ]
+        },
+        {
+          "field": "param.perturbation.multipert",
+          "op": "gt",
+          "value_from": "param.num_genes"
+        }
+      ],
+      "message": "The simultaneous perturbation target count cannot exceed num_genes."
+    },
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "param.perturbation.sign",
+          "op": "eq",
+          "value": 0
+        }
+      ],
+      "message": "perturbation.sign must be -1 or +1."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.start_rna.low_exp",
+          "op": "gte",
+          "value_from": "param.model_parameters.start_rna.high_exp"
+        }
+      ],
+      "message": "model_parameters.start_rna.high_exp must exceed low_exp."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.start_prot.low_exp",
+          "op": "gte",
+          "value_from": "param.model_parameters.start_prot.high_exp"
+        }
+      ],
+      "message": "model_parameters.start_prot.high_exp must exceed low_exp."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.max_rna_exp.Emin",
+          "op": "gt",
+          "value_from": "param.model_parameters.max_rna_exp.Emax"
+        }
+      ],
+      "message": "model_parameters.max_rna_exp.Emax must be at least Emin."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.max_prot_exp.Emin",
+          "op": "gt",
+          "value_from": "param.model_parameters.max_prot_exp.Emax"
+        }
+      ],
+      "message": "model_parameters.max_prot_exp.Emax must be at least Emin."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.hill_coef.Emin",
+          "op": "gte",
+          "value_from": "param.model_parameters.hill_coef.Emax"
+        }
+      ],
+      "message": "model_parameters.hill_coef.Emax must exceed Emin."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.alphas.mina",
+          "op": "gte",
+          "value_from": "param.model_parameters.alphas.maxa"
+        }
+      ],
+      "message": "model_parameters.alphas.maxa must exceed mina."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.dis_const.Emin",
+          "op": "gte",
+          "value_from": "param.model_parameters.dis_const.Emax"
+        }
+      ],
+      "message": "model_parameters.dis_const.Emax must exceed Emin."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.lambda_RNA.Emin",
+          "op": "gte",
+          "value_from": "param.model_parameters.lambda_RNA.Emax"
+        }
+      ],
+      "message": "model_parameters.lambda_RNA.Emax must exceed Emin."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.model_parameters.lambda_prot.Emin",
+          "op": "gte",
+          "value_from": "param.model_parameters.lambda_prot.Emax"
+        }
+      ],
+      "message": "model_parameters.lambda_prot.Emax must exceed Emin."
+    },
+    {
+      "action": "block",
+      "scope": "run",
+      "conditions": [
+        {
+          "field": "param.perturbation.scheme",
+          "op": "eq",
+          "value": "multi"
+        },
+        {
+          "field": "param.perturbation.multipert",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "message": "The native multi scheme requires at least two simultaneous targets."
+    }
+  ],
+  "runtime_resources": {
+    "threading": {
+      "supported": true,
+      "default_threads": 1,
+      "max_threads": 64,
+      "upstream_mapping": "FFLATT N_CORES_TO_USE and native numerical-library thread limits receive runtime_resources.threads. ODE perturbation solves remain serial; additional allocated CPUs do not imply faster ODE integration. No algorithm parameter exposes worker counts."
+    }
+  },
+  "params": {
+    "network_source": {
+      "type": "enum",
+      "required": false,
+      "default": "fflatt",
+      "description": "Native network generator, or existing signed regulatory_network input. FFLATT builds feed-forward-loop-enriched networks; dag generates an acyclic graph; random uses the pinned random-regular construction; scalefree uses preferential attachment. ODE topology uses signs, not network weight magnitudes.",
+      "enum": [
+        "fflatt",
+        "dag",
+        "random",
+        "scalefree",
+        "input_tsv"
+      ]
+    },
+    "num_genes": {
+      "type": "int",
+      "required": false,
+      "default": 50,
+      "description": "Number of generated genes, or exact unique gene count of regulatory_network for input_tsv.",
+      "min": 2
+    },
+    "average_degree": {
+      "type": "float",
+      "required": false,
+      "default": 2.328,
+      "description": "Native requested network sparsity/degree. FFLATT defaults to 2.328. DAG requires degree <= (num_genes-1)/2; random requires 0 < 2*round(degree) < num_genes. Scale-free requires 1 <= degree <= 1+(num_genes-1)/2, including its negative self-regulatory diagonal. Not used for input_tsv.",
+      "min": 0,
+      "exclusive_min": true
+    },
+    "network": {
+      "type": "object",
+      "required": false,
+      "default": {
+        "self_loops": false,
+        "fflatt": {
+          "edge_bias": 0.6,
+          "ffl_enriched": true,
+          "no_cycles": true,
+          "other_motif_depletion": true,
+          "shuffled": false
+        },
+        "dag": {
+          "single_component": true,
+          "sign_bias": 0.8
+        },
+        "scalefree": {
+          "alpha": 1.2,
+          "activation_probability": 0.62
+        }
+      },
+      "description": "Options for the selected network source.",
+      "properties": {
+        "self_loops": {
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Request native negative autoregulation in FFLATT, DAG or random generation. Scale-free includes its native negative diagonal regardless of this flag; input_tsv preserves explicitly supplied diagonal edges."
+        },
+        "fflatt": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "edge_bias": 0.6,
+            "ffl_enriched": true,
+            "no_cycles": true,
+            "other_motif_depletion": true,
+            "shuffled": false
+          },
+          "description": "Native FFLATT scientific settings; N_CORES_TO_USE is supplied only through ANDREA runtime_resources.",
+          "properties": {
+            "edge_bias": {
+              "type": "float",
+              "required": false,
+              "default": 0.6,
+              "description": "Native probability of positive edge sign.",
+              "min": 0,
+              "max": 1
+            },
+            "ffl_enriched": {
+              "type": "bool",
+              "required": false,
+              "default": true,
+              "description": "Native FFL_ENRICHED switch."
+            },
+            "no_cycles": {
+              "type": "bool",
+              "required": false,
+              "default": true,
+              "description": "Native NO_CYCLES filter."
+            },
+            "other_motif_depletion": {
+              "type": "bool",
+              "required": false,
+              "default": true,
+              "description": "Native OTHER_MOTIF_DEPLETION switch."
+            },
+            "shuffled": {
+              "type": "bool",
+              "required": false,
+              "default": false,
+              "description": "Native SHUFFLED switch for the generated graph."
+            }
+          }
+        },
+        "dag": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "single_component": true,
+            "sign_bias": 0.8
+          },
+          "description": "Options used only by the native DAG generator.",
+          "properties": {
+            "single_component": {
+              "type": "bool",
+              "required": false,
+              "default": true,
+              "description": "Native single_comp option that connects disconnected components."
+            },
+            "sign_bias": {
+              "type": "float",
+              "required": false,
+              "default": 0.8,
+              "description": "Native probability of positive edges.",
+              "min": 0,
+              "max": 1
+            }
+          }
+        },
+        "scalefree": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "alpha": 1.2,
+            "activation_probability": 0.62
+          },
+          "description": "Options used only by the native scale-free generator.",
+          "properties": {
+            "alpha": {
+              "type": "float",
+              "required": false,
+              "default": 1.2,
+              "description": "Native exponent for preferential attachment."
+            },
+            "activation_probability": {
+              "type": "float",
+              "required": false,
+              "default": 0.62,
+              "description": "Native pasign probability of activation.",
+              "min": 0,
+              "max": 1
+            }
+          }
+        }
+      }
+    },
+    "experiment_type": {
+      "type": "enum",
+      "required": false,
+      "default": "ts",
+      "description": "Native ODE experiment family, locked by the selected semantic capability: ts for observed time courses, ss for perturbational endpoint observations. The wrapper requires ss endpoints to pass the native convergence criterion within the unmodified native integration horizon.",
+      "enum": [
+        "ts",
+        "ss"
+      ]
+    },
+    "time_points": {
+      "type": "int",
+      "required": false,
+      "default": 34,
+      "description": "Number of native observations selected per perturbation trajectory. Linear sampling uses equally spaced solver state indices; log uses the native logarithmic index rule. Sampling does not change the native solver horizon or integration tolerances. Applies only to ts.",
+      "min": 2,
+      "max": 10000
+    },
+    "draw_pattern": {
+      "type": "enum",
+      "required": false,
+      "default": "linear",
+      "description": "Native observation-selection rule. The wrapper uses linear by default to avoid duplicated log-selected times; exact duplicates or invalid selected coordinates are rejected rather than interpolated. The upstream model time generator is not used by this pinned simulator.",
+      "enum": [
+        "linear",
+        "log"
+      ]
+    },
+    "include_control": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "Append the single native unperturbed control endpoint as a steady_state observation. It remains a separate matrix column with empty temporal fields, never an invented t=0 point or replicate."
+    },
+    "perturbation": {
+      "type": "object",
+      "required": false,
+      "default": {
+        "scheme": "targeted",
+        "effect": 0.5,
+        "replicates": 3,
+        "experiments": null,
+        "noise": 0.0,
+        "multipert": 2,
+        "targets": [],
+        "sign": -1
+      },
+      "description": "Native set_pert settings. Their actual matrix is retained, so descriptors reflect executed interventions rather than parameter labels.",
+      "properties": {
+        "scheme": {
+          "type": "enum",
+          "required": false,
+          "default": "targeted",
+          "description": "Native perturbation scheme. targeted accepts named single or simultaneous targets; diag perturbs every gene; multi/random allocate multiple targets; combined samples co-regulators of a target. Native all is excluded because its implemented signs/noise contradict its documented design.",
+          "enum": [
+            "diag",
+            "targeted",
+            "multi",
+            "random",
+            "combined"
+          ]
+        },
+        "effect": {
+          "type": "union",
+          "required": false,
+          "default": 0.5,
+          "description": "Fractional intervention strength: scalar in [0,1], or [minimum,maximum] sampled natively. A negative sign makes 1.0 a full knockout. Bounds are converted to the native tuple without changing the sampler.",
+          "oneOf": [
+            {
+              "type": "float",
+              "required": false,
+              "default": 0.5,
+              "description": "Fixed fractional strength.",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "type": "array",
+              "required": false,
+              "default": [],
+              "description": "Two ordered effect bounds in [0,1].",
+              "items": {
+                "type": "float",
+                "required": false,
+                "default": 0,
+                "description": "Fractional effect bound.",
+                "min": 0,
+                "max": 1
+              }
+            }
+          ]
+        },
+        "replicates": {
+          "type": "int",
+          "required": false,
+          "default": 3,
+          "description": "Native reps per experiment. ODE dynamics are deterministic for fixed model and intervention. Noise adds measurements; stochastic variation in perturbation strength can change actual interventions between native repetitions.",
+          "min": 1
+        },
+        "experiments": {
+          "type": "int",
+          "required": false,
+          "default": null,
+          "description": "Native exp for multi/random/combined; null means one requested experiment per gene. diag and targeted derive experiment count from genes or target sets. combined may export fewer experiments if too few unique co-regulator sets exist.",
+          "min": 1
+        },
+        "noise": {
+          "type": "float",
+          "required": false,
+          "default": 0.0,
+          "description": "Native random perturbation-effect variation, before expression noise. multi/random require that native rounded effect/noise generation can produce nonzero interventions, otherwise their native filling loop cannot terminate.",
+          "min": 0
+        },
+        "multipert": {
+          "type": "int",
+          "required": false,
+          "default": 2,
+          "description": "Number of simultaneous targets: multi requires 2 <= multipert <= num_genes; random and combined allow 1 <= multipert <= num_genes. Other schemes do not use it.",
+          "min": 1
+        },
+        "targets": {
+          "type": "array",
+          "required": false,
+          "default": [],
+          "description": "targeted only: public gene IDs or arrays of IDs for simultaneous interventions. Empty selects one gene with maximum non-self out-degree, with ties resolved in public gene order. This data-dependent wrapper default avoids a systematic intervention for every gene.",
+          "items": {
+            "type": "union",
+            "required": false,
+            "default": "G1",
+            "description": "One target or simultaneous target set.",
+            "oneOf": [
+              {
+                "type": "string",
+                "required": false,
+                "default": "G1",
+                "description": "One public gene ID."
+              },
+              {
+                "type": "array",
+                "required": false,
+                "default": [],
+                "description": "A simultaneous target set.",
+                "items": {
+                  "type": "string",
+                  "required": false,
+                  "default": "G1",
+                  "description": "One public gene ID."
+                }
+              }
+            ]
+          }
+        },
+        "sign": {
+          "type": "int",
+          "required": false,
+          "default": -1,
+          "description": "Native intervention direction: -1 reduces maximum expression; +1 increases it. Only -1 or +1 is accepted.",
+          "min": -1,
+          "max": 1
+        }
+      }
+    },
+    "noise_model": {
+      "type": "enum",
+      "required": false,
+      "default": "normal",
+      "description": "Native observation-noise family. normal is the upstream Gaussian alias; log_normal is native microarray-like multiplicative noise; rnaseq uses coverage/GC/negative-binomial simulation. Output remains continuous expression abundance, not raw RNA-seq counts. Noiseless values are retained as a native artifact.",
+      "enum": [
+        "normal",
+        "log_normal",
+        "normal_with_log_normal",
+        "rnaseq"
+      ]
+    },
+    "snr": {
+      "type": "float",
+      "required": false,
+      "default": 5.0,
+      "description": "Positive native SNR for normal, log_normal or normal_with_log_normal noise. Ignored by rnaseq, which uses rnaseq_snr.",
+      "min": 0,
+      "exclusive_min": true
+    },
+    "rnaseq_snr": {
+      "type": "enum",
+      "required": false,
+      "default": "medium",
+      "description": "Named native RNA-seq noise preset. Its internal read length, coverage and error/distribution settings are those of the pinned upstream implementation; numeric snr is not interpreted as a RNA-seq calibration.",
+      "enum": [
+        "very_low",
+        "low",
+        "medium",
+        "high",
+        "very_high"
+      ]
+    },
+    "model_parameters": {
+      "type": "object",
+      "required": false,
+      "default": {
+        "start_rna": {
+          "low_exp": 5.0,
+          "high_exp": 10.0
+        },
+        "start_prot": {
+          "low_exp": 5.0,
+          "high_exp": 10.0
+        },
+        "max_rna_exp": {
+          "Emin": 1.0,
+          "Emax": 1.0
+        },
+        "max_prot_exp": {
+          "Emin": 1.0,
+          "Emax": 1.0
+        },
+        "hill_coef": {
+          "Emin": 2,
+          "Emax": 4
+        },
+        "combinations": {
+          "max_comb": 2,
+          "comb_prob": 0.5
+        },
+        "alphas": {
+          "mina": 0.9,
+          "maxa": 1.0
+        },
+        "dis_const": {
+          "Emin": 0.5,
+          "Emax": 0.8
+        },
+        "lambda_RNA": {
+          "Emin": 0.7,
+          "Emax": 0.8
+        },
+        "lambda_prot": {
+          "Emin": 0.7,
+          "Emax": 0.8
+        }
+      },
+      "description": "Options passed unchanged to the native ODE parameter generators. The wrapper does not supply arbitrary Python functions or replace the native model or solver.",
+      "properties": {
+        "start_rna": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "low_exp": 5.0,
+            "high_exp": 10.0
+          },
+          "description": "Initial RNA abundance generator before control equilibration.",
+          "properties": {
+            "low_exp": {
+              "type": "float",
+              "required": false,
+              "default": 5.0,
+              "description": "Native pargen.make_start_rna argument low_exp. high_exp must exceed low_exp.",
+              "min": 0
+            },
+            "high_exp": {
+              "type": "float",
+              "required": false,
+              "default": 10.0,
+              "description": "Native pargen.make_start_rna argument high_exp. high_exp must exceed low_exp.",
+              "min": 0
+            }
+          }
+        },
+        "start_prot": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "low_exp": 5.0,
+            "high_exp": 10.0
+          },
+          "description": "Initial protein abundance generator before control equilibration.",
+          "properties": {
+            "low_exp": {
+              "type": "float",
+              "required": false,
+              "default": 5.0,
+              "description": "Native pargen.make_start_prot argument low_exp. high_exp must exceed low_exp.",
+              "min": 0
+            },
+            "high_exp": {
+              "type": "float",
+              "required": false,
+              "default": 10.0,
+              "description": "Native pargen.make_start_prot argument high_exp. high_exp must exceed low_exp.",
+              "min": 0
+            }
+          }
+        },
+        "max_rna_exp": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "Emin": 1.0,
+            "Emax": 1.0
+          },
+          "description": "Maximum RNA production rates.",
+          "properties": {
+            "Emin": {
+              "type": "float",
+              "required": false,
+              "default": 1.0,
+              "description": "Native pargen.make_max_rna_exp argument Emin. Emax must not precede Emin.",
+              "min": 0
+            },
+            "Emax": {
+              "type": "float",
+              "required": false,
+              "default": 1.0,
+              "description": "Native pargen.make_max_rna_exp argument Emax. Emax must not precede Emin.",
+              "min": 0
+            }
+          }
+        },
+        "max_prot_exp": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "Emin": 1.0,
+            "Emax": 1.0
+          },
+          "description": "Maximum protein production rates.",
+          "properties": {
+            "Emin": {
+              "type": "float",
+              "required": false,
+              "default": 1.0,
+              "description": "Native pargen.make_max_prot_exp argument Emin. Emax must not precede Emin.",
+              "min": 0
+            },
+            "Emax": {
+              "type": "float",
+              "required": false,
+              "default": 1.0,
+              "description": "Native pargen.make_max_prot_exp argument Emax. Emax must not precede Emin.",
+              "min": 0
+            }
+          }
+        },
+        "hill_coef": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "Emin": 2,
+            "Emax": 4
+          },
+          "description": "Integer Hill coefficients; upper bound is exclusive.",
+          "properties": {
+            "Emin": {
+              "type": "int",
+              "required": false,
+              "default": 2,
+              "description": "Native pargen.make_hill_coef argument Emin. Emax must exceed Emin. Upper bound is exclusive.",
+              "min": 2
+            },
+            "Emax": {
+              "type": "int",
+              "required": false,
+              "default": 4,
+              "description": "Native pargen.make_hill_coef argument Emax. Emax must exceed Emin. Upper bound is exclusive.",
+              "min": 2
+            }
+          }
+        },
+        "combinations": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "max_comb": 2,
+            "comb_prob": 0.5
+          },
+          "description": "Native combinatorial regulation generator; max_comb and comb_prob determine regulatory groups.",
+          "properties": {
+            "max_comb": {
+              "type": "int",
+              "required": false,
+              "default": 2,
+              "description": "Native pargen.make_combinations argument max_comb. Bounds must form the ordered range required by the native generator.",
+              "min": 1
+            },
+            "comb_prob": {
+              "type": "float",
+              "required": false,
+              "default": 0.5,
+              "description": "Native pargen.make_combinations argument comb_prob. Bounds must form the ordered range required by the native generator.",
+              "min": 0,
+              "max": 1
+            }
+          }
+        },
+        "alphas": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "mina": 0.9,
+            "maxa": 1.0
+          },
+          "description": "Native regulatory combination activity coefficients.",
+          "properties": {
+            "mina": {
+              "type": "float",
+              "required": false,
+              "default": 0.9,
+              "description": "Native pargen.make_alphas argument mina. maxa must exceed mina.",
+              "min": 0
+            },
+            "maxa": {
+              "type": "float",
+              "required": false,
+              "default": 1.0,
+              "description": "Native pargen.make_alphas argument maxa. maxa must exceed mina.",
+              "min": 0
+            }
+          }
+        },
+        "dis_const": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "Emin": 0.5,
+            "Emax": 0.8
+          },
+          "description": "Native regulatory dissociation constants.",
+          "properties": {
+            "Emin": {
+              "type": "float",
+              "required": false,
+              "default": 0.5,
+              "description": "Native pargen.make_dis_const argument Emin. Emax must exceed Emin.",
+              "min": 0,
+              "exclusive_min": true
+            },
+            "Emax": {
+              "type": "float",
+              "required": false,
+              "default": 0.8,
+              "description": "Native pargen.make_dis_const argument Emax. Emax must exceed Emin.",
+              "min": 0,
+              "exclusive_min": true
+            }
+          }
+        },
+        "lambda_RNA": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "Emin": 0.7,
+            "Emax": 0.8
+          },
+          "description": "Native RNA degradation-rate generator.",
+          "properties": {
+            "Emin": {
+              "type": "float",
+              "required": false,
+              "default": 0.7,
+              "description": "Native pargen.make_lambda_RNA argument Emin. Emax must exceed Emin.",
+              "min": 0
+            },
+            "Emax": {
+              "type": "float",
+              "required": false,
+              "default": 0.8,
+              "description": "Native pargen.make_lambda_RNA argument Emax. Emax must exceed Emin.",
+              "min": 0
+            }
+          }
+        },
+        "lambda_prot": {
+          "type": "object",
+          "required": false,
+          "default": {
+            "Emin": 0.7,
+            "Emax": 0.8
+          },
+          "description": "Native protein degradation-rate generator.",
+          "properties": {
+            "Emin": {
+              "type": "float",
+              "required": false,
+              "default": 0.7,
+              "description": "Native pargen.make_lambda_prot argument Emin. Emax must exceed Emin.",
+              "min": 0
+            },
+            "Emax": {
+              "type": "float",
+              "required": false,
+              "default": 0.8,
+              "description": "Native pargen.make_lambda_prot argument Emax. Emax must exceed Emin.",
+              "min": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "parameter_bindings": [
+        {
+          "param": "experiment_type",
+          "policy": "locked",
+          "value": "ts",
+          "source": "data_axes.experimental_design",
+          "description": "Scenario semantics select the corresponding native ODE experiment family."
+        }
+      ],
+      "native_extras": [],
+      "derivable_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "prior_grn",
+        "enrichment_background"
+      ],
+      "truth_outputs": [
+        {
+          "context": "global",
+          "status": "native"
+        }
+      ],
+      "truth_contexts": [
+        {
+          "context": "global",
+          "status": "native",
+          "source_artifacts": [
+            "native network matrix",
+            "GRNmodel ODE source"
+          ],
+          "upstream_configuration": [
+            "GRNmodel.make_model(network, modtype=\"ODE\")",
+            "GRNmodel.set_pert(...)",
+            "GRNmodel.simulate_data(exp_type=\"ts\")"
+          ],
+          "generation": "Export every nonzero native source-row/target-column non-self regulatory edge in truth/networks.csv. Self-regulatory entries remain intact in the native network and dynamics but are excluded from canonical truth according to the shared ANDREA network contract. The same fixed graph governs every intervention and trajectory.",
+          "score_semantics": "Unit topology label score=1; sign is + or - from the native network entry. Native adjacency magnitude is not exported as a kinetic effect because the ODE model uses edge sign and separately generated kinetic coefficients.",
+          "limitations": [
+            "The graph is fixed across conditions, time and replicates; intervention does not create rewired truth.",
+            "Bulk continuous RNA abundance is simulated; RNA-seq noise does not convert the output into library-size-calibrated read counts.",
+            "No cell-specific, group-specific or time-varying regulatory network is claimed.",
+            "Native self-regulation remains in the simulator and auxiliary matrix but is excluded from the canonical evaluation edge universe."
+          ]
+        },
+        {
+          "context": "group",
+          "status": "none",
+          "explanation": "Experimental conditions and replicates share one fixed model; they do not define distinct group regulatory networks."
+        },
+        {
+          "context": "column",
+          "status": "none",
+          "explanation": "The native ODE model has one fixed regulatory topology across all observations."
+        }
+      ],
+      "derivations": [
+        {
+          "artifact": "column_descriptors",
+          "source_artifacts": [
+            "native perturbation matrix, expression columns and solver sampling coordinates"
+          ],
+          "method": "Join every normalized expression column to its actual experiment, replicate and intervention. Temporal rows use observation_type=time_series, sampling_design=longitudinal and native model_time coordinates; control and ss endpoint rows use steady_state with empty temporal fields.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "Replicates are deterministic trajectories with native measurement noise; equal time labels alone never join separate trajectories."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "tf_list",
+          "source_artifacts": [
+            "native network matrix"
+          ],
+          "method": "Export genes with outgoing non-self regulatory edges in public gene order, using the same evaluated edge universe as canonical truth.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "This is a model-derived regulator candidate set, not an organism-specific TF annotation."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "interventions",
+          "source_artifacts": [
+            "native perturbation matrix"
+          ],
+          "method": "Export distinct intervention definitions with target, effect, signed direction and actual fractional dose.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "Definitions describe imposed changes to maximum expression, not a new inferred network."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "prior_grn",
+          "source_artifacts": [
+            "native network matrix"
+          ],
+          "method": "When explicitly requested, export signed unit non-self topology from the known native graph, matching canonical truth.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "This is an oracle truth-derived prior and must not be mistaken for independent information in an unbiased benchmark."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "enrichment_background",
+          "source_artifacts": [
+            "public expression row identifiers"
+          ],
+          "method": "Export all simulated public gene identifiers.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "The synthetic gene universe has no organism-specific enrichment annotation."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        }
+      ],
+      "native_outputs": [
+        {
+          "id": "network_matrix",
+          "kind": "matrix",
+          "description": "Native signed source-by-target adjacency including original magnitudes.",
+          "formats": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "noise_free_expression",
+          "kind": "matrix",
+          "description": "Native noise-free RNA observations retained separately from public noisy expression.",
+          "formats": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "perturbation_matrix",
+          "kind": "matrix",
+          "description": "Actual native gene-by-experiment perturbation strengths, including replicate columns.",
+          "formats": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "model_state",
+          "kind": "metadata",
+          "description": "Native serialized GRNmodel with generated ODE source and kinetic state; provenance artifact, not a normalized public input.",
+          "formats": [
+            "pickle"
+          ]
+        }
+      ],
+      "artifacts_aux": [
+        {
+          "id": "resolved_configuration",
+          "kind": "metadata",
+          "description": "Resolved wrapper parameters, input identities and exact upstream commit."
+        },
+        {
+          "id": "sampling_metadata",
+          "kind": "metadata",
+          "description": "Selected native solver-state coordinates and observation mapping."
+        },
+        {
+          "id": "session_info",
+          "kind": "metadata",
+          "description": "Python/dependency versions and runtime resource assignment."
+        }
+      ]
+    },
+    {
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "parameter_bindings": [
+        {
+          "param": "experiment_type",
+          "policy": "locked",
+          "value": "ss",
+          "source": "data_axes.experimental_design",
+          "description": "Scenario semantics select the corresponding native ODE experiment family."
+        }
+      ],
+      "native_extras": [],
+      "derivable_extras": [
+        "column_descriptors",
+        "tf_list",
+        "interventions",
+        "prior_grn",
+        "enrichment_background"
+      ],
+      "truth_outputs": [
+        {
+          "context": "global",
+          "status": "native"
+        }
+      ],
+      "truth_contexts": [
+        {
+          "context": "global",
+          "status": "native",
+          "source_artifacts": [
+            "native network matrix",
+            "GRNmodel ODE source"
+          ],
+          "upstream_configuration": [
+            "GRNmodel.make_model(network, modtype=\"ODE\")",
+            "GRNmodel.set_pert(...)",
+            "GRNmodel.simulate_data(exp_type=\"ss\")"
+          ],
+          "generation": "Export every nonzero native source-row/target-column non-self regulatory edge in truth/networks.csv. Self-regulatory entries remain intact in the native network and dynamics but are excluded from canonical truth according to the shared ANDREA network contract. The same fixed graph governs every intervention and trajectory.",
+          "score_semantics": "Unit topology label score=1; sign is + or - from the native network entry. Native adjacency magnitude is not exported as a kinetic effect because the ODE model uses edge sign and separately generated kinetic coefficients.",
+          "limitations": [
+            "The graph is fixed across conditions, time and replicates; intervention does not create rewired truth.",
+            "Bulk continuous RNA abundance is simulated; RNA-seq noise does not convert the output into library-size-calibrated read counts.",
+            "No cell-specific, group-specific or time-varying regulatory network is claimed.",
+            "Native self-regulation remains in the simulator and auxiliary matrix but is excluded from the canonical evaluation edge universe."
+          ]
+        },
+        {
+          "context": "group",
+          "status": "none",
+          "explanation": "Experimental conditions and replicates share one fixed model; they do not define distinct group regulatory networks."
+        },
+        {
+          "context": "column",
+          "status": "none",
+          "explanation": "The native ODE model has one fixed regulatory topology across all observations."
+        }
+      ],
+      "derivations": [
+        {
+          "artifact": "column_descriptors",
+          "source_artifacts": [
+            "native perturbation matrix, expression columns and solver sampling coordinates"
+          ],
+          "method": "Join every normalized expression column to its actual experiment, replicate and intervention. Temporal rows use observation_type=time_series, sampling_design=longitudinal and native model_time coordinates; control and ss endpoint rows use steady_state with empty temporal fields.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "Replicates are deterministic trajectories with native measurement noise; equal time labels alone never join separate trajectories."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "tf_list",
+          "source_artifacts": [
+            "native network matrix"
+          ],
+          "method": "Export genes with outgoing non-self regulatory edges in public gene order, using the same evaluated edge universe as canonical truth.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "This is a model-derived regulator candidate set, not an organism-specific TF annotation."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "interventions",
+          "source_artifacts": [
+            "native perturbation matrix"
+          ],
+          "method": "Export distinct intervention definitions with target, effect, signed direction and actual fractional dose.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "Definitions describe imposed changes to maximum expression, not a new inferred network."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "prior_grn",
+          "source_artifacts": [
+            "native network matrix"
+          ],
+          "method": "When explicitly requested, export signed unit non-self topology from the known native graph, matching canonical truth.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "This is an oracle truth-derived prior and must not be mistaken for independent information in an unbiased benchmark."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        },
+        {
+          "artifact": "enrichment_background",
+          "source_artifacts": [
+            "public expression row identifiers"
+          ],
+          "method": "Export all simulated public gene identifiers.",
+          "assumptions": [
+            "The normalized files preserve public gene and expression-column identities."
+          ],
+          "limitations": [
+            "The synthetic gene universe has no organism-specific enrichment annotation."
+          ],
+          "implemented_in": "wrappers/simulation_data_tools/simulators/genesnake/run_simulator.py"
+        }
+      ],
+      "native_outputs": [
+        {
+          "id": "network_matrix",
+          "kind": "matrix",
+          "description": "Native signed source-by-target adjacency including original magnitudes.",
+          "formats": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "noise_free_expression",
+          "kind": "matrix",
+          "description": "Native noise-free RNA observations retained separately from public noisy expression.",
+          "formats": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "perturbation_matrix",
+          "kind": "matrix",
+          "description": "Actual native gene-by-experiment perturbation strengths, including replicate columns.",
+          "formats": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "model_state",
+          "kind": "metadata",
+          "description": "Native serialized GRNmodel with generated ODE source and kinetic state; provenance artifact, not a normalized public input.",
+          "formats": [
+            "pickle"
+          ]
+        }
+      ],
+      "artifacts_aux": [
+        {
+          "id": "resolved_configuration",
+          "kind": "metadata",
+          "description": "Resolved wrapper parameters, input identities and exact upstream commit."
+        },
+        {
+          "id": "sampling_metadata",
+          "kind": "metadata",
+          "description": "Selected native solver-state coordinates and observation mapping."
+        },
+        {
+          "id": "session_info",
+          "kind": "metadata",
+          "description": "Python/dependency versions and runtime resource assignment."
+        }
+      ]
+    }
+  ]
+}
