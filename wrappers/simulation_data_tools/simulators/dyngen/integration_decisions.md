@@ -159,3 +159,9 @@ The only public column-metadata extra is `column_descriptors.tsv`; all measured 
 The historical cost measurements describe the wrapper and output contract before intervention annotations were consolidated into `column_descriptors.tsv`. Their original bytes and provenance are archived outside the active catalog. They are not a calibration of the current wrapper; a future recalibration is required before publishing a current cost model. No calibration is launched by this contract update.
 
 Intervention onset uses `intervention_timepoint` and `intervention_time_unit=simulation_fraction` in the column descriptors. The pinned dyngen simulation code multiplies its post-burn-in `total_time` by this fraction before applying the knockdown, then simulates the remainder under knockdown. Wild-type controls have empty intervention onset/unit. This coordinate is distinct from sampled-cell observation time; no `timepoint` is fabricated for perturbational snapshots.
+
+## Osaka image isolation (1.2.0)
+
+The active wrapper uses `adriansegura99/simulator_dyngen:1.2.0`. This image contains the unified column-metadata output contract: temporal or intervention annotations are emitted through `column_descriptors.tsv` instead of the former separate metadata extras. The upstream simulator and dependency versions are unchanged.
+
+The published `1.1.0` image belongs to the `main`/paper release and must remain unchanged in the registry and in the local Docker cache. Historical validation records above retain their original image identities. The active version has no current cost model; prior measurements are not relabelled.

@@ -19,7 +19,7 @@
     "knockdown"
   ],
   "implementation_url": "https://github.com/dynverse/dyngen",
-  "docker_image": "adriansegura99/simulator_dyngen:1.1.0",
+  "docker_image": "adriansegura99/simulator_dyngen:1.2.0",
   "extra_inputs": {
     "required": [],
     "optional": [],

@@ -127,8 +127,8 @@ COPY wrappers/simulation_data_tools/simulators/genespider2/run_genespider2.m /op
 COPY wrappers/simulation_data_tools/simulators/genespider2/compiled/run_genespider2 /opt/genespider2/compiled/run_genespider2
 COPY wrappers/simulation_data_tools/simulators/genespider2/compiled/run_run_genespider2.sh /opt/genespider2/compiled/run_run_genespider2.sh
 
-ARG GENESPIDER2_RUNNER_SOURCE_SHA256=d938a0ae3551bfbea51c863f594d415173c4ebc55707150f4693aeb2a816ac64
-ARG GENESPIDER2_RUNNER_BINARY_SHA256=7f268b08c362df67772d19b0b687d0f7f905bcbcf52aeb4bd03ea521d1da4c33
+ARG GENESPIDER2_RUNNER_SOURCE_SHA256=f653a1ffd3856f97a0273370ba9ce60d14302ea37158a55176a89e2e9c6befa1
+ARG GENESPIDER2_RUNNER_BINARY_SHA256=928744be406876c9f5aed0a93d886c3bb46720144687a442c501db700c45f99a
 
 RUN printf '%s  %s\n' \
         "${GENESPIDER2_RUNNER_SOURCE_SHA256}" /opt/genespider2/run_genespider2.m \

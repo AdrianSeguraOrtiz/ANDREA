@@ -9,36 +9,36 @@ The active simulator contract is
 - Public project: `GeneSPIDER2`
 - Implementation URL: `https://bitbucket.org/sonnhammergrni/genespider`
 - Pinned commit: `0ac785abf89dbf65cb01132da703d0e75196abc2`
-- Docker image: `adriansegura99/simulator_genespider2:1.1.0`
+- Docker image: `adriansegura99/simulator_genespider2:1.2.0`
 - Publications:
   - `https://doi.org/10.1093/nargab/lqae121`
   - `https://doi.org/10.1039/c7mb00058h`
 - First author: `Mateusz Garbulowski`
 
-Evidence paths:
+Source evidence in the pinned upstream repository:
 
-- `wrappers/simulation_data_tools/simulators/genespider2/repo/genespider/README.md`
-- `wrappers/simulation_data_tools/simulators/genespider2/additional_files/GeneSPIDER.html`
-- `wrappers/simulation_data_tools/simulators/genespider2/papers/lqae121.txt`
-- `wrappers/simulation_data_tools/simulators/genespider2/repo/genespider/+datastruct/scalefree2.m`
-- `wrappers/simulation_data_tools/simulators/genespider2/repo/genespider/+datastruct/noise.m`
-- `wrappers/simulation_data_tools/simulators/genespider2/repo/genespider/+datastruct/scdata.m`
-- `wrappers/simulation_data_tools/simulators/genespider2/repo/genespider/+datastruct/simts.m`
-- `wrappers/simulation_data_tools/simulators/genespider2/repo/genespider/+datastruct/@Network/Network.m`
+- `README.md`
+- `+datastruct/scalefree.m`
+- `+datastruct/scalefree2.m`
+- `+datastruct/noise.m`
+- `+datastruct/scdata.m`
+- `+datastruct/simts.m`
+- `+datastruct/@Network/Network.m`
 
 Packaging decision:
 
 - GeneSPIDER2 is MATLAB-only. Octave is not compatible with the pinned source because the public API uses MATLAB `arguments` blocks, tables/groupcounts and Statistics Toolbox distributions.
 - The checked-in application was compiled from `run_genespider2.m` with MATLAB Compiler; the Dockerfile does not compile it. The final container installs MATLAB Runtime R2026a Update 3 from MathWorks and runs the compiled binary; no MATLAB license is needed at runtime.
 - The container also clones the pinned upstream repository for audit/provenance, but runtime execution does not depend on the local evidence `repo/` directory.
-- The wrapper executes public upstream functions from the compiled package: `datastruct.scalefree2`, `datastruct.noise`, `datastruct.scdata` and `datastruct.Network`. Time series retain the pinned `datastruct.simts` linear recurrence with the numerical-step correction described below.
+- The wrapper executes public upstream functions from the compiled package: `datastruct.scalefree2`, `datastruct.scalefree`, `datastruct.noise`, `datastruct.scdata`, `datastruct.simts` and `datastruct.Network`. No simulator source or numerical recurrence is patched.
+- Image `1.2.0` isolates these changes from the image referenced by the paper and replication package on `main`. Earlier image tags must not be retagged or overwritten. The upstream simulator commit is unchanged; this is a new wrapper release.
 
 ## Claimed Capabilities
 
 | Capability | `data_axes` | Truth | Required/fixed extras |
 | --- | --- | --- | --- |
 | Bulk perturbational | `rna_expression`, `bulk`, `perturbations`, `perturbational` | `global` native | `column_descriptors`, `interventions` |
-| Bulk time-series | `rna_expression`, `bulk`, `timepoints`, `time_series` | `global` native | `column_descriptors`, `interventions` |
+| Bulk time-series | `rna_expression`, `bulk`, `timepoints`, `time_series` | `global` native | `column_descriptors` |
 | Single-cell perturbational | `rna_expression`, `single_cell`, `cells`, `perturbational` | `global` native | `column_descriptors`, `interventions` |
 | Single-cell perturbational grouped | `rna_expression`, `single_cell`, `cells`, `perturbational` | `global` native, `group` derivable | `groups`, `column_descriptors`, `interventions` |
 
@@ -55,20 +55,20 @@ Truth semantics:
 
 Public parameter surface:
 
-- `network_source`: `scalefree2` or `input_tsv`.
+- `network_source`: `scalefree2`, `scalefree` or `input_tsv`. `scalefree` uses the native defaults `pin=0.5`, `pout=0.3`, `rank_check=true`; its seed size `2*round(average_degree)` must not exceed `num_genes`. Full rank does not guarantee stable dynamics. Image `1.2.0` defaults to `scalefree` so the native rank check avoids the zero simts step of singular generated matrices; `scalefree2` remains an explicit option, with no automatic fallback between generators.
 - `num_genes`, `average_degree`.
 - `network.scalefree2_alpha`, `network.activation_probability`.
 - `perturbation.replicates_per_gene`, `perturbation.strength`.
 - `bulk.snr`, `bulk.snr_model`.
 - `single_cell.snr`, `single_cell.control_snr`, `single_cell.snr_model`, `single_cell.raw_counts`, `single_cell.right_tail`, `single_cell.negbin_prob`, `single_cell.dispersion`, `single_cell.n_clusts`, `single_cell.logbase`, `single_cell.ds_min`, `single_cell.ds_max`.
-- `time_series.time_points`, `time_series.perturbed_gene_index`, `time_series.perturbation_strength`, `time_series.input_noise_std`.
+- `time_series.time_points`, `time_series.perturbed_gene_index`, `time_series.perturbation_strength`, `time_series.input_noise_std`, `time_series.input_vectors`, `time_series.input_noise_by_gene`, `time_series.replicates_per_condition`, `time_series.observation_steps`.
 - `grouping.method=kmeans_expression`.
 
 Design mapping:
 
 - Bulk perturbational and single-cell perturbational build `P = -strength * repmat(eye(num_genes), 1, replicates_per_gene)` and pass it to GeneSPIDER2.
 - Bulk perturbational computes `X = Net.G * P` and calls `datastruct.noise`.
-- Bulk time-series resolves one perturbation vector `p` in MATLAB and advances the pinned linear recurrence with a positive rate-scaled Euler step; native times are exported by the same calculation.
+- Bulk time-series calls the unchanged `datastruct.simts(A,p,tids,stdp,false)` for every condition and replicate on one shared `A`. The wrapper exports selected existing states with the original simulator time coordinates; it does not interpolate or change the integrator.
 - Single-cell perturbational calls `datastruct.scdata(A, P, ...)`. Output may be
   raw counts or signed log-fold changes depending on `raw_counts`; it is not
   always non-negative RNA counts. The native `n_clusts` does not export cell
@@ -77,23 +77,20 @@ Design mapping:
 Not exposed:
 
 - `threads`, workers or cores as simulator params. `runtime_resources.threads` maps to MATLAB `maxNumCompThreads`.
-- `datastruct.large_scalefree` and `datastruct.stabilize`. These depend on vendored CVX/stabilization code that cannot be packaged cleanly by MATLAB Compiler in this environment. The capability exists upstream, but ANDREA does not claim it until a portable CVX/runtime packaging route is proven.
-- Legacy `datastruct.scalefree`, `randomNet`, `smallworld`, `optimalP*`, `dataRunParameters` and GeneSPIDER inference methods. They are outside the selected simulator contract.
-- Arbitrary user-provided perturbation matrices. Upstream can consume arbitrary `P`, but ANDREA needs a stricter simulator input spec for gene order, condition labels and semantics before exposing it.
+- `datastruct.large_scalefree` and `datastruct.stabilize`. Their vendored CVX/stabilization dependencies are not included in the verified compiled package. The capability exists upstream, but ANDREA does not claim it until a portable CVX/runtime packaging route is proven.
+- `randomNet`, `smallworld`, `optimalP*`, `dataRunParameters` and GeneSPIDER inference methods. They are outside the selected simulator contract.
+- Arbitrary steady-state perturbation matrices `P`. The existing per-gene design remains in bulk/single-cell perturbational modes. Temporal `input_vectors` expose constant native `simts` inputs through parameters, without adding an inference input type.
+- Arbitrary initial states, time-varying temporal inputs, a replacement solver, a custom integration step or extra measurement noise. These are not controls offered by the native `simts` interface.
 
 Conditional inputs:
 
 - `regulatory_network` is required when `network_source=input_tsv`.
 - Reused input spec: `andrea/catalog_simulation_data_tools/input_specs/regulatory_network.json`.
-- Wrapper mapping: `effect` becomes `A[target, regulator]`; `num_genes` must match the unique gene count.
+- Wrapper mapping: `effect` becomes `A[target, regulator]`; `num_genes` must match the unique gene count. All declared gene IDs, including those in zero-effect rows, are retained and sorted lexicographically. Duplicate regulator-target pairs are rejected. Explicit diagonal coefficients, including zero, are preserved; only missing diagonals receive the documented default `-1`. Diagonal coefficients affect simulation but are excluded from public non-self regulatory truth.
 
 ## Extras
 
-Native:
-
-- `column_descriptors` for perturbational modes and the time-series perturbation vector metadata.
-
-Derivable:
+Standardized extras are derived by the wrapper from native outputs:
 
 - `interventions`: derived from generated perturbation metadata.
 - `column_descriptors`: one aligned table for perturbation columns/cells and time-series metadata; the latter reads the time grid exported by the MATLAB calculation itself.
@@ -132,7 +129,8 @@ These outputs are sufficient for `generate-data` to build `dataset-manifest.json
 Smoke configs:
 
 - `genespider2_bulk_perturbational_global.json`
-- `genespider2_bulk_time_series_global.json`
+- `genespider2_bulk_time_series_global.json` (shared input DAG, two input conditions, two stochastic replicates, per-gene noise and selected native observations)
+- `genespider2_bulk_time_series_scalefree.json` (native full-rank network generator and scalar single-gene input/noise path)
 - `genespider2_single_cell_perturbational_global.json`
 - `genespider2_single_cell_perturbational_grouped.json`
 - `genespider2_single_cell_custom_network.json`
@@ -163,42 +161,65 @@ Independent steady-state measurements, when supplied, belong in the same
 expression matrix and use `observation_type=steady_state`; their sampling-design,
 series and time fields are empty.
 
-## Time-series numerical behavior and compiled source
+## Native time series and compiled source
 
-The pinned `simts` chooses `dt = 0.1 * min(abs(eig(A)))`. A singular
-network can make this step zero or near machine precision, producing a flat
-trajectory despite finite inputs. The compiled MATLAB entrypoint now preserves
-its recurrence and input-noise draws,
-`x_next = x + dt * (A*x + p + input_noise_std*randn)`, but uses
-`dt = 0.1 / max(norm(A, inf), 1)`. This bounds the update relative to the
-network-rate scale without depending on a nonzero smallest eigenvalue. It does
-not stabilize the network, modify its weights, change truth or add measurement
-noise. Unstable linear models remain unstable; nonfinite trajectories fail.
+Every trajectory is obtained by calling the unmodified pinned
+`datastruct.simts(A,p,tids,stdp,false)`. That function starts at zero, keeps the
+input vector constant and chooses `dt = 0.1 * min(abs(eig(A)))`. The adapter
+calculates the same grid to label native states and rejects nonfinite or
+nonpositive steps. It does not substitute another step, stabilize the network,
+change coefficients or add measurement noise. Singular networks can be
+unsuitable, and full rank does not prove numerical stability. Nonfinite or
+entirely constant/numerically degenerate public trajectories fail; individual
+unresponsive genes remain in the expression universe.
 
-`time_series.perturbed_gene_index=0` explicitly selects the gene with the most
-outgoing non-self regulatory edges, breaking ties by lowest expression-gene
-index. Every positive one-based index is respected, including disconnected
-genes. Automatic selection fails when no such regulatory edge exists.
-Perturbation strength must be nonzero. The actual vector and chosen index are
-recorded in native provenance; descriptors and intervention definitions use the
-actual gene and distinguish negative knockdown from positive overexpression.
+`input_vectors` contains one row per condition, with `num_genes` finite entries
+in expression-row order. Generated genes use zero-padded G001, G002, ... IDs;
+input-network genes are sorted lexicographically. An empty list uses the
+single-gene controls: index zero chooses the gene with the largest outgoing
+non-self degree (ties follow expression order); positive indices are one-based
+and respected even for disconnected genes. Explicit vectors require index zero
+and strength -1, their defaults, so conflicting controls are not silently
+ignored. An all-zero-input run requires nonzero native input noise. Noiseless
+zero-input controls are also allowed alongside informative conditions.
 
-MATLAB writes `time_grid.tsv` with round-trip precision, alongside the native
-expression and raw MAT file containing `timestep`, `time_values` and
-`selected_gene`. Python validates and reads these coordinates, without a second
-eigenvalue calculation. Descriptors preserve their precision. Entirely
-constant or numerically degenerate trajectories fail before public expression
-or a successful output manifest is written; individual unresponsive genes are
-retained because disconnected models are legitimate.
+`input_noise_by_gene` either stays empty to use scalar `input_noise_std`, or
+contains one nonnegative native noise deviation per gene; the scalar must then
+remain zero. Each condition is passed to `simts` independently
+`replicates_per_condition` times. Calls use
+`mod(request.seed + one_based_trajectory_index, 2^32)` after generating the
+shared network. Identical inputs without noise yield identical trajectories;
+these copies do not represent independent noisy measurements.
 
-The entrypoint was recompiled with MATLAB Compiler R2026a Update 3 against
-upstream commit `0ac785abf89dbf65cb01132da703d0e75196abc2`. Source SHA-256 is
-`d938a0ae3551bfbea51c863f594d415173c4ebc55707150f4693aeb2a816ac64`;
-compiled executable SHA-256 is
-`7f268b08c362df67772d19b0b687d0f7f905bcbcf52aeb4bd03ea521d1da4c33`.
-Docker verifies both hashes so source edits cannot silently leave the previous
-compiled implementation in use. The existing development image tag is retained.
-A future recompile must update both hash arguments in the Dockerfile.
+`observation_steps` is empty for all states `0..time_points`, or specifies at
+least two strictly increasing integer state indices in that range. Every native
+call still generates all integration steps; selecting observations does not
+change the dynamics. Full trajectories, input vectors, native noise, selected
+steps and per-trajectory seeds are retained in `bulk_time_series_raw.mat`.
+
+MATLAB exports `time_grid.tsv` with `column,timepoint,condition,replicate,
+series_id,step` fields. Condition IDs are `condition_c001`, replicate labels
+`r001`, series IDs `c001_r001`, and columns `c001_r001_t000`, with one-based
+condition/replicate numbers and zero-based native state numbers. Coordinates
+use round-trip precision and `model_time`; Python reads them without repeating
+the eigenvalue calculation. The public `perturbation_vectors` native output
+has one row per gene and one column per condition.
+
+Canonical `column_descriptors.tsv` contains one longitudinal row per selected
+expression column and preserves condition/series/replicate identities.
+Single-target conditions can populate scalar target/dose fields. Multi-target
+conditions leave these fields empty instead of inventing comma-delimited gene
+identifiers; the condition links to its native vector. If `interventions` is
+requested, each nonzero condition-gene input has a unique intervention ID and
+an explicit condition, rather than duplicating definitions for every observed
+timepoint or replicate. No new normalized input type is introduced.
+
+The Python adapter requires compiled `native_api_version=2`; stale binaries
+fail instead of falling back to an older numerical path. MATLAB source and
+compiled executable hashes are pinned in the Dockerfile and checked at build
+time. The hashes there are the authoritative build values; a recompile must
+update them together. The new image is `1.2.0`, while published/main image tags
+are left intact.
 
 Recompile using MATLAB Compiler from the wrapper directory, with
 `GENESPIDER2_HOME` pointing to a checkout of the pinned upstream commit:
@@ -209,6 +230,10 @@ mcc -m -v -d compiled -I "$GENESPIDER2_HOME" run_genespider2.m
 
 ## Costs
 
-No active `cost.json` is shipped. Earlier measurements preceded the unified
-column metadata and numerical time-series correction, so they do not calibrate
-the current wrapper. Recalibration remains separate from functional checks.
+No active `cost.json` is shipped for this wrapper. Earlier measurements do not
+calibrate image `1.2.0`; they must not be reused for the expanded/native temporal
+path. The existing cost-profile design records the new cost-relevant parameters
+and uses native `scalefree` for temporal generated-network profiles. Expanding
+and running a calibration campaign remains separate from functional checks;
+the present profile design does not claim calibrated coverage of every new
+condition, replicate or observation-selection combination.

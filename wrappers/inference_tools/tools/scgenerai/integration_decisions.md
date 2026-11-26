@@ -258,3 +258,9 @@ Rebuild this image and remeasure its baseline and representative cost profiles: 
 ## Native thread initialization (image 1.1.2)
 
 The generated container entrypoint now sets BLAS/OpenMP/NumExpr limits to the assigned `--threads` value before starting the interpreter. This prevents already-loaded libraries from retaining host-derived or earlier default thread counts. Wrapper-level setters remain useful for runtime APIs such as PyTorch, but environment-variable assignment after imports is not sufficient. The runtime audit checks effective native pools with unrestricted and pinned affinity, including Dask/foreach workers where applicable. Changed images require fresh cost measurements; earlier observations retain their original image identity.
+
+## Osaka image isolation (1.1.3)
+
+The active wrapper uses `adriansegura99/inference-tools_scgenerai:1.1.3`. This image contains the wrapper correction for optional normalized descriptors: incomplete inapplicable fields are omitted from categorical conditioning and the selected descriptors are recorded. The upstream algorithm and dependency versions are unchanged.
+
+The published `1.1.2` image belongs to the `main`/paper release and must remain unchanged in the registry and in the local Docker cache. Historical validation records above retain their original image identities. The active version has no current cost model; prior measurements are not relabelled.

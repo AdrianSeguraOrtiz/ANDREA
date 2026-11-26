@@ -56,7 +56,8 @@ def test_seed_controls_expression_without_changing_upstream_model(tmp_path, name
         config["request"]["params"]["sampling"]["num_experiments"] = 20
     evidence = os.environ.get("ANDREA_SYNTREN_TEST_EVIDENCE")
     root = Path(evidence).resolve() / name if evidence else tmp_path
-    image = "adriansegura99/simulator_syntren:1.1.1"
+    spec_path = ROOT / "andrea/catalog_simulation_data_tools/simulators/syntren/simulatorspec.json"
+    image = json.loads(spec_path.read_text())["docker_image"]
     seed = config["request"]["seed"]
     outputs = [_run(config, root / f"repeat-{i}", seed, image) for i in range(3)]
     scientific = [p.relative_to(outputs[0]) for p in outputs[0].rglob("*")

@@ -20,7 +20,7 @@
     "grn_benchmark"
   ],
   "implementation_url": "https://github.com/Emad-COMBINE-lab/GRouNdGAN",
-  "docker_image": "adriansegura99/simulator_groundgan:1.1.0",
+  "docker_image": "adriansegura99/simulator_groundgan:1.2.0",
   "extra_inputs": {
     "required": [],
     "optional": [],

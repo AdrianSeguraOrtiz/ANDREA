@@ -15,7 +15,11 @@
     "time_series.time_points",
     "time_series.perturbed_gene_index",
     "time_series.perturbation_strength",
-    "time_series.input_noise_std"
+    "time_series.input_noise_std",
+    "time_series.input_vectors",
+    "time_series.input_noise_by_gene",
+    "time_series.replicates_per_condition",
+    "time_series.observation_steps"
   ],
   "dimension_params": {
     "cells": {
@@ -99,7 +103,8 @@
         "genes": "num_genes"
       },
       "param_overrides": {
-        "average_degree": 2.0
+        "average_degree": 2.0,
+        "network_source": "scalefree"
       },
       "data_axes": {
         "measurement": "rna_expression",
@@ -382,7 +387,7 @@
       ],
       "inputs": {},
       "param_overrides": {
-        "network_source": "scalefree2",
+        "network_source": "scalefree",
         "num_genes": 12,
         "average_degree": 2.0,
         "network": {

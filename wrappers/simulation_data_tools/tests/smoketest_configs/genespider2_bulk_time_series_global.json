@@ -11,17 +11,62 @@
     ],
     "native_outputs": [
       "network_matrix",
-      "perturbation_vector",
+      "perturbation_vectors",
       "time_series_expression",
       "time_grid"
     ],
-    "inputs": {},
+    "inputs": {
+      "regulatory_network": "../fixtures/regulatory_network.tsv"
+    },
     "params": {
-      "num_genes": 6,
+      "num_genes": 9,
       "average_degree": 2.0,
       "time_series": {
-        "time_points": 4
-      }
+        "time_points": 6,
+        "input_vectors": [
+          [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -0.5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ]
+        ],
+        "input_noise_by_gene": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "replicates_per_condition": 2,
+        "observation_steps": [
+          0,
+          1,
+          3,
+          6
+        ]
+      },
+      "network_source": "input_tsv"
     },
     "runtime_resources": {
       "threads": 1
@@ -51,12 +96,13 @@
     "simulator-output-manifest.json",
     "progress.json",
     "native/network_matrix.tsv",
-    "native/perturbation_vector.tsv",
+    "native/perturbation_vectors.tsv",
     "native/time_series_expression.tsv",
     "native/time_grid.tsv",
     "provenance/raw/matlab_outputs/network_matrix.tsv",
-    "provenance/raw/matlab_outputs/time_series_perturbation_vector.tsv",
-    "provenance/raw/matlab_outputs/matlab_session_info.txt"
+    "provenance/raw/matlab_outputs/time_series_perturbation_vectors.tsv",
+    "provenance/raw/matlab_outputs/matlab_session_info.txt",
+    "provenance/raw/matlab_outputs/bulk_time_series_raw.mat"
   ],
   "required_truth_context_prefixes": [
     "global"

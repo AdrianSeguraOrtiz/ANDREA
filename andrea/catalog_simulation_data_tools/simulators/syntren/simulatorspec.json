@@ -20,7 +20,7 @@
     "java"
   ],
   "implementation_url": "https://web.archive.org/web/20191023060930/http://bioinformatics.intec.ugent.be/kmarchal/SynTReN/index.html",
-  "docker_image": "adriansegura99/simulator_syntren:1.1.1",
+  "docker_image": "adriansegura99/simulator_syntren:1.2.0",
   "extra_inputs": {
     "required": [],
     "optional": [],

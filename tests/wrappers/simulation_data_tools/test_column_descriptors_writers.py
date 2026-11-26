@@ -47,6 +47,7 @@ class ColumnDescriptorWriterTests(unittest.TestCase):
                         timepoint=float(index),
                         replicate="r1",
                         control=False,
+                        **({"series_id": "c001_r001"} if name == "genespider2" else {}),
                     )
                     for index, column in enumerate(columns)
                 ]
@@ -125,6 +126,7 @@ class ColumnDescriptorWriterTests(unittest.TestCase):
                 self.assertEqual({row["target"] for row in rows}, {"G1"})
                 self.assertEqual({row["dose"] for row in rows}, {"1"})
                 self.assertEqual(len({row["series_id"] for row in rows}), 1)
+                self.assertTrue(all(row["series_id"] for row in rows))
                 self.assertEqual(
                     sorted(path.name for path in (output / "extras").iterdir()),
                     ["column_descriptors.tsv"],

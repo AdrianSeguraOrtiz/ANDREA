@@ -8,7 +8,7 @@
   ],
   "first_author": "Mateusz Garbulowski",
   "year": 2024,
-  "simulation_summary": "Uses the GeneSPIDER2 MATLAB API for signed network generation, linear bulk perturbation responses and single-cell count or fold-change simulation. Time series preserve its linear dynamics with a corrected rate-scaled Euler step and export the actual MATLAB time grid. Group truth repeats the fixed global network under wrapper-derived expression clusters; it is not native group-specific rewiring. Execution uses a precompiled MATLAB Runtime application.",
+  "simulation_summary": "Calls the pinned GeneSPIDER2 MATLAB API without modifying simulator dynamics: signed network generation, linear bulk perturbation responses, native simts trajectories and single-cell count or fold-change simulation. The wrapper organizes multiple constant-input conditions and stochastic replicates, selects existing observations and exports native time coordinates. Group truth repeats the fixed global network under wrapper-derived expression clusters; it is not native group-specific rewiring. Execution uses a precompiled MATLAB Runtime application.",
   "simulation_keywords": [
     "bulk",
     "scrna",
@@ -21,14 +21,14 @@
     "timepoints"
   ],
   "implementation_url": "https://bitbucket.org/sonnhammergrni/genespider",
-  "docker_image": "adriansegura99/simulator_genespider2:1.1.0",
+  "docker_image": "adriansegura99/simulator_genespider2:1.2.0",
   "extra_inputs": {
     "required": [],
     "optional": [],
     "conditional_required": [
       {
         "input": "regulatory_network",
-        "usage": "Wrapper reads this signed regulator-target TSV into a GeneSPIDER network matrix A(target, regulator) when network_source=input_tsv.",
+        "usage": "Loads the signed regulator-target TSV into A(target, regulator) for network_source=input_tsv. Explicit diagonal coefficients, including zero, are preserved; only missing diagonals default to -1. Zero-effect rows retain gene identities; duplicate regulator-target pairs are rejected.",
         "conditions": [
           {
             "field": "param.network_source",
@@ -53,9 +53,24 @@
           "field": "param.time_series.perturbation_strength",
           "op": "eq",
           "value": 0
+        },
+        {
+          "field": "param.time_series.input_vectors",
+          "op": "eq",
+          "value": []
+        },
+        {
+          "field": "param.time_series.input_noise_std",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "field": "param.time_series.input_noise_by_gene",
+          "op": "eq",
+          "value": []
         }
       ],
-      "message": "A perturbation time course requires nonzero time_series.perturbation_strength."
+      "message": "A zero-input time course requires nonzero native input noise; a noiseless zero input produces a constant trajectory."
     },
     {
       "action": "block",
@@ -120,6 +135,69 @@
         }
       ],
       "message": "time_series.perturbed_gene_index must reference one of the generated or input network genes."
+    },
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "data_axes.experimental_design",
+          "op": "eq",
+          "value": "time_series"
+        },
+        {
+          "field": "param.time_series.input_vectors",
+          "op": "ne",
+          "value": []
+        },
+        {
+          "field": "param.time_series.perturbed_gene_index",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "message": "Explicit time_series.input_vectors require time_series.perturbed_gene_index to retain its default; conflicting controls are not silently ignored."
+    },
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "data_axes.experimental_design",
+          "op": "eq",
+          "value": "time_series"
+        },
+        {
+          "field": "param.time_series.input_vectors",
+          "op": "ne",
+          "value": []
+        },
+        {
+          "field": "param.time_series.perturbation_strength",
+          "op": "ne",
+          "value": -1.0
+        }
+      ],
+      "message": "Explicit time_series.input_vectors require time_series.perturbation_strength to retain its default; conflicting controls are not silently ignored."
+    },
+    {
+      "action": "block",
+      "conditions": [
+        {
+          "field": "data_axes.experimental_design",
+          "op": "eq",
+          "value": "time_series"
+        },
+        {
+          "field": "param.time_series.input_noise_by_gene",
+          "op": "ne",
+          "value": []
+        },
+        {
+          "field": "param.time_series.input_noise_std",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "message": "Use either input_noise_by_gene or nonzero input_noise_std, not both."
     }
   ],
   "runtime_resources": {
@@ -134,12 +212,13 @@
     "network_source": {
       "type": "enum",
       "required": false,
-      "default": "scalefree2",
+      "default": "scalefree",
       "enum": [
         "scalefree2",
+        "scalefree",
         "input_tsv"
       ],
-      "description": "Selects the GRN source. scalefree2 calls the public GeneSPIDER2 datastruct.scalefree2 generator; input_tsv loads the regulatory_network simulator input. The CVX-backed large_scalefree/stabilize route is not exposed because it is not portable in the MATLAB Runtime package."
+      "description": "Selects the GRN source: datastruct.scalefree2; datastruct.scalefree with native defaults pin=0.5, pout=0.3 and rank_check=true; or regulatory_network input_tsv. scalefree requires 2*round(average_degree) <= num_genes. Full rank does not guarantee stable dynamics. The CVX-backed large_scalefree/stabilize route is not exposed. scalefree is the default because its native rank check avoids singular networks that give simts a zero step; no silent generator fallback is applied."
     },
     "num_genes": {
       "type": "int",
@@ -162,7 +241,7 @@
         "scalefree2_alpha": 1.2,
         "activation_probability": 0.62
       },
-      "description": "Network-generator options for datastruct.scalefree2.",
+      "description": "Options passed only to datastruct.scalefree2; datastruct.scalefree retains its native defaults.",
       "properties": {
         "scalefree2_alpha": {
           "type": "float",
@@ -380,36 +459,91 @@
         "time_points": 20,
         "perturbed_gene_index": 0,
         "perturbation_strength": -1.0,
-        "input_noise_std": 0.0
+        "input_noise_std": 0.0,
+        "input_vectors": [],
+        "input_noise_by_gene": [],
+        "replicates_per_condition": 1,
+        "observation_steps": []
       },
-      "description": "Bulk time-series controls for the pinned simts linear model, x_next = x + dt*(A*x + p + input_noise_std*randn). ANDREA corrects the upstream step that collapses on singular networks: dt=0.1/max(norm(A,inf),1). The unchanged network is not automatically stabilized. Coordinates are exported by the MATLAB calculation and expressed in model_time units. Nonfinite or entirely constant trajectories are rejected.",
+      "description": "Calls unmodified datastruct.simts(A,p,time_points,stdp,false) for each condition and replicate on one fixed A. Its native dt=0.1*min(abs(eig(A))) must be finite and positive; the wrapper does not change the integrator or stabilize A. Existing native states are selected without interpolation. Times use model_time units. Nonfinite, entirely constant or numerically degenerate public trajectories are rejected; individual unresponsive genes are retained.",
       "properties": {
         "time_points": {
           "type": "int",
           "required": false,
           "default": 20,
           "min": 1,
-          "description": "Number of Euler updates, preserving the native simts tids meaning. The wrapper exports the zero initial state plus this many simulated time points."
+          "description": "Number of updates passed as native simts tids. Every call generates the zero initial state and this many subsequent states. observation_steps selects public observations without reducing the simulated update count."
         },
         "perturbed_gene_index": {
           "type": "int",
           "required": false,
           "default": 0,
           "min": 0,
-          "description": "Zero selects the gene with the most outgoing non-self regulatory edges, breaking ties by lowest expression-gene index; a network without such edges cannot use automatic selection. A positive one-based index always selects exactly that gene, including disconnected genes. The selected gene and native perturbation vector are recorded in output metadata and provenance."
+          "description": "Used only when input_vectors is empty. Zero selects the gene with most outgoing non-self edges, breaking ties by expression-gene index; a network without such edges cannot use automatic selection. A positive one-based index selects exactly that gene, including disconnected genes. Explicit input_vectors require this field to retain default 0."
         },
         "perturbation_strength": {
           "type": "float",
           "required": false,
           "default": -1.0,
-          "description": "Nonzero value assigned to the selected entry of perturbation vector p. Negative values describe knockdown and positive values overexpression."
+          "description": "Constant signed value in the single-gene input vector when input_vectors is empty: negative knockdown or positive overexpression. A zero-input trajectory requires nonzero native input noise. Must retain its default when explicit input_vectors are supplied."
         },
         "input_noise_std": {
           "type": "float",
           "required": false,
           "default": 0.0,
           "min": 0.0,
-          "description": "Maps to datastruct.simts stdp, the standard deviation of input noise at each time step."
+          "description": "Scalar native simts stdp, the input-noise standard deviation at every integration step. Must remain zero when input_noise_by_gene is supplied. Zero noise produces identical replicates for identical inputs; replication does not create measurement noise."
+        },
+        "input_vectors": {
+          "type": "array",
+          "required": false,
+          "default": [],
+          "description": "One finite signed constant input vector per condition, each containing num_genes entries in expression-row order. Generated IDs follow G001, G002, ... with sufficient zero padding; input_tsv gene IDs are sorted lexicographically. Empty uses perturbed_gene_index and perturbation_strength. Explicit vectors require those scalar controls at defaults. All-zero conditions need nonzero native input noise to produce a changing trajectory.",
+          "items": {
+            "type": "array",
+            "required": false,
+            "default": [],
+            "description": "One condition in expression-gene order.",
+            "items": {
+              "type": "float",
+              "required": false,
+              "default": 0.0,
+              "description": "Signed constant input for one gene."
+            }
+          }
+        },
+        "input_noise_by_gene": {
+          "type": "array",
+          "required": false,
+          "default": [],
+          "description": "Optional native stdp vector with exactly num_genes nonnegative finite entries in expression-row order. Empty uses scalar input_noise_std; a supplied vector requires input_noise_std=0.",
+          "items": {
+            "type": "float",
+            "required": false,
+            "default": 0.0,
+            "description": "Native input-noise standard deviation for one gene.",
+            "min": 0.0
+          }
+        },
+        "replicates_per_condition": {
+          "type": "int",
+          "required": false,
+          "default": 1,
+          "description": "Number of separate native simts calls per input condition on the same A. Each uses seed=(request.seed + one-based trajectory index) mod 2^32. Without native input noise, identical conditions produce identical trajectories; they are not independent noisy measurements.",
+          "min": 1
+        },
+        "observation_steps": {
+          "type": "array",
+          "required": false,
+          "default": [],
+          "description": "Native zero-based state indices to export: at least two strictly increasing integers from 0 through time_points. Empty exports every native state, including the initial state. Selection never interpolates or changes the solver.",
+          "items": {
+            "type": "int",
+            "required": false,
+            "default": 0,
+            "description": "Zero-based native state index.",
+            "min": 0
+          }
         }
       }
     }
@@ -434,13 +568,14 @@
           ],
           "upstream_configuration": [
             "network_source=scalefree2 calls datastruct.scalefree2(num_genes, average_degree, alpha=network.scalefree2_alpha, pasign=network.activation_probability).",
+            "network_source=scalefree calls datastruct.scalefree(num_genes, average_degree) with native defaults pin=0.5, pout=0.3 and rank_check=true; full rank does not guarantee stable dynamics.",
             "The CVX-backed large_scalefree/stabilize route is intentionally not exposed in the ANDREA runtime package.",
             "network_source=input_tsv loads regulatory_network into A(target, regulator)."
           ],
           "generation": "The wrapper normalizes every non-zero non-diagonal A(target, regulator) entry into truth/networks.csv with context=global, source=regulator and target=target.",
           "score_semantics": "score is abs(A[target, regulator]); sign is + for positive activation effects and - for negative repression effects.",
           "limitations": [
-            "The public scalefree2 generator determines the signed edge magnitudes exported as truth.",
+            "The selected native network generator determines the signed edge magnitudes exported as truth.",
             "Diagonal self-degradation/stability terms are excluded from public GRN truth.",
             "Custom input_tsv truth uses the loaded matrix and does not prove upstream biological validity.",
             "Single-cell groups are deterministic wrapper k-means labels on generated expression, not the latent upstream n_clusts assignments. The same signed global matrix is repeated across these groups. Bulk responses and non-raw-count single-cell outputs may be signed fold changes, not non-negative count data."
@@ -645,17 +780,19 @@
           ],
           "upstream_configuration": [
             "network_source=scalefree2 calls datastruct.scalefree2(...).",
+            "network_source=scalefree calls datastruct.scalefree(num_genes, average_degree) with native defaults pin=0.5, pout=0.3 and rank_check=true; full rank does not guarantee stable dynamics.",
             "The CVX-backed large_scalefree/stabilize route is intentionally not exposed in the ANDREA runtime package.",
             "network_source=input_tsv loads regulatory_network into A(target, regulator).",
-            "The compiled entrypoint preserves the simts linear recurrence with dt=0.1/max(norm(A,inf),1), one resolved perturbation vector p, and a native-exported time grid; it does not modify or stabilize A."
+            "Calls unmodified datastruct.simts for each constant input vector and replicate on the same A. Native dt=0.1*min(abs(eig(A))) and selected native state indices determine exported coordinates; no stabilization or alternative integration step is applied."
           ],
           "generation": "The wrapper normalizes every non-zero non-diagonal A(target, regulator) entry into truth/networks.csv with context=global, source=regulator and target=target.",
           "score_semantics": "score is abs(A[target, regulator]); sign is + for positive activation effects and - for negative repression effects.",
           "limitations": [
-            "The GRN is fixed across the simulated time course.",
-            "Diagonal self-degradation/stability terms are excluded from public GRN truth.",
-            "The linear model uses one perturbation vector over time and does not emit timepoint-specific rewiring.",
-            "Single-cell groups are deterministic wrapper k-means labels on generated expression, not the latent upstream n_clusts assignments. The same signed global matrix is repeated across these groups. Bulk responses and non-raw-count single-cell outputs may be signed fold changes, not non-negative count data."
+            "The same fixed GRN is used for all conditions and replicates.",
+            "Diagonal self-degradation terms are excluded from public GRN truth but retained in simulation.",
+            "Each trajectory starts at the native zero state and uses a constant input vector; no timepoint-specific rewiring or time-varying input is introduced.",
+            "Native dynamics can be unstable; full-rank network generation does not guarantee stability. Singular, nonfinite or numerically degenerate time courses are rejected.",
+            "Expression may be signed linear responses rather than non-negative RNA counts."
           ]
         },
         {
@@ -687,15 +824,15 @@
         {
           "artifact": "interventions",
           "source_artifacts": [
-            "native perturbation matrix P",
-            "public column identifiers"
+            "native perturbation_vectors matrix",
+            "condition identities from native time_grid.tsv"
           ],
-          "method": "For each expression column, inspect the corresponding perturbation-design vector and export the perturbed public gene IDs and signed perturbation strengths.",
+          "method": "Export one intervention definition per nonzero condition-gene input, with a unique intervention ID, condition, target, signed dose and perturbation type. Repeated observations and replicates refer to the same condition.",
           "assumptions": [
-            "Each generated column is assumed to have a well-defined perturbation-design column in P."
+            "Each trajectory has one constant input vector and an explicit condition identity."
           ],
           "limitations": [
-            "Generated designs currently represent direct single-gene knockdown/perturbation columns; arbitrary future P matrices may need richer intervention metadata."
+            "Multi-gene conditions contain multiple intervention rows; a comma-delimited target is not a gene identifier."
           ],
           "implemented_in": "wrappers/simulation_data_tools/simulators/genespider2/run_simulator.py"
         },
@@ -730,16 +867,17 @@
         {
           "artifact": "column_descriptors",
           "source_artifacts": [
-            "MATLAB time_grid.tsv and bulk_time_series_raw.mat time_values",
-            "time_series.time_points"
+            "MATLAB time_grid.tsv",
+            "native perturbation_vectors matrix"
           ],
-          "method": "Read the actual MATLAB-exported time grid and emit column_descriptors.tsv with the zero initial state and every simulated trajectory state, one constant intervention condition, and explicit model_time units. Preserve the native coordinates at round-trip precision. Include the actual selected public target gene, perturbation type, dose and control status; declare sampling_design=longitudinal without any additional manifest object or GUI declaration.",
+          "method": "Read native coordinates and condition/replicate/series identities for the selected observation_steps, preserving round-trip precision and model_time units. Emit longitudinal column metadata aligned to expression. Single-target inputs identify target and dose; multi-target inputs leave those scalar fields empty and retain the condition identity linked to the native input vector.",
           "assumptions": [
-            "The compiled MATLAB entrypoint exports the exact grid it uses with the corrected rate-scaled Euler step."
+            "Coordinates follow the original simts step; the wrapper selects existing states without interpolation."
           ],
           "limitations": [
-            "The compiled entrypoint corrects the original simts numerical timestep while preserving the linear dynamics; it does not stabilize the network or change truth.",
-            "This is one native simulated trajectory; model_time does not claim physical elapsed-time units."
+            "The wrapper organizes multiple native calls; it does not introduce a simulator-specific multi-trajectory solver.",
+            "Zero native input noise yields identical copies for repeated calls with identical inputs.",
+            "model_time does not claim physical elapsed-time units."
           ],
           "implemented_in": "wrappers/simulation_data_tools/simulators/genespider2/run_simulator.py"
         }
@@ -755,9 +893,9 @@
           ]
         },
         {
-          "id": "perturbation_vector",
+          "id": "perturbation_vectors",
           "kind": "matrix",
-          "description": "Actual perturbation vector p used by the MATLAB linear time-series calculation, including the gene resolved by automatic selection.",
+          "description": "Native constant input vectors, one column per condition and one row per expression gene. Automatic single-gene selection, when used, is resolved into this same matrix.",
           "formats": [
             "mat",
             "tsv"
@@ -766,7 +904,7 @@
         {
           "id": "time_series_expression",
           "kind": "matrix",
-          "description": "Raw L matrix produced by the corrected MATLAB linear time-series calculation before ANDREA expression normalization.",
+          "description": "Selected native simts states for all conditions and replicates, aligned to public expression. Full trajectories are retained in bulk_time_series_raw.mat regardless of observation selection.",
           "formats": [
             "mat",
             "tsv"
@@ -775,7 +913,7 @@
         {
           "id": "time_grid",
           "kind": "table",
-          "description": "Actual time coordinates exported by the MATLAB calculation that produced the expression states, including the initial timepoint.",
+          "description": "Selected native states with column, timepoint, condition, replicate, series_id and zero-based step. Initial time is present only when step 0 is selected.",
           "formats": [
             "tsv"
           ]
