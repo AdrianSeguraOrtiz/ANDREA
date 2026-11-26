@@ -30,8 +30,12 @@ behavior, describe the concrete need and proposed effect and consult the user.
 Evidence alone is not approval for that wider change. Continue ordinary wrapper,
 fixture and catalog work within the authorized integration without phase prompts.
 
-Inference catalog eligibility uses declared dataset metadata, dimensions,
-available input files and the existing parameter/execution rules. Validate scientific file
+Inference catalog eligibility uses declared dataset metadata, dimensions and
+unconditional input availability. Discovery must not resolve parameter defaults
+or execution modes, evaluate conditional input requirements, or turn configuration
+rules into catalog warnings. Parameter, execution and mixed rules are evaluated
+in the run configuration panel and requested-run preflight; configuration warnings
+do not block a valid request. Validate scientific file
 contents for a requested method before fitting; do not use them to infer hidden
 catalog categories. Method-specific requirements belong to that method's
 ToolSpec, wrapper and requested-run checks. Do not change another wrapper's
@@ -153,6 +157,14 @@ Keep the current version tag while correcting an unpublished integration.
 Increment it after stable publication when behavior or dependencies change;
 never replace a published historical image. Always record the immutable image
 ID actually tested and measured.
+
+This protects local Docker tags as well as registry tags. An integration already
+included in `main` or a frozen replication image manifest keeps that protection
+when its next version is developed on another branch. Before rebuilding, select
+a new unused tag for the changed wrapper and update only the development catalog.
+Keep the published tag bound to its recorded image ID/digest; never rewrite the
+historical release manifests. The unpublished-tag rule applies only to the new
+version or integration being developed, not to every tool on that branch.
 
 Unpublished contracts are changed directly, without version bumps, parallel
 legacy APIs or migrations invented for development iterations. A stable tag

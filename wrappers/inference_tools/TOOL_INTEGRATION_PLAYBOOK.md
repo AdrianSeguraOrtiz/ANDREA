@@ -254,16 +254,21 @@ Before finalizing params, inputs and outputs, explicitly decide which upstream p
     - `group_emulated`: ANDREA can emulate grouped execution by partitioning the expression matrix and running the tool once per group/subset
     - `column_native`: the upstream public interface natively returns one network per expression column from one logical run
     - `group_aggregated`: ANDREA aggregates native per-column outputs into group-level outputs using `groups.tsv`
+    - `series_aggregated`: ANDREA partitions temporal observations by `column_descriptors.series_id`, runs one physical `global` inference per complete trajectory and averages their networks into one global network
   - rule:
     - describe execution exclusively with `execution_capabilities`
     - use `global` only when it is methodologically valid to infer one network from the whole expression matrix, not merely because the upstream code can technically accept any matrix
-    - if the method is designed for one condition, cell type, cell state, trajectory segment, or subgroup at a time, expose `group_emulated` when ANDREA should partition the full dataset and run the method independently per group
+    - if the method is designed for one condition, cell type, cell state, or non-temporal subgroup at a time, expose `group_emulated` when ANDREA should partition the full dataset and run the method independently per group
     - use `group_native` only when the upstream public interface itself consumes group/task metadata and returns group/task networks from one run
     - use `column_native` when the upstream public interface itself estimates column-specific networks and the wrapper preserves those outputs as `column:<column_id>` contexts
     - do not emulate `column_native` by running a global/group method once per expression column unless the upstream public interface explicitly defines that as a valid column-specific mode for the dataset column semantics
     - use `group_aggregated` only for tools that also expose `column_native`; do not declare a schema-level dependency, but do define both capabilities together in the ToolSpec
     - `group_aggregated` is ANDREA-managed post-processing: the upstream method runs once in `column_native` mode, ANDREA aggregates `column:<column_id>` rows into `group:<group_id>` rows with `groups.tsv`, and the wrapper must not rerun the upstream method per group
     - `group_aggregated` uses ANDREA's fixed signed-effect mean aggregation rule and must not introduce wrapper-specific aggregation params
+    - `series_aggregated` requires runtime-delivered `column_descriptors` and a time-series-only temporal contract. ANDREA slices expression and descriptors together; it never constructs transitions between trajectories. The physical wrapper accepts one complete trajectory, without requiring a public multi-series `global` capability
+    - `series_aggregated` uses the same fixed mean rule with equal trajectory weights, writes only `context=global` to the logical `network.csv`, and preserves individual child networks and their `series_id` provenance. All trajectories must succeed; failed runs never become zero networks or a silently partial aggregate
+    - verify comparable score semantics and complete candidate coverage before exposing series aggregation. Additional expression-column-dependent inputs require synchronized slicing support; unsupported active inputs must be rejected in requested-run validation
+    - keep temporal methods that fit several courses jointly in `global`. Benchmark `series_aggregated` through its physical single-course `global` interface; the normal planner estimates each child and the host aggregation separately
     - keep algorithm choices as normal params when they are variants inside one execution capability
     - examples of parameter choices, not execution capabilities, include regression model families, penalties, score filters, feature-selection strategy, and post-processing mode when they do not change how ANDREA partitions or routes the dataset
     - record whether grouped output context is produced by the wrapper (`group_native`), by orchestrated subruns (`group_emulated`), or by ANDREA aggregation of per-column output (`group_aggregated`)
@@ -325,6 +330,7 @@ If an upstream default depends on the dataset or runtime state, do not silently 
     - declare `taxonomic_scope.supported_species` as NCBI taxonomy IDs when species-level resources, motif databases, or aliases are explicitly limited
     - use `compatibility_rules` for compatibility that depends on dataset organism, resolved params, and/or `execution.mode`
     - `compatibility_rules.conditions` are AND-combined; use `action: "block"` for impossible/invalid combinations and `action: "warn"` for supported but degraded combinations
+    - catalog discovery evaluates only dataset-only rules; it never resolves parameter defaults or execution modes. Parameter, execution and mixed rules, plus conditional input requirements, belong to the run configuration panel and requested-run preflight. Warnings there are nonblocking and must not change catalog classification
     - if a parameter disables the restricted feature, encode the allowed degraded path as a warning rule instead of globally blocking the whole tool
 
 ### Extra inputs
@@ -545,3 +551,6 @@ workflow stages belong in the summary and capability/input fields. The catalog
 figure consumes this explicit family and rejects missing annotations.
 After stable publication, use a new Docker version tag for changed wrappers or
 dependencies; never replace a published historical image.
+This includes the local Docker cache: integrations already in `main` or a frozen
+replication manifest require a new tag on development branches too. Preserve
+the historical tag's recorded ID/digest and update only the development catalog.

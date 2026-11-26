@@ -8,8 +8,8 @@ validated independently from wrapper runtime tests.
 
 | Catalog | Entries | Executable coverage entries | Source specs |
 |---|---:|---:|---|
-| Simulation data tools | 8 | 31 capabilities | `simulatorspec.json` |
-| Inference tools | 30 | 55 execution modes | `toolspec.json` |
+| Simulation data tools | 9 | 33 capabilities | `simulatorspec.json` |
+| Inference tools | 32 | 57 execution modes | `toolspec.json` |
 
 ## Simulators
 
@@ -25,6 +25,7 @@ outputs, extra inputs, parameters, runtime resources and compatibility rules.
 | BoolODE | 2 | rna_expression/single_cell/cells/trajectory | https://doi.org/10.1038/s41592-019-0690-6 |
 | dyngen | 9 | rna_expression/single_cell/cells/trajectory, rna_expression/single_cell/cells/time_series, rna_expression/single_cell/cells/perturbational | https://doi.org/10.1038/s41467-021-24152-2 |
 | GeneNetWeaver | 2 | rna_expression/bulk/perturbations/perturbational, rna_expression/bulk/timepoints/time_series | https://doi.org/10.1093/bioinformatics/btr373 |
+| GeneSNAKE | 2 | rna_expression/bulk/timepoints/time_series, rna_expression/bulk/perturbations/perturbational | https://doi.org/10.1093/bioadv/vbag039 |
 | GeneSPIDER2 | 4 | rna_expression/bulk/perturbations/perturbational, rna_expression/bulk/timepoints/time_series, rna_expression/single_cell/cells/perturbational | https://doi.org/10.1093/nargab/lqae121, https://doi.org/10.1039/c7mb00058h |
 | GRouNdGAN | 2 | rna_expression/single_cell/cells/observational, rna_expression/single_cell/cells/perturbational | https://doi.org/10.1038/s41467-024-48516-6, https://doi.org/10.5281/zenodo.11068246 |
 | scMultiSim | 6 | rna_expression/single_cell/cells/differentiation, rna_expression/spatial/spots/differentiation | https://doi.org/10.1038/s41592-025-02651-0, https://doi.org/10.18129/B9.bioc.scMultiSim |
@@ -55,7 +56,9 @@ within a family are identical. Integration decision logs cite sources.
 | DigNet | neural | `global`, `group_emulated` | directed=True, sign=none, evidence=association | https://doi.org/10.1101/gr.279551.124 |
 | dynGENIE3 | tree | `global` | directed=True, sign=none, evidence=association | https://doi.org/10.1038/s41598-018-21715-0 |
 | GENIE3 | tree | `global`, `group_emulated` | directed=True, sign=none, evidence=association | https://doi.org/10.1371/journal.pone.0012776 |
+| GreyNet | regression | `series_aggregated` | directed=True, sign=none, evidence=association | https://doi.org/10.3389/fbioe.2022.954610 |
 | GRNBoost2 | tree | `global`, `group_emulated` | directed=True, sign=none, evidence=association | https://doi.org/10.1093/bioinformatics/bty916 |
+| HSTXGB | tree | `global` | directed=True, sign=none, evidence=association | https://doi.org/10.3389/fgene.2026.1895515 |
 | inferCSN CRAN core | regression | `global`, `group_emulated` | directed=True, sign=signed, evidence=association | https://doi.org/10.1038/s41540-025-00564-4 |
 | Inferelator 3.0 | regression | `global`, `group_native`, `group_emulated` | directed=True, sign=mixed, evidence=association | https://doi.org/10.1093/bioinformatics/btac117, https://doi.org/10.1093/bioinformatics/btt099, https://doi.org/10.1186/gb-2006-7-5-r36 |
 | kScReNI | tree | `column_native`, `group_aggregated` | directed=True, sign=none, evidence=association | https://doi.org/10.1093/gpbjnl/qzaf060 |

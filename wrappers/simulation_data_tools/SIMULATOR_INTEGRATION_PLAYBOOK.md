@@ -56,6 +56,9 @@ adriansegura99/simulator_<simulator_id>:<version>
 Keep the same version tag for unpublished fixes. After stable publication, use
 a new version tag when wrapper behavior or dependencies change; never replace
 a published historical image. Retain the immutable image ID actually measured.
+This also protects local Docker tags. Simulators already in `main` or a frozen
+replication manifest require a new tag on development branches; update only the
+development catalog and preserve the historical tag's recorded ID/digest.
 
 7. `publication` must be a list. Store DOI references as full canonical URLs such as `https://doi.org/...`.
 8. `first_author` must be the full first-author name from the primary publication, not only surname.

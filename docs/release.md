@@ -1,15 +1,27 @@
 # ANDREA release procedure
 
-## 0.2.1 source release
+## 0.3.0 Osaka candidate
 
-The release contains expanded calibration, corrected simulation planning and
+The public Python package `0.1.0` accompanied the JSS submission. The
+original-framework release for CMPB reserves `0.2.0` and uses the wheel from
+`main` commit `062f7c2945b399eb3adb89acf983220883775869`. The temporal
+extension on the Osaka branch targets `0.3.0` for package-index publication.
+
+The existing Git tags `v0.2.0` and `v0.2.1` identify source snapshots prepared
+before Osaka. Use the exact clean Osaka commit to identify its artifacts, and
+record the final Osaka image digests in a separate lock.
+
+## Historical 0.2.1 source snapshot
+
+This snapshot contains expanded calibration, corrected simulation planning and
 resource enforcement, numerical integration fixes, seed-controlled SynTReN and
 responsive inference run cards. Read
 [changelog.md](changelog.md) for changes and migration notes. Registry image
 identities are frozen in [releases/0.2.1-images.json](releases/0.2.1-images.json).
 The Python package version and Docker integration versions are independent.
 
-All 32 `cost.json` files pass strict provenance checks and contain 186 profiles:
+In that snapshot, 32 `cost.json` files passed strict provenance checks and
+contained 186 profiles:
 86 inference profiles and 100 simulator profiles. Coverage follows the declared
 compatible configuration and dimension grids; it does not establish prediction
 accuracy for arbitrary inputs or hardware. Image tags vary by integration; use
@@ -77,6 +89,9 @@ on arbitrary hardware are not guaranteed.
 Build and smoke-test affected images only when integration sources change.
 Publish an already verified image by its intended tag and confirm that a pull by
 registry digest returns the same image ID. Preserve its calibration receipts.
+Publish only the new or revised image tags in the release. Compare tags already
+in the registry against their expected digests and reuse them when they match.
+Assign revised images a new tag when their digest differs from the published one.
 
 Inspect calibration workloads before running them:
 
@@ -139,9 +154,9 @@ python -m twine upload --non-interactive --repository-url https://test.pypi.org/
 Check installation from TestPyPI in a clean environment before the final upload:
 
 ```sh
-make smoke-testpypi PACKAGE_VERSION=0.2.1
+make smoke-testpypi PACKAGE_VERSION=0.3.0
 python -m twine upload --non-interactive --repository-url https://upload.pypi.org/legacy/ dist/*
-make smoke-pypi PACKAGE_VERSION=0.2.1
+make smoke-pypi PACKAGE_VERSION=0.3.0
 ```
 
 Do not regenerate profiles or overwrite checked artifacts during publication.

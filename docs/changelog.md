@@ -1,16 +1,72 @@
 # Changelog
 
-## Unreleased — Osaka integrations
+## 0.3.0 — Osaka (unreleased)
+
+The temporal extension is planned after the `0.2.0` release of the original
+framework for CMPB. The first public release, `0.1.0`, accompanied the JSS
+submission. The historical source snapshots below record preparation before
+Osaka.
 
 - Match inference and truth datasets by their mandatory content fingerprints.
   Preserve different dataset IDs as provenance labels, allowing the existing
   two-ZIP GUI workflow without manual renaming or an extra input file.
+- Compare networks over the declared gene and candidate-edge universe, including
+  isolated genes. Regenerate comparison inputs from older reports that lack
+  this metadata.
+
+### Simulation
+
+- Integrate GeneSNAKE for steady-state and temporal expression using its
+  native network generators, perturbation schemes and noise models. Include
+  smoke-test configurations and the design of its cost panel.
+- Expand GeneSPIDER2's temporal wrapper and ship it under a new simulator
+  image tag. Use separate image tags for the other revised wrappers already
+  present in the CMPB release.
 
 ### Inference tools and normalized data
 
+- Add `series_aggregated`: partition expression and descriptors together by
+  trajectory, execute native single-course tasks, and compute a global network
+  using the existing equal-weight signed-effect mean. Preserve individual
+  networks and require every trajectory to succeed. GreyNet uses this mode;
+  other temporal tools retain their native joint `global` execution.
+- Report BINGO trajectory-proposal acceptance per chain and phase after sampling.
+  Warn when no trajectory move was accepted, without changing scientific
+  defaults or catalog classification.
+- Allocate unprofiled inference RAM in proportion to assigned threads and share
+  spare CPU among eligible automatic tasks after arranging concurrency. Preserve
+  explicit resources and measured cost choices; do not assume unmeasured speedup.
+
+- Keep catalog discovery independent of parameter defaults and execution modes.
+  Evaluate configuration and conditional-input rules only for requested runs;
+  display nonblocking parameter warnings in the GUI run configuration panel.
+  Correct BINGO's recommendation to 5,000 total retained network samples,
+  allowing independent-chain pooling rather than imposing a per-chain minimum.
+- Keep static compatibility warnings in configuration/preflight and preserve
+  their origin in the final report, without marking queued tasks as runtime
+  issues. Publish wrapper warnings during execution and at individual task
+  completion, without waiting for the wave; count each warning once across
+  progress, results and report synchronization.
+
+- Integrate GreyNet's pinned grey-association and RF/Xgboost/Lasso/Ridge
+  implementations through the standard wrapper and normalized temporal inputs.
+  Preserve native formulas and effective learner settings; admit one independent
+  course per physical task because upstream supplies no valid replicate fusion. Add a
+  single-course subset of the shared functional example and an unexecuted cost
+  panel. Allow explicitly justified fixed scientific axes in the common temporal
+  cost-coverage validator while retaining three levels on every free axis.
+
+- Integrate HSTXGB's pinned official expression-only implementation with native
+  randomized XGBoost search, independent course accumulation, optional TF
+  candidates and canonical network output. Reuse existing inputs, catalog,
+  GUI and resource paths; exclude the distinct DREAM4 knockout workflow.
+  Extend the shared functional example and design the complete finite cost
+  panel without launching calibration or supplying a partial cost model.
+
 - Integrate BINGO's pinned Gaussian-process MCMC implementation under Octave
-  through existing expression/descriptor inputs and catalog paths. Preserve
-  native defaults, observed irregular independent courses and fixed scientific
+  through existing expression/descriptor inputs and catalog paths. Use the
+  authors' lighter approximation (`nstep=3`, `nr_pi=40`) as the catalog default,
+  retaining other native defaults, observed irregular independent courses and fixed scientific
   chain work; expose optional regulator and numeric covariate branches with
   runtime validation. Deliberately exclude optional native KO/KD handling,
   consistent with PFBNet. Reuse common examples and cost execution;
@@ -114,7 +170,7 @@
   calibration-domain coverage, independent prediction accuracy and image
   publication as separate outcomes.
 
-## 0.2.1
+## Historical source snapshot `v0.2.1`
 
 ### Integration reliability and reproducibility
 
@@ -171,7 +227,7 @@
   independent. The `v0.2.0` source tag is preserved; PyPI publication is a separate
   step using the exact distributions checked for this release.
 
-## 0.2.0
+## Historical source snapshot `v0.2.0`
 
 ### Catalog and integration contracts
 
