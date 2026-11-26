@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0",
+  "id": "greynet",
+  "name": "GreyNet",
+  "publication": [
+    "https://doi.org/10.3389/fbioe.2022.954610"
+  ],
+  "first_author": "Guangyi Chen",
+  "year": 2022,
+  "method_summary": "GreyNet combines native adaptive-window grey association with one-step or explicitly requested lagged multivariate regression (RandomForest, Xgboost, Lasso or Ridge). Native grey association is thresholded into a binary gate multiplied by predictor importance or absolute regression coefficients. Each native execution admits one independent regular longitudinal course. ANDREA series_aggregated partitions by series_id, executes each complete course independently and averages their unsigned edge scores into one global network, retaining all individual networks. This is an ANDREA aggregate, not a native joint fit; no cross-course lag or expression averaging is introduced. Stationary observations are unused. It preserves the pinned code's entropy/window arithmetic and raw-expression grey metric, which differ from the paper's equations. Directed unsigned scores represent lagged associations, not established causal effects or calibrated probabilities.",
+  "method_family": "regression",
+  "method_keywords": [
+    "dynamic_grey_association",
+    "adaptive_sliding_window",
+    "lagged_regression",
+    "random_forest",
+    "xgboost",
+    "lasso",
+    "ridge",
+    "observed_time_series",
+    "bulk"
+  ],
+  "implementation_url": "https://github.com/zpliulab/GreyNet",
+  "docker_image": "adriansegura99/inference-tools_greynet:1.0.0",
+  "execution_capabilities": [
+    "series_aggregated"
+  ],
+  "runtime_resources": {
+    "threading": {
+      "supported": true,
+      "default_threads": 1,
+      "max_threads": null,
+      "upstream_mapping": "Assigned threads map to RandomForest n_jobs or XGBoost n_jobs; each target remains sequential. Linear regressors use the assigned native BLAS budget. Native pools are bounded per backend to avoid nested oversubscription. Grey association itself is serial. Resource allocations do not change forest size, scientific parameters or number of target fits; speedup depends on the backend and data."
+    }
+  },
+  "accepts": [
+    "timepoints"
+  ],
+  "assumes": "bulk_specific",
+  "temporal_requirements": {
+    "required": true,
+    "sampling_designs": [
+      "longitudinal"
+    ],
+    "min_timepoints_per_series": 4,
+    "require_regular_sampling": true,
+    "require_aligned_timepoints": false,
+    "observation_types": [
+      "time_series"
+    ],
+    "technical_replicates": "reject",
+    "max_series": 1
+  },
+  "taxonomic_scope": {
+    "allowed_groups": [
+      "animal",
+      "plant",
+      "fungi",
+      "bacteria",
+      "archaea",
+      "protist",
+      "viral",
+      "synthetic",
+      "unknown"
+    ],
+    "supported_species": []
+  },
+  "compatibility_rules": [
+    {
+      "conditions": [
+        {
+          "field": "dataset.expression.genes",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "action": "block",
+      "message": "GreyNet requires at least two expression genes."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.win_len",
+          "op": "gt",
+          "value": 0
+        },
+        {
+          "field": "param.win_len",
+          "op": "lt",
+          "value": 3
+        }
+      ],
+      "action": "block",
+      "message": "Explicit win_len must be at least three observations for the native entropy calculation."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.grey_threshold",
+          "op": "eq",
+          "value": 0
+        }
+      ],
+      "action": "warn",
+      "message": "grey_threshold=0 retains every finite nonnegative grey association; the grey stage no longer filters regression edges."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.rho",
+          "op": "eq",
+          "value": 0
+        }
+      ],
+      "action": "warn",
+      "message": "rho=0 is a numerical boundary: matching observations can make native grey coefficients undefined."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.regressor",
+          "op": "eq",
+          "value": "Xgboost"
+        }
+      ],
+      "action": "warn",
+      "message": "The upstream Xgboost constructor contains ignored lr/ntrees/bylevel/bytree aliases. This integration preserves its effective pinned-library behavior and records it; those names do not request 1000 trees or learning_rate=.0001."
+    },
+    {
+      "conditions": [
+        {
+          "field": "param.regressor",
+          "op": "in",
+          "value": [
+            "Lasso",
+            "Ridge"
+          ]
+        },
+        {
+          "field": "param.seed",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "action": "warn",
+      "message": "The native linear regressors are deterministic; seed does not change their fit."
+    }
+  ],
+  "extra_inputs": {
+    "required": [
+      {
+        "input": "column_descriptors",
+        "usage": "Exact descriptors for all expression columns. ANDREA partitions by series_id, passes each complete trajectory and its matching descriptors to the wrapper, and aggregates the individual networks. Every trajectory requires strictly increasing regular observed times. Stationary columns are excluded before grey analysis, lagging and z-scoring. Selected temporal technical duplicates are unsupported.",
+        "delivery": "runtime"
+      }
+    ],
+    "optional": []
+  },
+  "outputs": {
+    "directed": true,
+    "sign": "none",
+    "evidence": "association"
+  },
+  "progress": {
+    "kind": "task_partitions",
+    "note": "Counts actual completed target grey calculations and completed native regression fits (2 * genes). Reports validation, grey-association, regression, gating and export phases. A failed target or export retains completed work and never reports success; no time-based progress interpolation."
+  },
+  "params": {
+    "regressor": {
+      "type": "enum",
+      "required": false,
+      "default": "RF",
+      "enum": [
+        "RF",
+        "Xgboost",
+        "Lasso",
+        "Ridge"
+      ],
+      "description": "Native Regression.type backend. RF uses 1000 trees and sqrt features; Xgboost retains the supplied constructor including ignored aliases, so effective pinned-library defaults are recorded; Lasso alpha=.01 and Ridge alpha=1 keep native normalize=True and max_iter=1000. These native internal learner constants are not additional public options."
+    },
+    "grey_threshold": {
+      "type": "float",
+      "required": false,
+      "default": 0.4,
+      "min": 0,
+      "max": 1,
+      "description": "Native normalize(gra, thre) threshold, .4 in main.py. Grey values >= this threshold become one and all others zero, gating regression scores. This is not a new score normalization; zero disables grey filtering for finite nonnegative grey scores."
+    },
+    "max_win": {
+      "type": "int",
+      "required": false,
+      "default": 15,
+      "min": 3,
+      "description": "Native maximum adaptive window control. The pinned branch ordering is preserved even when this is smaller than the initial win_len; no extra ordering constraint is imposed. Windows are bounded by available observations through native slicing."
+    },
+    "win_len": {
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "description": "Initial native grey window length. Zero forwards None, preserving int(.66 * observed_timepoints); explicit positive values must be >=3. Native NumPy slicing determines available observations. The resolved initial window must support nondegenerate entropy; singular arithmetic is rejected explicitly, without epsilon or a changed formula."
+    },
+    "lag": {
+      "type": "int",
+      "required": false,
+      "default": 1,
+      "min": 1,
+      "description": "Native Regression.data_process lag in observed visits. Predictors use visits [0:T-lag] and targets [lag:T], followed by the original z-scores. At least two aligned rows and nonzero predictor/target variance are required. No transitions cross independent courses."
+    },
+    "rho": {
+      "type": "float",
+      "required": false,
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "description": "Native gra_cal distinguishing coefficient, forwarded to every grey-window calculation. Default .5. Zero is a boundary that can produce undefined divisions for matching observations; invalid arithmetic fails explicitly rather than being replaced."
+    },
+    "seed": {
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 4294967295,
+      "description": "ANDREA reproducibility control for stochastic regressors. Upstream RF is unseeded; zero is the integration default, not an author-specified RF seed. XGBoost seed zero preserves its pinned-library default. Linear regressors are deterministic and do not consume this parameter. Reproducibility is verified within the fixed image, data and resource environment."
+    }
+  },
+  "artifacts_aux": [
+    {
+      "path_pattern": "provenance",
+      "kind": "dir",
+      "require_non_empty": true,
+      "description": "Selected temporal data and unused stationary roles, exact public/native ID mapping, native grey matrix, regression matrix, threshold mask and final scores, resolved parameters/windows, model and pool resource observations, source/software identities and actual progress journal."
+    }
+  ],
+  "default_execution_mode": "series_aggregated"
+}

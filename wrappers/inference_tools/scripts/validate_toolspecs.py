@@ -572,6 +572,27 @@ def semantic_errors_for_toolspec(*, tool_id: str, instance: Any) -> list[str]:
                 "column_phenotypes."
             )
 
+    if "series_aggregated" in execution_modes:
+        temporal = instance.get("temporal_requirements", {})
+        if not isinstance(temporal, dict) or temporal.get("observation_types") != ["time_series"]:
+            errors.append("series_aggregated requires temporal_requirements selecting only time_series observations.")
+        runtime_descriptors = any(
+            isinstance(entry, dict)
+            and entry.get("input") == "column_descriptors"
+            and entry.get("delivery") == "runtime"
+            for entry in required
+        ) or any(
+            isinstance(entry, dict)
+            and entry.get("input") == "column_descriptors"
+            and entry.get("delivery") == "runtime"
+            and entry.get("execution") == "mode"
+            and entry.get("op") == "eq"
+            and entry.get("value") == "series_aggregated"
+            for entry in (conditional if isinstance(conditional, list) else [])
+        )
+        if not runtime_descriptors:
+            errors.append("series_aggregated requires runtime-delivered column_descriptors.")
+
     if "group_aggregated" in execution_modes:
         if "column_native" not in execution_modes:
             errors.append(

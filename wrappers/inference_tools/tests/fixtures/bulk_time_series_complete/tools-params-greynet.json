@@ -1,0 +1,68 @@
+{
+  "runs": [
+    {
+      "run_id": "greynet_rf",
+      "tool_id": "greynet",
+      "execution": {
+        "mode": "series_aggregated"
+      },
+      "params": {
+        "regressor": "RF",
+        "seed": 0
+      },
+      "resources": {
+        "threads": 1,
+        "ram_gb": 2,
+        "timeout_seconds": 1800
+      }
+    },
+    {
+      "run_id": "greynet_xgboost",
+      "tool_id": "greynet",
+      "execution": {
+        "mode": "series_aggregated"
+      },
+      "params": {
+        "regressor": "Xgboost",
+        "seed": 0
+      },
+      "resources": {
+        "threads": 1,
+        "ram_gb": 2,
+        "timeout_seconds": 1800
+      }
+    },
+    {
+      "run_id": "greynet_lasso",
+      "tool_id": "greynet",
+      "execution": {
+        "mode": "series_aggregated"
+      },
+      "params": {
+        "regressor": "Lasso",
+        "seed": 0
+      },
+      "resources": {
+        "threads": 1,
+        "ram_gb": 2,
+        "timeout_seconds": 1800
+      }
+    },
+    {
+      "run_id": "greynet_ridge",
+      "tool_id": "greynet",
+      "execution": {
+        "mode": "series_aggregated"
+      },
+      "params": {
+        "regressor": "Ridge",
+        "seed": 0
+      },
+      "resources": {
+        "threads": 1,
+        "ram_gb": 2,
+        "timeout_seconds": 1800
+      }
+    }
+  ]
+}

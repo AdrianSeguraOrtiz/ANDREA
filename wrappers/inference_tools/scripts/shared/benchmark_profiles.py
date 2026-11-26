@@ -31,6 +31,7 @@ KNOWN_EXECUTION_MODES = {
     "group_emulated",
     "column_native",
     "group_aggregated",
+    "series_aggregated",
 }
 CONDITIONAL_OPS = {"eq", "ne", "in", "not_in", "gt", "gte", "lt", "lte"}
 PRIOR_LIKE_INPUTS = {"grnboost_network", "prior_grn", "prior_grn_by_group"}
@@ -378,7 +379,18 @@ def _params_schema(toolspec: dict[str, Any]) -> dict[str, Any]:
     return raw_params if isinstance(raw_params, dict) else {}
 
 
+def physical_execution_capabilities(capabilities: Sequence[str]) -> set[str]:
+    """Native interfaces whose tasks can be measured independently of orchestration."""
+    modes = set(capabilities).intersection(EXECUTION_POLICY_BY_MODE)
+    if set(capabilities).intersection({"group_emulated", "series_aggregated"}):
+        modes.add("global")
+    if "group_aggregated" in capabilities:
+        modes.add("column_native")
+    return modes
+
+
 def _default_execution_mode(capabilities: Sequence[str]) -> str:
+    capabilities = physical_execution_capabilities(capabilities)
     if "global" in capabilities:
         return "global"
     if "group_native" in capabilities:
@@ -406,14 +418,14 @@ def _execution_payload(
         raise ValueError("profile.execution must be an object when provided.")
     execution = copy.deepcopy(raw_execution)
     mode = str(execution.get("mode") or _default_execution_mode(capabilities)).strip()
-    if mode not in capabilities:
-        raise ValueError(
-            f"profile.execution.mode={mode!r} is not in execution_capabilities: {list(capabilities)}"
-        )
     if mode not in EXECUTION_POLICY_BY_MODE:
         raise ValueError(
             "cost profiles benchmark physical execution only; "
             f"execution.mode={mode!r} must be global, group_native, or column_native"
+        )
+    if mode not in physical_execution_capabilities(capabilities):
+        raise ValueError(
+            f"profile.execution.mode={mode!r} is not a physical interface of execution_capabilities: {list(capabilities)}"
         )
     execution["mode"] = mode
     return execution

@@ -88,13 +88,18 @@
     {
       "conditions": [
         {
+          "field": "param.chains",
+          "op": "eq",
+          "value": 1
+        },
+        {
           "field": "param.its",
           "op": "lt",
           "value": 50000
         }
       ],
       "action": "warn",
-      "message": "The requested per-chain retained phase is below the upstream recommendation of 50000 iterations (5000 samples after fixed thinning). Completion does not establish MCMC convergence."
+      "message": "This single-chain request collects fewer than the upstream-recommended 5000 retained network samples (50000 sampling iterations with fixed thinning). Independent chains may be pooled; the recommendation is for the total sample count, not a minimum per chain. Completion does not establish MCMC convergence."
     },
     {
       "conditions": [
@@ -167,21 +172,21 @@
       "type": "int",
       "required": false,
       "default": 10000,
-      "description": "Retained-phase MCMC iterations per chain, from BINGO_main.m. Must be a positive multiple of 10. Native thinning retains every tenth topology, so 10000 iterations collect 1000 samples per chain; upstream recommends at least 5000 collected samples. Short runs are functional checks, not convergence evidence.",
+      "description": "Retained-phase MCMC iterations per chain, from BINGO_main.m. Must be a positive multiple of 10. Native thinning retains every tenth topology, so the total retained network samples are chains * its / 10. Upstream recommends at least 5000 retained samples in total and permits pooling independent chains; it does not specify a minimum per chain. Short runs are functional checks, not convergence evidence.",
       "min": 10
     },
     "nstep": {
       "type": "int",
       "required": false,
-      "default": 4,
-      "description": "Native discretization subdivisions per observed interval, initialized before latent trajectories are constructed. Default 4; 1 yields the source discrete-time GPDM limit. Does not resample or replace the observed input coordinates.",
+      "default": 3,
+      "description": "Native discretization subdivisions per observed interval, initialized before latent trajectories are constructed. ANDREA defaults to the authors' lighter setting 3; the upstream initializer uses 4. Fewer subdivisions give a coarser latent grid; 1 yields the source discrete-time GPDM limit. Does not resample or replace the observed input coordinates.",
       "min": 1
     },
     "nr_pi": {
       "type": "int",
       "required": false,
-      "default": 50,
-      "description": "Native number of GP pseudoinputs, initialized before sampling. Default 50. More pseudoinputs increase approximation accuracy and matrix cost; no automatic data-dependent substitution.",
+      "default": 40,
+      "description": "Native number of GP pseudoinputs, initialized before sampling. ANDREA defaults to the authors' lighter setting 40; the upstream initializer uses 50. More pseudoinputs increase approximation accuracy and matrix cost; no automatic data-dependent substitution.",
       "min": 1
     },
     "Theur": {
@@ -289,7 +294,7 @@
       "type": "int",
       "required": false,
       "default": 1,
-      "description": "Number of independent MCMC chains. Each receives burn_in and its iterations; pooled posterior equals summed link counts divided by total retained samples. This scientific work count is independent of assigned CPU resources. Upstream documents independent-chain parallelization.",
+      "description": "Number of independent MCMC chains. Each receives burn_in and its iterations; pooled posterior equals summed link counts divided by total retained samples (chains * its / 10). Upstream recommends at least 5000 retained samples in total and documents independent-chain pooling, without specifying a minimum per chain. This scientific work count is independent of assigned CPU resources; reaching the recommended sample count does not establish convergence.",
       "min": 1
     },
     "external_input_columns": {

@@ -115,7 +115,7 @@ def prepared(inputs, **params):
     return wrapper.prepare_data(root / "expression.tsv", extra, params)
 
 
-def test_preserves_native_defaults_and_dynamic_prior():
+def test_lighter_approximation_defaults_preserve_sampling_budget_and_dynamic_prior():
     params = wrapper.parse_params({})
     assert {
         name: params[name]
@@ -123,14 +123,18 @@ def test_preserves_native_defaults_and_dynamic_prior():
     } == {
         "burn_in": 3000,
         "its": 10000,
-        "nstep": 4,
-        "nr_pi": 50,
+        "nstep": 3,
+        "nr_pi": 40,
         "etraj": 0.1,
         "Theur": 1,
         "link_pr": None,
     }
     assert params["chains"] == 1
     assert params["external_input_columns"] == []
+    spec = json.loads(
+        (ROOT / "andrea/catalog_inference_tools/tools/bingo/toolspec.json").read_text()
+    )
+    assert params == {name: value["default"] for name, value in spec["params"].items()}
 
 
 @pytest.mark.parametrize(
@@ -163,6 +167,28 @@ def test_rejects_invalid_parameters(params):
         wrapper.parse_params(params)
 
 
+@pytest.mark.parametrize(
+    "chains, its, retained, warns",
+    [
+        (1, 10000, 1000, True),
+        (1, 49990, 4999, True),
+        (1, 50000, 5000, False),
+        (2, 24990, 4998, True),
+        (2, 25000, 5000, False),
+        (5, 10000, 5000, False),
+        (6, 10000, 6000, False),
+    ],
+)
+def test_sample_recommendation_counts_pooled_retained_samples(chains, its, retained, warns):
+    params = wrapper.parse_params({"chains": chains, "its": its})
+    warnings = wrapper.parameter_warnings(params)
+    sample_warnings = [message for message in warnings if "5000" in message]
+    assert bool(sample_warnings) is warns
+    if warns:
+        assert f"collect {retained} retained network samples in total" in sample_warnings[0]
+    assert any("does not establish posterior convergence" in message for message in warnings)
+
+
 def test_native_positive_boundary_options_are_available():
     params = wrapper.parse_params(
         {
@@ -178,6 +204,49 @@ def test_native_positive_boundary_options_are_available():
     assert params["burn_in"] == 0
     assert params["nr_pi"] == 1
     assert wrapper.parse_params({"etraj": 0})["etraj"] == 0
+
+
+def chain_summary(*, burn_in=200, sampling=1000, burn_accepted=0, accepted=0, seed=0):
+    return {
+        "seed": seed,
+        "burn_in_iterations": burn_in,
+        "sampling_iterations": sampling,
+        "burn_in_statistics": {"acctraj": burn_accepted} if burn_in else {},
+        "sampling_statistics": {"acctraj": accepted, "acctop": [0, 2, 0]},
+    }
+
+
+def test_frozen_native_trajectory_is_a_runtime_diagnostic_per_chain_and_phase():
+    diagnostics, warnings = wrapper.sampling_diagnostics([
+        chain_summary(),
+        chain_summary(burn_accepted=20, accepted=50, seed=1),
+    ])
+    assert len(warnings) == 2
+    assert "chain 1" in warnings[0] and "burn_in (0/200)" in warnings[0]
+    assert "sampling (0/1000)" in warnings[1]
+    assert all("phase-start state" in message for message in warnings)
+    assert diagnostics[0]["phases"]["sampling"] == {
+        "trajectory_proposals": 1000,
+        "accepted_trajectory_proposals": 0,
+        "trajectory_acceptance_fraction": 0.0,
+    }
+    assert diagnostics[1]["phases"]["sampling"]["trajectory_acceptance_fraction"] == 0.05
+    # Accepted topology-change counts do not reveal attempted topology proposals.
+    assert "topology_acceptance_fraction" not in str(diagnostics)
+
+
+def test_skipped_burn_in_does_not_create_a_zero_acceptance_warning():
+    diagnostics, warnings = wrapper.sampling_diagnostics([
+        chain_summary(burn_in=0, accepted=1),
+    ])
+    assert warnings == []
+    assert set(diagnostics[0]["phases"]) == {"sampling"}
+
+
+@pytest.mark.parametrize("accepted", [-1, 1001, 0.5, True, float("nan"), float("inf")])
+def test_invalid_native_trajectory_acceptance_count_is_rejected(accepted):
+    with pytest.raises(ValueError, match="invalid trajectory acceptance counts"):
+        wrapper.sampling_diagnostics([chain_summary(accepted=accepted)])
 
 
 def test_routes_ragged_irregular_courses_without_creating_transitions(inputs):

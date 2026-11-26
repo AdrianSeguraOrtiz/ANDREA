@@ -40,7 +40,17 @@ def test_every_baseline_profile_has_independent_gene_and_cell_axes():
             genes = design["gene_levels"]
             points = design["timepoints_per_series_levels"]
             series = design["independent_series_levels"]
-            assert len(genes) >= 3 and len(points) >= 3 and len(series) >= 3
+            fixed = design.get("fixed_axes", {})
+            for axis, levels in (
+                ("genes", genes),
+                ("timepoints_per_series", points),
+                ("independent_series", series),
+            ):
+                if axis in fixed:
+                    assert levels == [fixed[axis]]
+                    assert design["constraint_reason"].strip()
+                else:
+                    assert len(levels) >= 3
             required = {(g, t, s) for g in genes for t in points for s in series}
             actual = {
                 (

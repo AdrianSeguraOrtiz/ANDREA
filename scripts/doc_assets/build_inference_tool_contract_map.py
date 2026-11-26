@@ -425,6 +425,8 @@ def context_edges(tool: Tool) -> list[tuple[str, str]]:
         edges.append(("group", "emulated"))
     if "group_aggregated" in caps:
         edges.append(("group", "aggregated"))
+    if "series_aggregated" in caps:
+        edges.append(("global", "aggregated"))
     if "column_native" in caps:
         edges.append(("column", "native"))
 
@@ -433,6 +435,7 @@ def context_edges(tool: Tool) -> list[tuple[str, str]]:
         "group_native",
         "group_emulated",
         "group_aggregated",
+        "series_aggregated",
         "column_native",
     }
     unknown = caps - supported

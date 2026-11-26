@@ -1,0 +1,63 @@
+{
+  "execution": {
+    "mode": "global"
+  },
+  "extra_files": [
+    "column_descriptors.tsv"
+  ],
+  "require_progress": true,
+  "checks": {
+    "forbid_self_loops": true,
+    "allow_empty_network": true
+  },
+  "variants": [
+    {
+      "name": "andrea_defaults"
+    },
+    {
+      "name": "no_temporal_memory",
+      "param_overrides": {
+        "k": 0,
+        "iter_num": 50
+      }
+    },
+    {
+      "name": "longer_accumulation",
+      "param_overrides": {
+        "k": 4,
+        "iter_num": 50
+      }
+    },
+    {
+      "name": "zero_decay",
+      "param_overrides": {
+        "alpha": 0,
+        "iter_num": 50
+      }
+    },
+    {
+      "name": "equal_visit_weights",
+      "param_overrides": {
+        "alpha": 1,
+        "iter_num": 50
+      }
+    },
+    {
+      "name": "changed_search_seed",
+      "param_overrides": {
+        "seed": 17,
+        "iter_num": 50
+      }
+    },
+    {
+      "name": "tf_candidates",
+      "param_overrides": {
+        "iter_num": 50
+      },
+      "extra_files": [
+        "column_descriptors.tsv",
+        "tf_list.txt"
+      ]
+    }
+  ]
+}

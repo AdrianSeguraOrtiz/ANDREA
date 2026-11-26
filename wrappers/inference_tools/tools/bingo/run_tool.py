@@ -177,8 +177,8 @@ from _run_tool_common import (
 DEFAULTS = {
     "burn_in": 3000,
     "its": 10000,
-    "nstep": 4,
-    "nr_pi": 50,
+    "nstep": 3,
+    "nr_pi": 40,
     "Theur": 1,
     "link_pr": None,
     "etraj": 0.1,
@@ -294,9 +294,10 @@ def parameter_warnings(params: dict) -> list[str]:
     warnings = [
         "MCMC completion does not establish posterior convergence; inspect native per-chain acceptance statistics and compare independent chains."
     ]
-    if params["its"] < 50000:
+    retained_samples = params["chains"] * (params["its"] // 10)
+    if retained_samples < 5000:
         warnings.append(
-            "Fewer than the upstream-recommended 50000 sampling iterations (5000 retained samples) are requested per chain; short runs test functionality and may have unreliable posterior estimates."
+            f"The requested independent chains collect {retained_samples} retained network samples in total, below the upstream recommendation of at least 5000; short runs test functionality and may have unreliable posterior estimates."
         )
     if params["Theur"] != 1:
         warnings.append(
@@ -618,6 +619,51 @@ def write_driver(
         f"fid=fopen({octave_string(chain_dir / 'summary.json')},'w'); fprintf(fid,'%s\\n',jsonencode(summary)); fclose(fid);",
     ]
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def sampling_diagnostics(summaries: list[dict]) -> tuple[list[dict], list[str]]:
+    """Describe observed trajectory moves, without claiming MCMC convergence.
+
+    Native ``acctraj`` counts accepted joint trajectory/process-noise proposals,
+    one of which is attempted each iteration. ``acctop`` instead counts accepted
+    topology changes; its proposal count is not recorded, so it cannot supply a
+    topology acceptance probability.
+    """
+    diagnostics, warnings = [], []
+    for chain, summary in enumerate(summaries, 1):
+        phases = {}
+        for phase, iterations_key, statistics_key in (
+            ("burn_in", "burn_in_iterations", "burn_in_statistics"),
+            ("sampling", "sampling_iterations", "sampling_statistics"),
+        ):
+            iterations = summary[iterations_key]
+            if iterations == 0:
+                continue
+            accepted = summary[statistics_key]["acctraj"]
+            if (
+                isinstance(accepted, bool)
+                or not isinstance(accepted, (int, float))
+                or not math.isfinite(accepted)
+                or accepted != int(accepted)
+                or not 0 <= accepted <= iterations
+            ):
+                raise ValueError("Native BINGO returned invalid trajectory acceptance counts")
+            phases[phase] = {
+                "trajectory_proposals": iterations,
+                "accepted_trajectory_proposals": int(accepted),
+                "trajectory_acceptance_fraction": accepted / iterations,
+            }
+            if accepted == 0:
+                warnings.append(
+                    f"BINGO chain {chain}: no joint latent-trajectory/process-noise "
+                    f"proposal was accepted during {phase} (0/{iterations}). "
+                    "The latent trajectory remained at its phase-start state; "
+                    "the exported network must not be interpreted as evidence of "
+                    "MCMC convergence. Review trajectory proposal settings and "
+                    "sampling diagnostics before interpreting the posterior."
+                )
+        diagnostics.append({"chain": chain, "seed": summary["seed"], "phases": phases})
+    return diagnostics, warnings
 
 
 def export_network(path: Path, matrix, genes: list[str]) -> int:
@@ -1019,12 +1065,16 @@ def run(
             raise ValueError(
                 "BINGO completed without all requested native chain iterations"
             )
+        ordered = [results[index] for index in range(params["chains"])]
+        diagnostics, sampling_warnings = sampling_diagnostics(
+            [result[2] for result in ordered]
+        )
+        warnings.extend(sampling_warnings)
         progress(
             "export",
             "Pooling native posterior counts and exporting directed gene confidence",
             95,
         )
-        ordered = [results[index] for index in range(params["chains"])]
         pooled = sum((result[0] for result in ordered), np.zeros_like(ordered[0][0]))
         retained = sum(result[1] for result in ordered)
         posterior = pooled / retained
@@ -1038,6 +1088,7 @@ def run(
             {
                 "retained_samples": retained,
                 "native_chain_summaries": [result[2] for result in ordered],
+                "sampling_diagnostics": diagnostics,
                 "network_edge_count": export_network(
                     output_dir / "network.csv", posterior, data["genes"]
                 ),

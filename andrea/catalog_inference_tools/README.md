@@ -66,6 +66,9 @@ must validate it and execute exactly one of `global`, `group_native`, or
 `column_native`. A logical `group_emulated` request becomes one physical
 `global` child per group; a logical `group_aggregated` request becomes one
 physical `column_native` child followed by ANDREA's aggregation task.
+A logical `series_aggregated` request becomes one physical `global` child per
+complete trajectory and then ANDREA's aggregation task; the public capability
+does not require a companion `global` capability.
 
 A `group_native` ToolSpec must declare exactly one runtime-delivered source of
 group identities: `groups` or `column_phenotypes`.
@@ -81,6 +84,20 @@ Execution capabilities:
 - `group_aggregated`: ANDREA aggregates native `column:<column_id>` outputs into
   `group:<group_id>` outputs using the fixed signed-effect mean rule and
   `groups.tsv`.
+- `series_aggregated`: ANDREA partitions expression and its runtime-delivered
+  `column_descriptors.tsv` by `series_id`, runs each complete trajectory, and
+  uses the same mean-effect rule with equal trajectory weights to produce one
+  `global` network. Each individual network remains in its child task output.
+  All children must succeed before the aggregate is exported. The admitted
+  tool contract selects only `time_series` observations; stationary columns
+  are excluded. Scores must be comparable across children, with omitted edges
+  representing zero; no expression averaging, cross-series lag or automatic
+  condition hierarchy is introduced. `max_series` constrains each physical
+  execution, not the complete logical request. Runtime inputs that depend only
+  on genes (for example TF lists and ungrouped priors) are shared unchanged.
+  Additional active inputs indexed by expression columns, or dependent on such
+  inputs, are rejected at requested-run preflight until synchronized slicing is
+  supported; they are never forwarded with mismatched column identities.
 
 `groups.tsv` is deliberately a single flat mapping from expression column to
 context label. ANDREA does not infer a biological hierarchy or assign separate

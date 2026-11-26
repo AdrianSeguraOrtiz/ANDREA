@@ -51,10 +51,11 @@ def resolved_profiles():
 def test_panel_declares_finite_branches_without_claiming_measurements():
     panel = recipe()
     design = panel["calibration_design"]
-    assert len(panel["profiles"]) == 123
-    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 363
-    assert design["total_points_per_resource_stratum"] == 363
-    assert design["planned_calibration_runs"] == 6534
+    assert len(panel["profiles"]) == 126
+    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 372
+    assert design["total_points_per_resource_stratum"] == 372
+    assert design["planned_calibration_runs"] == 6696
+    assert design["scientific_defaults"] == wrapper.parse_params({})
     assert design["timeout_seconds"] == 1800
     assert design["repetitions"] == 3
     assert design["resources"] == {
@@ -77,7 +78,12 @@ def test_panel_declares_finite_branches_without_claiming_measurements():
 
 def test_every_executable_branch_materializes_existing_normalized_inputs(tmp_path):
     profiles = resolved_profiles()
-    assert len(profiles) == 123
+    assert len(profiles) == 126
+    for profile in profiles:
+        if profile.profile_id.startswith("global_defaults_"):
+            assert (profile.params["nstep"], profile.params["nr_pi"]) == (3, 40)
+        elif profile.profile_id.startswith("global_upstream_defaults_"):
+            assert (profile.params["nstep"], profile.params["nr_pi"]) == (4, 50)
     observed_sampling = set()
     observed_optional = set()
     for profile in profiles:

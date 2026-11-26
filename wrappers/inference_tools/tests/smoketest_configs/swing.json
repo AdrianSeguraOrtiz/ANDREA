@@ -10,7 +10,7 @@
   },
   "variants": [
     {
-      "name": "real_constructor_defaults"
+      "name": "andrea_defaults"
     },
     {
       "name": "rf_lagged",

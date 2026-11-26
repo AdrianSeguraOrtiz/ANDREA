@@ -45,7 +45,10 @@ def catalog_entry(tmp_path, **overrides):
         genes=8,
         columns=132,
         expression_matrix_path=tmp_path / "unreadable-expression.tsv",
-        extras={"column_descriptors": tmp_path / "unreadable-descriptors.tsv"},
+        extras={
+            "column_descriptors": tmp_path / "unreadable-descriptors.tsv",
+            "tf_list": tmp_path / "unreadable-tfs.txt",
+        },
     )
     with patch(
         "andrea.core.shared.column_metadata.load_column_descriptors",
@@ -64,8 +67,8 @@ def catalog_entry(tmp_path, **overrides):
 @pytest.mark.parametrize(
     "kind,profile,expected",
     [
-        ("timepoints", "bulk", "warning"),
-        ("timepoints", "mixed", "warning"),
+        ("timepoints", "bulk", "eligible"),
+        ("timepoints", "mixed", "eligible"),
         ("timepoints", "scrna", "blocked"),
         ("timepoints", "spatial", "blocked"),
         ("timepoints", "unknown", "blocked"),
@@ -91,14 +94,18 @@ def test_general_gene_algorithm_adds_no_species_restriction(tmp_path, group):
         taxonomic_group=group,
         ncbi_taxon_id=None if group in {"synthetic", "unknown"} else 1,
     )
-    assert entry["status"] == "warning"
-    # Native defaults collect 1000 samples; upstream recommends at least 5000.
-    assert any("50000" in issue["message"] for issue in entry["issues"])
+    assert entry["status"] == "eligible"
+    assert not any("5000" in issue["message"] for issue in entry["issues"])
 
 
 def test_input_availability_uses_existing_required_extra_rule(tmp_path):
     assert catalog_entry(tmp_path, extras={})["status"] == "blocked"
-    assert catalog_entry(tmp_path)["status"] == "warning"
+    assert catalog_entry(tmp_path)["status"] == "eligible"
+    missing_optional = catalog_entry(
+        tmp_path, extras={"column_descriptors": tmp_path / "unreadable-descriptors.tsv"}
+    )
+    assert missing_optional["status"] == "warning"
+    assert not any("5000" in issue["message"] for issue in missing_optional["issues"])
     assert catalog_entry(tmp_path, genes=1)["status"] == "blocked"
 
 
@@ -185,6 +192,30 @@ def test_invalid_public_parameters_block_requested_run(dataset, params):
     _, _, report = request(dataset, params=params)
     assert report["runs"]["selected"] == []
     assert any(issue["severity"] == "block" for issue in run_issues(report))
+
+
+@pytest.mark.parametrize(
+    "params, warns",
+    [
+        ({"chains": 1, "its": 10000}, True),
+        ({"chains": 1, "its": 49990}, True),
+        ({"chains": 1, "its": 50000}, False),
+        ({"chains": 5, "its": 10000}, False),
+    ],
+)
+def test_sample_recommendation_belongs_to_requested_run_not_catalog(dataset, params, warns):
+    _, _, report = request(dataset, params=params)
+    assert report["runs"]["selected"] == [RUN_ID]
+    sample_warnings = [
+        issue for issue in run_issues(report, severity="warn")
+        if "5000 retained network samples" in issue["message"]
+    ]
+    assert bool(sample_warnings) is warns
+    for entries in report["catalog"].values():
+        if isinstance(entries, list):
+            for entry in entries:
+                if isinstance(entry, dict) and entry.get("tool_id") == "bingo":
+                    assert not any("5000" in issue["message"] for issue in entry["issues"])
 
 
 def test_heuristic_temperature_uses_existing_warning_rules(dataset):

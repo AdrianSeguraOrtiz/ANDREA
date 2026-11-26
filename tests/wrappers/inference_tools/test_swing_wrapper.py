@@ -122,7 +122,7 @@ def inputs(tmp_path):
     return tmp_path, extra, temporal
 
 
-def test_defaults_are_constructor_and_pipeline_defaults_not_demo_speedups():
+def test_affordable_forest_default_preserves_window_and_pipeline_defaults():
     params = wrapper.resolve_params({})
     assert params["window_type"] == "RandomForest"
     assert (
@@ -131,7 +131,7 @@ def test_defaults_are_constructor_and_pipeline_defaults_not_demo_speedups():
         params["max_lag"],
         params["step_size"],
     ) == (3, 0, 0, 1)
-    assert params["n_trees"] == 500
+    assert params["n_trees"] == 100
     assert params["zscore"] is True
     assert (params["n_bootstraps"], params["n_alphas"], params["noise"]) == (
         10,

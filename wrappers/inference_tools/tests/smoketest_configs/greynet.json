@@ -1,0 +1,60 @@
+{
+  "execution": {
+    "mode": "global"
+  },
+  "extra_files": [
+    "column_descriptors.tsv"
+  ],
+  "require_progress": true,
+  "checks": {
+    "forbid_self_loops": true,
+    "allow_empty_network": true
+  },
+  "variants": [
+    {
+      "name": "rf_defaults"
+    },
+    {
+      "name": "xgboost_native",
+      "param_overrides": {
+        "regressor": "Xgboost"
+      }
+    },
+    {
+      "name": "lasso_native",
+      "param_overrides": {
+        "regressor": "Lasso"
+      }
+    },
+    {
+      "name": "ridge_native",
+      "param_overrides": {
+        "regressor": "Ridge"
+      }
+    },
+    {
+      "name": "alternate_grey_and_lag",
+      "param_overrides": {
+        "regressor": "Ridge",
+        "win_len": 8,
+        "max_win": 12,
+        "rho": 0.2,
+        "grey_threshold": 0.8,
+        "lag": 2
+      }
+    },
+    {
+      "name": "unfiltered_grey",
+      "param_overrides": {
+        "regressor": "Ridge",
+        "grey_threshold": 0
+      }
+    },
+    {
+      "name": "changed_rf_seed",
+      "param_overrides": {
+        "seed": 17
+      }
+    }
+  ]
+}

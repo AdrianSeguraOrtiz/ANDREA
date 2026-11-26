@@ -20,6 +20,57 @@ COORDINATE_AXES = (
     "steady_state_samples",
     "sampling",
 )
+GROWTH_AXES = {
+    "genes": "gene_levels",
+    "timepoints_per_series": "timepoints_per_series_levels",
+    "independent_series": "independent_series_levels",
+}
+
+
+def _growth_axes(design: dict) -> dict[str, int]:
+    """Require three growth levels, or an explicit fixed scientific axis.
+
+    A fixed axis restricts every branch to one value; it never stands in for
+    unmeasured growth. The reason records the method's scientific constraint,
+    independently of available machine resources or campaign runtime.
+    """
+    fixed = design.get("fixed_axes", {})
+    if (
+        not isinstance(fixed, dict)
+        or set(fixed) - set(GROWTH_AXES)
+        or any(type(value) is not int or value < 1 for value in fixed.values())
+        or len(fixed) == len(GROWTH_AXES)
+    ):
+        raise ValueError(
+            "fixed_axes must name positive integer growth coordinates and leave a growth axis."
+        )
+    if fixed and (
+        not isinstance(design.get("constraint_reason"), str)
+        or not design["constraint_reason"].strip()
+    ):
+        raise ValueError("Fixed scientific axes require an explicit constraint_reason.")
+    for axis, key in GROWTH_AXES.items():
+        levels = design.get(key)
+        if not isinstance(levels, list) or any(
+            type(value) is not int or value < 1 for value in levels
+        ):
+            raise ValueError(f"{axis}: growth levels must be positive integers.")
+        if axis in fixed:
+            if levels != [fixed[axis]]:
+                raise ValueError(
+                    f"{axis}: fixed scientific axis must have its single declared level."
+                )
+        elif len(set(levels)) != 3:
+            raise ValueError(
+                "The default temporal panel requires three independent levels on each unfixed axis."
+            )
+    for family in design.get("families", []):
+        for axis, value in fixed.items():
+            if family.get("coordinate_axes", {}).get(axis) != [value]:
+                raise ValueError(
+                    f"{family.get('id')}: every branch must respect fixed scientific axis {axis}."
+                )
+    return fixed
 
 
 def _scientific_defaults(design: dict) -> dict:
@@ -209,6 +260,7 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
             "Temporal panel needs distinct registered profiles and the declared resource strata."
         )
     families = _family_domains(design, wanted, scientific_defaults)
+    fixed_axes = _growth_axes(design)
     point_count = sum(
         len(row.get("sizes", recipe.get("sizes", []))) for row in wanted.values()
     )
@@ -219,17 +271,6 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
     ):
         raise ValueError(
             "Temporal point/run budget differs from registered sizes and resource strata."
-        )
-    if any(
-        len(set(design[key])) != 3
-        for key in (
-            "gene_levels",
-            "timepoints_per_series_levels",
-            "independent_series_levels",
-        )
-    ):
-        raise ValueError(
-            "The default temporal panel requires three independent levels on each axis."
         )
     present: dict[str, dict] = {}
     duplicates = []
@@ -278,7 +319,7 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
             design["gene_levels"]
         ):
             raise ValueError(
-                f"{name}: default temporal slice needs the registered three gene levels."
+                f"{name}: default temporal slice needs the registered gene levels."
             )
         alpha = raw.get("param_overrides", {}).get("alpha")
         if isinstance(alpha, list) and any(genes != len(alpha) for genes, _ in sizes):
@@ -527,6 +568,14 @@ def temporal_calibration_coverage(instance: dict, recipe: dict) -> dict:
             }
         )
     return {
+        **(
+            {
+                "fixed_scientific_axes": fixed_axes,
+                "constraint_reason": design["constraint_reason"],
+            }
+            if fixed_axes
+            else {}
+        ),
         "profiles": reports,
         "missing_profiles": sorted(set(wanted) - set(present)),
         "duplicate_profiles": duplicates,

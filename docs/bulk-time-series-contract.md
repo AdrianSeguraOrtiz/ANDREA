@@ -21,7 +21,7 @@ change its required headers or validation profile. The normalized temporal
 field names below retain the same meanings and types wherever they appear;
 their presence is not globally required.
 
-Requesting dynGENIE3, SWING, BiXGBoost, PFBNet, NIMCE or BINGO requires the metadata needed to
+Requesting dynGENIE3, SWING, BiXGBoost, PFBNet, NIMCE, BINGO, HSTXGB or GreyNet requires the metadata needed to
 interpret that method's observations:
 
 | Field | Meaning |
@@ -49,8 +49,8 @@ controls or interventions affecting a vector of genes do not invent a single
 target. The existing `interventions.tsv` stores intervention definitions. There
 is no second normalized per-observation perturbation-design input.
 These optional fields describe actual perturbational simulation experiments;
-none of dynGENIE3, SWING, BiXGBoost, the admitted PFBNet workflow, NIMCE or BINGO
-requires them. KO/KD handling is deliberately outside PFBNet's and BINGO's
+none of dynGENIE3, SWING, BiXGBoost, the admitted PFBNet workflow, NIMCE, BINGO, HSTXGB or GreyNet
+requires them. KO/KD handling is deliberately outside PFBNet's, BINGO's and HSTXGB's
 admitted inference scope.
 Optional `intervention_timepoint` and `intervention_time_unit` describe onset,
 separately from the observed sampling coordinate. dyngen exports its native
@@ -110,8 +110,31 @@ change; assigned threads control concurrent chains and their native BLAS pools.
 See its [integration decisions](../wrappers/inference_tools/tools/bingo/integration_decisions.md)
 for native sampler limits and excluded capabilities.
 
-Catalog filtering uses declared dataset metadata, available input keys and
-the established parameter/execution compatibility rules. It does not inspect
+HSTXGB selects temporal observations only, with equal-length regular courses
+and a common sampling interval. Its official expression-only implementation
+accumulates each course before per-target randomized XGBoost search. Optional
+TF lists restrict native predictors; all genes remain targets. Assigned threads
+control CV workers and final model fitting without changing the scientific search.
+See its [integration decisions](../wrappers/inference_tools/tools/hstxgb/integration_decisions.md)
+for the native accumulation semantics and excluded DREAM4 workflow.
+
+GreyNet admits exactly one regular longitudinal course per physical execution.
+Its public `series_aggregated` mode asks ANDREA to partition expression and
+descriptors together by `series_id`, infer every complete trajectory and average
+the resulting scores with equal trajectory weights into `network.csv` with
+`context=global`. Individual child networks remain available. All children must
+succeed; no expression averaging or cross-course lag is introduced. This
+ANDREA aggregate is distinct from the other tools' native joint `global` fits.
+The native wrapper still rejects multiple selected series. GreyNet uses the
+existing expression and descriptor inputs; stationary observations are unused,
+and no native TF-list restriction is exposed. Its four native regression backends
+share the same grey-association gate. See its
+[integration decisions](../wrappers/inference_tools/tools/greynet/integration_decisions.md)
+for numerical requirements and the source/article differences.
+
+Catalog filtering uses declared dataset metadata, unconditional input availability
+and dataset-only compatibility rules. Parameter, execution and mixed rules are
+deferred to the configured run and never classify the catalog. It does not inspect
 descriptor contents to decide which tools are compatible. Ordinary input
 format and identifier validation remains separate from that filtering.
 

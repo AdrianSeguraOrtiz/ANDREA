@@ -37,6 +37,7 @@ from shared.benchmark_profiles import (
     DEFAULT_COST_PROFILES_DIR,
     load_profile_config,
     resolve_benchmark_profiles,
+    physical_execution_capabilities,
 )
 from shared.temporal_cost_coverage import temporal_calibration_coverage
 from shared.benchmark_inputs import validate_temporal_fixture
@@ -681,7 +682,7 @@ def semantic_errors_for_cost(
     toolspec = load_toolspec(catalog_tools_root, tool_id)
     execution_capabilities = toolspec.get("execution_capabilities", [])
     execution_modes = (
-        set(execution_capabilities)
+        physical_execution_capabilities(execution_capabilities)
         if isinstance(execution_capabilities, list)
         else set()
     )
@@ -847,7 +848,7 @@ def semantic_errors_for_cost(
         mode = str(execution_profile.get("mode", "")).strip()
         if mode not in execution_modes:
             errors.append(
-                f"{profile_prefix}.benchmark_config.execution_profile.mode must be one of this tool's execution_capabilities: {sorted(execution_modes)}."
+                f"{profile_prefix}.benchmark_config.execution_profile.mode must be one of this tool's physical execution interfaces: {sorted(execution_modes)}."
             )
         if mode not in {"global", "group_native", "column_native"}:
             errors.append(

@@ -486,7 +486,9 @@ policies do not change calibration receipts or establish prediction accuracy.
 | [BiXGBoost](bixgboost.json) | 27 | 1,458 |
 | [PFBNet](pfbnet.json) | 40 | 2,160 |
 | [NIMCE](nimce.json) | 33 | 1,782 |
-| [BINGO](bingo.json) | 123 | 6,534 |
+| [BINGO](bingo.json) | 126 | 6,696 |
+| [HSTXGB](hstxgb.json) | 45 | 2,430 |
+| [GreyNet](greynet.json) | 70 | 3,780 |
 
 Each panel crosses CPU allocations 1/2/4 with RAM limits 8/32 GiB and uses three
 repetitions. Resolve the recipe with `--plan-only` before launching a campaign;
@@ -506,10 +508,39 @@ preparation, not timing measurements.
 BINGO's [finite design](bingo.json) crosses gene, observed-visit and course
 counts, regular/irregular sampling, TF restrictions, native proposal parameters,
 iterations, pseudoinputs, trajectory subdivisions, fixed chain counts and selected
-prior/covariate branches. These 123 profiles contain 363 size points per resource
-stratum. KO/KD handling is deliberately outside the catalog scope, with no
+prior/covariate branches. These 126 profiles contain 372 size points per resource
+stratum. The catalog default uses the authors' lighter `nstep=3`, `nr_pi=40`
+approximation; an explicit branch also covers the upstream `4/50` settings.
+KO/KD handling is deliberately outside the catalog scope, with no
 pending generator extension or additional calibration branch. Stationary
 observations are ignored during fitting.
 Arbitrary ragged geometries, matrix priors and covariate distributions are not
 certified by the bounded design. Planning and synthetic input checks are not
 calibration measurements or independent prediction checks.
+
+HSTXGB's [finite design](hstxgb.json) crosses independent gene, visit and course
+counts, accumulation order, temporal decay, boosting rounds and optional TF
+restriction, including selected interactions. Each run retains the native
+20-candidate, three-fold hyperparameter search. The 45 profiles contain 135
+size points per resource stratum. KO handling is excluded, with no pending
+generator extension. The recipe is executable with existing common components;
+planning and input materialization do not constitute calibration.
+
+GreyNet's [finite design](greynet.json) covers RF, Xgboost, Lasso and Ridge on
+independent gene/timepoint grids, with lag, adaptive-window, grey-threshold,
+distinguishing-coefficient and selected combined branches. Every run contains
+exactly one independent course, as required by the admitted implementation.
+The 70 profiles contain 210 size points per resource stratum. The same standard
+resources, repetitions and attempt limit apply; no measurements are supplied.
+
+Temporal designs can declare scientifically fixed growth coordinates through
+`calibration_design.fixed_axes`, using `genes`, `timepoints_per_series` or
+`independent_series`, with a nonempty `constraint_reason`. Each fixed coordinate
+must have exactly its declared singleton level in the main design and every
+branch family. All other growth axes still require three independent levels;
+at least one growth axis must remain. The validator reports fixed axes as
+constraints, never as measured growth. This general rule changes only coverage
+validation: input generation, the cost executor, estimator and ordinary
+`infer-network` behavior remain unchanged. Existing panels without fixed axes
+retain their previous coverage requirements. A fixed axis must reflect the
+method's scientific contract, not an attempt to avoid expensive measurements.

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "bulk_single_course_manifest",
+  "dataset": {
+    "spec": {
+      "schema_version": "1.0",
+      "id": "bulk_single_course",
+      "name": "Synthetic bulk response: one longitudinal course and stationary controls",
+      "expression": {
+        "genes": 8,
+        "columns": 27,
+        "column_kind": "timepoints",
+        "expression_profile": "bulk"
+      },
+      "organism": {
+        "taxonomic_group": "synthetic",
+        "ncbi_taxon_id": null
+      }
+    },
+    "expression_matrix": "expression-single-course.tsv"
+  },
+  "extras": {
+    "column_descriptors": "column_descriptors-single-course.tsv"
+  },
+  "notes": "Exact subset of the shared synthetic functional example: low_stimulus_rep1, 21 half-hourly temporal observations, plus six independent stationary controls. No averaging, resampling or biological measurement. GreyNet uses the one temporal course and ignores stationary columns. No TF restriction is supported."
+}

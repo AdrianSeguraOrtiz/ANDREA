@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "id": "hstxgb",
+  "name": "HSTXGB",
+  "publication": [
+    "https://doi.org/10.3389/fgene.2026.1895515"
+  ],
+  "first_author": "Mingqing Huang",
+  "year": 2026,
+  "method_summary": "HSTXGB integrates the official expression-only E.coli workflow at the pinned upstream commit. It accumulates k+1 visits including the current endpoint within independent longitudinal bulk courses, then fits each target from other candidate genes using the same accumulated coordinates. Per-target randomized hyperparameter search uses the native 20 configurations, three unshuffled CV folds and negative mean squared error; a separate final XGBoost fit supplies split-count importance, weighted by the original regulator-row sample variance. Optional TF candidates restrict predictors while every gene remains a target. The workflow does not perform next-timepoint prediction or DREAM4 L2 normalization. Scores are directed unsigned associations, not calibrated probabilities or demonstrated causality. The separate DREAM4 knockout workflow is excluded. Upstream did not pin dependencies; this integration fixes the tested CPU-only XGBoost 2.1.4 environment.",
+  "method_family": "tree",
+  "method_keywords": [
+    "gradient_boosting",
+    "xgboost",
+    "randomized_hyperparameter_search",
+    "observed_time_series",
+    "bulk"
+  ],
+  "implementation_url": "https://github.com/MingqingHuang-SHU/HSTXGB",
+  "docker_image": "adriansegura99/inference-tools_hstxgb:1.0.0",
+  "execution_capabilities": [
+    "global"
+  ],
+  "runtime_resources": {
+    "threading": {
+      "supported": true,
+      "default_threads": 1,
+      "max_threads": null,
+      "upstream_mapping": "ANDREA --threads bounds RandomizedSearchCV workers; each CV/refit XGBoost estimator uses one native thread. The separate final xgb.train uses the assigned nthread value. BLAS stays serial and pre_dispatch bounds queued CV work. Targets are processed sequentially. Assigned threads change resource use, not the fixed number of candidates, folds, targets or boosting rounds; scaling depends on workload."
+    }
+  },
+  "accepts": [
+    "timepoints"
+  ],
+  "assumes": "bulk_specific",
+  "temporal_requirements": {
+    "required": true,
+    "sampling_designs": [
+      "longitudinal"
+    ],
+    "min_timepoints_per_series": 2,
+    "require_regular_sampling": true,
+    "require_aligned_timepoints": false,
+    "observation_types": [
+      "time_series"
+    ]
+  },
+  "taxonomic_scope": {
+    "allowed_groups": [
+      "animal",
+      "plant",
+      "fungi",
+      "bacteria",
+      "archaea",
+      "protist",
+      "viral",
+      "synthetic",
+      "unknown"
+    ],
+    "supported_species": []
+  },
+  "compatibility_rules": [
+    {
+      "conditions": [
+        {
+          "field": "dataset.expression.genes",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "action": "block",
+      "message": "HSTXGB requires at least two expression genes."
+    },
+    {
+      "conditions": [
+        {
+          "op": "eq",
+          "value": 0,
+          "field": "param.k"
+        }
+      ],
+      "action": "warn",
+      "message": "With k=0, native accumulation uses only contemporaneous observations; no previous visit contributes."
+    },
+    {
+      "conditions": [
+        {
+          "op": "eq",
+          "value": 0,
+          "field": "param.alpha"
+        },
+        {
+          "op": "gt",
+          "value": 0,
+          "field": "param.k"
+        }
+      ],
+      "action": "warn",
+      "message": "With alpha=0, all previous-visit weights vanish. The native k-point trimming remains, but predictors and targets use only each retained endpoint."
+    }
+  ],
+  "extra_inputs": {
+    "required": [
+      {
+        "input": "column_descriptors",
+        "usage": "Stable exact-join column metadata for every expression column. Longitudinal temporal rows declare separate equal-length regular courses with a common sampling interval; origins may differ. Stationary observations are excluded and recorded as unused. Technical duplicates of selected temporal observations are rejected in the wrapper; unused stationary measurements do not block a run.",
+        "delivery": "runtime"
+      }
+    ],
+    "optional": [
+      {
+        "input": "tf_list",
+        "usage": "Exact candidate regulator gene identifiers. The wrapper places these genes first in the native array and restores original output identifiers. At least two candidates are needed. Absent means every gene; all expression genes remain targets.",
+        "delivery": "runtime"
+      }
+    ]
+  },
+  "outputs": {
+    "directed": true,
+    "sign": "none",
+    "evidence": "association"
+  },
+  "progress": {
+    "kind": "task_partitions",
+    "note": "Count actual completed target models after randomized CV search, refit and the separate final Booster fit finish. Total equals expression genes. Report validation, temporal accumulation, per-target search and final_fit phases, aggregation and export; no invented CV completion counter or time-based percentage. Failed runs retain actual completed-target counts."
+  },
+  "params": {
+    "k": {
+      "type": "int",
+      "required": false,
+      "default": 2,
+      "min": 0,
+      "description": "Native accumulation order; each course needs more than k visits. Sums k+1 points including the current endpoint, with weights alpha**k through alpha**0. k=0 retains only current observations. Default 2 comes from all supplied E.coli launch examples, not a function signature. Pooled rows series*(visits-k) must reach the fixed three CV folds."
+    },
+    "alpha": {
+      "type": "float",
+      "required": false,
+      "default": 0.49,
+      "min": 0,
+      "max": 1,
+      "description": "Temporal decay factor in [0,1], unrelated to the XGBoost L1 alpha sampled internally. Default 0.49 is the first supplied E.coli cold example; heat/oxidative examples use 0.345/0.510. This is an example-based default, not a global scientific optimum. Zero removes previous-visit contributions and one gives equal accumulation weights."
+    },
+    "iter_num": {
+      "type": "int",
+      "required": false,
+      "default": 500,
+      "min": 1,
+      "description": "Native boosting rounds for each CV estimator, automatic best-estimator refit and separate final model. ANDREA defaults to 500 for a lighter initial execution; supplied launch examples use 1000, which remains selectable. Reduced rounds can change inferred networks and do not guarantee equivalent accuracy. Search retains the original 20 candidates, three folds, score and fixed parameter distributions; those constants are not additional public parameters."
+    },
+    "seed": {
+      "type": "int",
+      "required": false,
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "description": "Search and CV-estimator random state, preserving the original fixed value 42 by default. The separate final native Booster retains its own fixed default seed 0. Same image, data and allocation are required for reproducibility; changing this seed changes candidate sampling and CV models, not the final Booster seed."
+    }
+  },
+  "artifacts_aux": [
+    {
+      "path_pattern": "provenance",
+      "kind": "dir",
+      "require_non_empty": true,
+      "description": "Native variance-weighted score matrix with public IDs; accumulated expression; per-target search results and selected hyperparameters; resolved temporal roles/candidate order; original and installed source identities, software session, model resource receipts and actual progress events. These remain ordinary method-specific artifacts."
+    }
+  ]
+}

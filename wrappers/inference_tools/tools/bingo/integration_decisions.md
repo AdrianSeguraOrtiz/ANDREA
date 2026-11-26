@@ -59,19 +59,33 @@ the Gaussian-process functional model, with Bayesian/MCMC keywords recording
 the inference machinery. No new family is introduced.
 
 `BINGO_init(data)` builds the initial state and `BINGO(data,state,parameters)`
-performs sampling. The integration retains actual pinned-code defaults, including
-`etraj=0.1`; the README's `0.06` differs from the initializer. The native main
+performs sampling. ANDREA uses the authors' documented lighter approximation,
+`nstep=3` and `nr_pi=40`, as its defaults, explicitly authorized during development.
+The pinned initializer uses 4 and 50; those values remain available explicitly
+and have a dedicated cost-panel branch. The coarser latent grid and smaller GP
+approximation reduce work without changing the sampler implementation. This
+does not establish equivalent accuracy or convergence, or equal runtime to other
+methods. Other actual pinned-code defaults are retained, including `etraj=0.1`;
+the README's `0.06` differs from the initializer. The native main
 example discards 3000 burn-in iterations and collects for 10000 iterations.
 Every tenth topology is retained. The README recommends at least 5000 retained
-samples, requiring 50000 iterations. A successful short run is a functional
-check and does not demonstrate convergence.
+samples and explicitly permits pooling independent chains. The integrated total
+is `chains * its / 10`; 50000 sampling iterations are needed for a single chain,
+not for every chain. The authors do not specify a minimum per chain. A successful
+short run is a functional check and does not demonstrate convergence.
+
+The configuration-panel rule warns for a single chain below that recommendation.
+For multiple chains, the parameter help states the total-sample formula and the
+runtime diagnostic checks that total exactly. This preserves the existing
+comparison-only rule language rather than adding arithmetic or a tool-specific
+core exception. Parameter warnings never determine catalog eligibility.
 
 | Public control | Default and mapping | Domain / scientific consequence |
 | --- | --- | --- |
 | `burn_in` | 3000 discarded iterations per chain | Nonnegative multiple of 10. Zero explicitly skips burn-in, with a warning. |
-| `its` | 10000 retained-phase iterations per chain | Positive multiple of 10, at least 10. Native thinning is fixed at 10; this is not a user parameter. Fewer than 50000 per chain emits the upstream-sample-size warning. |
-| `nstep` | 4 native subdivisions per observed interval | Positive integer. The native initializer stores this as a local variable, not a `parameters` field. It must be set before constructing the latent trajectory. At 1, the method reaches the documented discrete-time GPDM limit and emits a warning. |
-| `nr_pi` | 50 GP pseudoinputs | Positive integer, likewise initialized before creating the state. More pseudoinputs increase approximation capacity and matrix costs. |
+| `its` | 10000 retained-phase iterations per chain | Positive multiple of 10, at least 10. Native thinning is fixed at 10; this is not a user parameter. The authors recommend at least 5000 retained samples in total across the requested chains; no per-chain minimum is attributed to them. |
+| `nstep` | 3 native subdivisions per observed interval; upstream default 4 | Authors' suggested lighter grid. Positive integer. The native initializer stores this as a local variable, not a `parameters` field. It must be set before constructing the latent trajectory. At 1, the method reaches the documented discrete-time GPDM limit and emits a warning. |
+| `nr_pi` | 40 GP pseudoinputs; upstream default 50 | Authors' suggested lighter approximation. Positive integer, likewise initialized before creating the state. More pseudoinputs increase approximation capacity and matrix costs. |
 | `Theur` | 1 | Positive finite temperature. Any value other than 1 changes the posterior target through the native heuristic and emits a warning. |
 | `link_pr` | `null` preserves native odds `1/G` | Positive finite scalar or `G` by `(G+U)` matrix of prior odds `p/(1-p)`. Rows follow expression targets; columns follow expression sources then `external_input_columns`. Default implied probability is `1/(G+1)`, not `1/G`. |
 | `etraj` | 0.1 | Finite Crank-Nicolson step in `[0,1]`. Zero freezes this proposal component. Below the authors' recommended 0.05 emits a warning. |
@@ -79,7 +93,7 @@ check and does not demonstrate convergence.
 | `ea`, `eb` | 0.005 each | Nonnegative finite degradation/basal-transcription proposal steps. |
 | `ebeta` | 0.125 | Finite in `[0,1]`, as required by native `sqrt(1-ebeta^2)`. |
 | `er`, `eq` | 0.0001, 0.0002 | Nonnegative finite measurement/process-noise proposal steps. Zero steps explicitly freeze their proposal components. |
-| `chains` | 1 | Positive integer, independent MCMC work count. Every chain receives the requested `burn_in` and `its`; CPU allocation does not change those counts. |
+| `chains` | 1 | Positive integer, independent MCMC work count. Every chain receives the requested `burn_in` and `its`; the total retained sample count is `chains * its / 10`. CPU allocation does not change those counts. |
 | `external_input_columns` | Empty list | Explicit unique names of numeric fields already present in `column_descriptors`. Finite values are passed as native input trajectories without invented encodings or scaling. |
 | `seed` | 0 | ANDREA reproducibility extension, integer in `0..2^32-1`. Zero-based chain `c` uses `(seed+c) mod 2^32` before native initialization. |
 
@@ -215,6 +229,17 @@ states, acceptance statistics, external-input effects, metadata selection,
 input/source/patch identities, resource receipts and stdout are ordinary
 method-specific auxiliary artifacts under `provenance`.
 
+After sampling, the wrapper reports accepted joint latent-trajectory/process-noise
+proposals per chain and phase in `provenance/resolved.json` and warns through the
+ordinary progress diagnostics when a phase attempted proposals but accepted none.
+The warning records observed sampler immobility; it does not classify catalog
+eligibility, change parameters or discard the available native output. A completed
+run, including one with positive acceptance, does not establish convergence.
+There is one trajectory proposal per iteration, so `acctraj / iterations` is its
+observed acceptance fraction. Native `acctop` records accepted topology changes
+but not the number of topology proposals; those raw counts are retained without
+presenting a misleading topology acceptance probability.
+
 ## Functional checks and calibration scope
 
 The common smoke runner uses the shared complete bulk time-series expression
@@ -233,9 +258,21 @@ fixed seed. Resource checks query the native OpenBLAS pool, including concurrent
 chains, and compare deterministic pooling under different worker allocations.
 This establishes neither hardware-independent reproducibility nor convergence.
 
+A bounded check on the ten-gene GeneNetWeaver dataset with ten courses of 21
+observations used seed 0, one native thread, 200 burn-in and 1000 sampling
+iterations, retaining `nstep=4`, `nr_pi=50` and `Theur=1`. The wrapper and pristine
+pinned source produced identical normalized data, final sampler state, parameters,
+link counts and trajectory means; acceptance statistics matched except for wall
+timestamps. Neither `etraj=0.1` nor the README's suggested `0.06` or `0.05` accepted
+a trajectory proposal in either phase. These short checks reproduce the observed
+immobility in upstream sampling for these inputs; they do not justify changing a
+proposal-step default, increasing heuristic temperature or claiming that a longer chain will
+converge. The runtime diagnostic exposes this limitation while preserving native
+results and parameters.
+
 The declarative future cost panel belongs in the existing `cost_profiles/`
-directory and the common executor. Its executable design contains 123 profiles
-and 363 size points per resource stratum, corresponding to 6534 prospective
+directory and the common executor. Its executable design contains 126 profiles
+and 372 size points per resource stratum, corresponding to 6696 prospective
 attempts across six CPU/RAM strata and three repetitions. Iterations, chain
 count, pseudoinput count, latent subdivisions and optional native input branches
 affect runtime; shape axes include gene, course and observed-visit counts.

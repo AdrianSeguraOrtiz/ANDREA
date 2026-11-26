@@ -276,3 +276,184 @@ def test_scientific_defaults_are_explicit_finite_json(invalid):
     recipe["calibration_design"]["scientific_defaults"] = invalid
     with pytest.raises(ValueError, match="scientific_defaults"):
         temporal_calibration_coverage(instance, recipe)
+
+
+def fixed_panel_fixture(fixed):
+    """Restrict synthetic records without editing their original receipts."""
+    recipe, instance = panel_fixture()
+    design = recipe["calibration_design"]
+    design["fixed_axes"] = fixed
+    design["constraint_reason"] = (
+        "This unit method's scientific input contract fixes the declared dimensions."
+    )
+    fields = {
+        "genes": "gene_levels",
+        "timepoints_per_series": "timepoints_per_series_levels",
+        "independent_series": "independent_series_levels",
+    }
+    for axis, value in fixed.items():
+        design[fields[axis]] = [value]
+    profiles = []
+    for profile in recipe["profiles"]:
+        geometry = profile["temporal_fixture"]
+        if any(
+            geometry[field] != fixed[axis]
+            for axis, field in (
+                ("timepoints_per_series", "timepoints_per_series"),
+                ("independent_series", "series_count"),
+            )
+            if axis in fixed
+        ):
+            continue
+        if "genes" in fixed:
+            profile["sizes"] = [
+                size
+                for size in profile["sizes"]
+                if int(size.split("x")[0]) == fixed["genes"]
+            ]
+        profiles.append(profile)
+    recipe["profiles"] = profiles
+    selected = {profile["id"] for profile in profiles}
+    families = []
+    for family in design["families"]:
+        family["profile_ids"] = [
+            name for name in family["profile_ids"] if name in selected
+        ]
+        if family["profile_ids"]:
+            family["coordinate_axes"].update(
+                {axis: [value] for axis, value in fixed.items()}
+            )
+            families.append(family)
+    design["families"] = families
+    instance["profiles"] = [
+        profile for profile in instance["profiles"] if profile["profile_id"] in selected
+    ]
+    if "genes" in fixed:
+        for profile in instance["profiles"]:
+            profile["runtime_points"] = [
+                point
+                for point in profile["runtime_points"]
+                if point["genes"] == fixed["genes"]
+            ]
+    count = sum(len(profile["sizes"]) for profile in profiles)
+    design["total_points_per_resource_stratum"] = count
+    design["planned_calibration_runs"] = count * 2 * 3
+    return recipe, instance
+
+
+@pytest.mark.parametrize(
+    "fixed",
+    [
+        {"independent_series": 2},
+        {"timepoints_per_series": 3},
+        {"genes": 3},
+        {"genes": 3, "independent_series": 2},
+    ],
+)
+def test_fixed_scientific_axes_preserve_growth_and_actual_receipts(fixed):
+    recipe, instance = fixed_panel_fixture(fixed)
+    original = copy.deepcopy(instance)
+    report = temporal_calibration_coverage(instance, recipe)
+    assert report["calibration_adequate_for_planned_range"]
+    assert report["fixed_scientific_axes"] == fixed
+    assert (
+        report["constraint_reason"] == recipe["calibration_design"]["constraint_reason"]
+    )
+    assert (
+        report["required_successful_repetitions"]
+        == recipe["calibration_design"]["planned_calibration_runs"]
+    )
+    assert (
+        report["retained_successful_repetitions"]
+        == report["required_successful_repetitions"]
+    )
+    assert all(row["covered"] for row in report["branch_families"])
+    assert instance == original
+    assert not report["coverage_is_prediction_validation"]
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "missing_reason",
+        "blank_reason",
+        "unknown_axis",
+        "nonobject",
+        "boolean",
+        "fractional",
+        "zero",
+        "level_mismatch",
+        "family_mismatch",
+        "unfixed_shrink",
+        "all_fixed",
+        "duplicate_fixed_level",
+    ],
+)
+def test_fixed_axes_cannot_hide_unmeasured_or_inconsistent_dimensions(mutation):
+    recipe, instance = fixed_panel_fixture({"independent_series": 2})
+    design = recipe["calibration_design"]
+    if mutation == "missing_reason":
+        design.pop("constraint_reason")
+    elif mutation == "blank_reason":
+        design["constraint_reason"] = " \t "
+    elif mutation == "unknown_axis":
+        design["fixed_axes"] = {"threads": 2}
+    elif mutation == "nonobject":
+        design["fixed_axes"] = ["independent_series"]
+    elif mutation in {"boolean", "fractional", "zero"}:
+        design["fixed_axes"]["independent_series"] = {
+            "boolean": True,
+            "fractional": 2.0,
+            "zero": 0,
+        }[mutation]
+    elif mutation == "level_mismatch":
+        design["independent_series_levels"] = [1]
+    elif mutation == "family_mismatch":
+        design["families"][0]["coordinate_axes"]["independent_series"] = [1, 2]
+    elif mutation == "unfixed_shrink":
+        design["timepoints_per_series_levels"] = [3]
+    elif mutation == "duplicate_fixed_level":
+        design["independent_series_levels"] = [2, 2]
+    else:
+        design["fixed_axes"] = {
+            "genes": 3,
+            "timepoints_per_series": 3,
+            "independent_series": 2,
+        }
+    with pytest.raises(ValueError):
+        temporal_calibration_coverage(instance, recipe)
+
+
+def test_fixed_axes_still_require_every_resource_repeat_and_input_identity():
+    recipe, instance = fixed_panel_fixture({"independent_series": 2})
+    instance["profiles"][0]["runtime_points"][0]["measurement_evidence"][
+        "observations"
+    ].pop()
+    assert not temporal_calibration_coverage(instance, recipe)[
+        "calibration_adequate_for_planned_range"
+    ]
+    recipe, instance = fixed_panel_fixture({"independent_series": 2})
+    instance["profiles"][0]["runtime_points"] = [
+        point
+        for point in instance["profiles"][0]["runtime_points"]
+        if point["threads"] == 1
+    ]
+    assert not temporal_calibration_coverage(instance, recipe)[
+        "calibration_adequate_for_planned_range"
+    ]
+    recipe, instance = fixed_panel_fixture({"independent_series": 2})
+    instance["profiles"][0]["runtime_points"][0]["measurement_evidence"][
+        "input_sha256"
+    ].pop("extra/column_descriptors.tsv")
+    assert not temporal_calibration_coverage(instance, recipe)[
+        "calibration_adequate_for_planned_range"
+    ]
+
+
+def test_unconstrained_design_has_the_same_public_report_shape():
+    recipe, instance = panel_fixture()
+    report = temporal_calibration_coverage(instance, recipe)
+    assert "fixed_scientific_axes" not in report
+    assert "constraint_reason" not in report
+    assert report["required_successful_repetitions"] == 180
+    assert report["aggregate_default_temporal_domain"][0]["expected_points"] == 27

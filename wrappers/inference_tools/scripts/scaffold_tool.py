@@ -244,7 +244,7 @@ def integration_decisions_template(tool_id: str) -> str:
         "evidence_path": f"wrappers/inference_tools/tools/{tool_id}",
         "contract_name": "toolspec.json",
         "specific_decisions": """Audit `execution_capabilities` (`global`, `group_native`,
-`group_emulated`, `column_native`, `group_aggregated`) against the actual
+`group_emulated`, `column_native`, `group_aggregated`, `series_aggregated`) against the actual
 upstream entrypoints. Do not claim column-specific inference by rerunning a
 global method per column unless upstream defines it as scientifically valid.
 Record `accepts`, `assumes`, taxonomic restrictions, compatibility rules,

@@ -95,7 +95,7 @@
         {
           "field": "param.n_trees",
           "op": "ne",
-          "value": 500
+          "value": 100
         }
       ],
       "action": "block",
@@ -354,8 +354,8 @@
     "n_trees": {
       "type": "int",
       "required": false,
-      "default": 500,
-      "description": "RandomForest only: trees per target and window. initialize_params default500 is retained; script/tutorial overrides10/100 are demonstration settings.",
+      "default": 100,
+      "description": "RandomForest only: trees per target and window. ANDREA defaults to 100 for an affordable starting configuration, also used in the upstream tutorial. The native initialize_params default is 500, which remains selectable for a larger ensemble. Lower tree counts reduce fitting work but can increase importance variability; no equal-accuracy guarantee is implied.",
       "min": 1
     },
     "alpha": {

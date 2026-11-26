@@ -48,6 +48,8 @@ runs reuse `global` profiles because ANDREA creates one global child task per
 group. Logical `group_aggregated` runs reuse `column_native` profiles and add a
 deterministic aggregation task. The planner obtains total ETA from the complete
 task graph; it does not apply an implicit grouped multiplier.
+Logical `series_aggregated` runs likewise reuse physical single-course `global`
+profiles, estimating every trajectory separately and adding host aggregation.
 """
 
 from __future__ import annotations

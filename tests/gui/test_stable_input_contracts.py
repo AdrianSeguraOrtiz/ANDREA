@@ -25,7 +25,7 @@ class StableInputContractTests(unittest.TestCase):
             self.assertEqual(metadata[field], spec[field])
         self.assertEqual(
             {tool["tool_id"] for tool in metadata["used_by"]["required"]},
-            {"dyngenie3", "swing", "bixgboost", "pfbnet", "nimce", "bingo"},
+            {"dyngenie3", "swing", "bixgboost", "pfbnet", "nimce", "bingo", "hstxgb", "greynet"},
         )
 
     @unittest.skipIf(shutil.which("node") is None, "Node.js unavailable")

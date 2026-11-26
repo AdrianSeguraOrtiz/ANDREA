@@ -273,7 +273,7 @@ DEFAULTS = {
     "max_lag": 0,
     "step_size": 1,
     "zscore": True,
-    "n_trees": 500,
+    "n_trees": 100,
     "alpha": None,
     "pcs": None,
     "n_bootstraps": 10,

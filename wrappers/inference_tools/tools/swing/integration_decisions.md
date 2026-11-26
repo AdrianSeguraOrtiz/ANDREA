@@ -105,7 +105,7 @@ to silently adapt parameters to a short input.
 | --- | --- |
 | `window_type`, `window_width`, `min_lag`, `max_lag`, `step_size` | Constructor names; defaults RF/3/0/0/1. Width>=1, nonnegative ordered finite lags, stride1 only. Width1 retains one observation per independent course in each window; backend row/predictor constraints still apply. |
 | `zscore` | True matches the distributed pipeline; `zscore_all_data()` uses global per-gene sample standard deviation, ddof1 (`Swing.py:446–463`). |
-| `n_trees` | RF `initialize_params(n_trees=...)`, default500. The executable example uses10 and notebook100 as overrides, not the native default (`RFRWindow.py:105–119`). |
+| `n_trees` | RF `initialize_params(n_trees=...)`: ANDREA default 100, also used in the upstream tutorial, instead of the native default 500 (`RFRWindow.py:105–119`). This starting ensemble reduces tree-fitting work fivefold at fixed windows and targets; 500 and larger ensembles remain selectable. Fewer trees can increase importance variability, so equal accuracy is not guaranteed. |
 | `alpha` | Lasso regularization; default null invokes original per-window CV, explicit alpha>=0 skips alpha selection. |
 | `alpha_cv_folds`, `alpha_cv_method`, `alpha_grid` | Original `cv_select_alpha`; defaults10, modelQ2, null. Null grid means50 evenly spaced values from0 to null-alpha. `max_posQ2` and an explicit increasing nonnegative grid are also available (`LassoWindow.py:253–298`). |
 | `null_alpha`, `null_alpha_max`, `null_alpha_min_step` | Original null-alpha search or positive explicit override; defaults null,1e4,1e-9 (`177–251`). No replacement analytic estimator. |
@@ -115,6 +115,16 @@ to silently adapt parameters to a short input.
 | `lag_method`, `sort_by` | Pipeline defaults mean_mean/mean; helper default max_median remains selectable. Reductions and score meanings are described below. |
 | `seed` | ANDREA reproducibility extension, default0, with deterministic per-window/per-phase Python and NumPy streams. It is not an argument published by upstream. |
 | `maxcount` | ANDREA export limit, default all; zero intentionally writes an empty network. It does not alter model fitting. |
+
+The 100-tree default is an explicit ANDREA cost/precision compromise, not an
+upstream recommendation for every dataset. Each response window fits one forest
+per target, so RF work grows with
+`n_genes * (timepoints_per_series - window_width + 1 - max_lag) * n_trees`.
+Independent series increase the observations per fit rather than the number of
+windows. Window geometry, lag range, bootstrap settings and disabled optional
+permutations retain their existing semantics; they are not silently adapted to
+the input size. The cost panel retains explicit 500- and 1000-tree branches
+alongside the new default.
 
 Parameters belonging to an inactive backend cannot be changed from their
 declared defaults. RF `max_features="sqrt"`, ordinary estimator defaults and
@@ -242,7 +252,7 @@ and Unicode, two independent biological courses, and eight aligned hourly
 visits per course. It is deterministic synthetic contract data, not biological
 truth or calibration evidence. The manifest, tool parameters, temporal extras
 and optional TF list use shared dataset/input schemas. The canonical smoketest
-configuration covers real constructor defaults, lagged RF, TF restrictions,
+configuration covers ANDREA defaults, lagged RF, TF restrictions,
 normalization and score branches, permutation diagnostics, empty exports,
 automatic/fixed PLS components, Lasso fixed/CV alpha and stability branches.
 It also covers width1 and the original automatic null-alpha search with both

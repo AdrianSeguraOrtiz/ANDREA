@@ -1,0 +1,2826 @@
+{
+  "cost_relevant_params": [
+    "regressor",
+    "grey_threshold",
+    "max_win",
+    "win_len",
+    "lag",
+    "rho"
+  ],
+  "column_kind": "timepoints",
+  "expression_profile": "bulk",
+  "temporal": {
+    "schema_version": "bulk-temporal/1",
+    "time_basis": "observed",
+    "time_unit": "hour",
+    "sampling_design": "longitudinal"
+  },
+  "profiles": [
+    {
+      "id": "global_rf_defaults_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_defaults_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_defaults_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_defaults_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost"
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_defaults_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost"
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_defaults_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost"
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_defaults_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso"
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_defaults_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso"
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_defaults_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso"
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_defaults_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge"
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_defaults_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge"
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_defaults_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge"
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_lag_2_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 2
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_lag_2_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 2
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_lag_2_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 2
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_lag_4_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 4
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_lag_4_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 4
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_lag_4_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 4
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_lag_2_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 2
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_lag_2_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 2
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_lag_2_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 2
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_lag_4_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 4
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_lag_4_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 4
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_lag_4_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 4
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_lag_2_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 2
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_lag_2_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 2
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_lag_2_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 2
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_lag_4_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 4
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_lag_4_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 4
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_lag_4_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 4
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_lag_2_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 2
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_lag_2_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 2
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_lag_2_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 2
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_lag_4_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 4
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_lag_4_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 4
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_lag_4_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 4
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_4_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 4
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_4_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 4
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_4_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 4
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_8_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 8
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_8_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_8_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 8
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_15_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 15
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_15_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 15
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_win_len_15_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "win_len": 15
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_max_win_8_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "max_win": 8
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_max_win_8_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "max_win": 8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_max_win_8_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "max_win": 8
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_max_win_30_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "max_win": 30
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_max_win_30_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "max_win": 30
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_max_win_30_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "max_win": 30
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_rho_0_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "rho": 0
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_rho_0p2_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "rho": 0.2
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_rho_1_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "rho": 1
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_threshold_0_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "grey_threshold": 0
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_threshold_0p2_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "grey_threshold": 0.2
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_threshold_0p8_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_threshold_1_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "grey_threshold": 1
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_combined_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_combined_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_combined_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "RF",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_combined_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_combined_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_xgboost_combined_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_combined_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_combined_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_lasso_combined_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_combined_t21_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x21",
+        "100x21",
+        "200x21"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_combined_t42_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x42",
+        "100x42",
+        "200x42"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 42,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_combined_t84_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge",
+        "lag": 4,
+        "win_len": 8,
+        "max_win": 30,
+        "rho": 0.2,
+        "grey_threshold": 0.8
+      },
+      "sizes": [
+        "50x84",
+        "100x84",
+        "200x84"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 84,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    }
+  ],
+  "calibration_design": {
+    "version": 1,
+    "kind": "independent_temporal_grid_with_branch_growth",
+    "scientific_defaults": {
+      "regressor": "RF",
+      "grey_threshold": 0.4,
+      "max_win": 15,
+      "win_len": 0,
+      "lag": 1,
+      "rho": 0.5,
+      "seed": 0
+    },
+    "default_input": {
+      "steady_state_samples": 0,
+      "sampling": "regular"
+    },
+    "fixed_axes": {
+      "independent_series": 1
+    },
+    "constraint_reason": "The admitted upstream GreyNet workflow models one longitudinal time course. Its source does not define scientifically supported fusion of independent courses; concatenating replicates creates artificial lagged transitions. The wrapper rejects more than one course, so series-count growth is outside the executable contract, independently of machine capacity.",
+    "gene_levels": [
+      50,
+      100,
+      200
+    ],
+    "timepoints_per_series_levels": [
+      21,
+      42,
+      84
+    ],
+    "independent_series_levels": [
+      1
+    ],
+    "resources": {
+      "threads": [
+        1,
+        2,
+        4
+      ],
+      "ram_gb": [
+        8,
+        32
+      ],
+      "strata_count": 6
+    },
+    "repetitions": 3,
+    "timeout_seconds": 1800,
+    "total_points_per_resource_stratum": 210,
+    "planned_calibration_runs": 3780,
+    "families": [
+      {
+        "id": "rf_defaults",
+        "profile_ids": [
+          "global_rf_defaults_t21_s1",
+          "global_rf_defaults_t42_s1",
+          "global_rf_defaults_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "xgboost_defaults",
+        "profile_ids": [
+          "global_xgboost_defaults_t21_s1",
+          "global_xgboost_defaults_t42_s1",
+          "global_xgboost_defaults_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Xgboost",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "lasso_defaults",
+        "profile_ids": [
+          "global_lasso_defaults_t21_s1",
+          "global_lasso_defaults_t42_s1",
+          "global_lasso_defaults_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Lasso",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "ridge_defaults",
+        "profile_ids": [
+          "global_ridge_defaults_t21_s1",
+          "global_ridge_defaults_t42_s1",
+          "global_ridge_defaults_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Ridge",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_lag_2",
+        "profile_ids": [
+          "global_rf_lag_2_t21_s1",
+          "global_rf_lag_2_t42_s1",
+          "global_rf_lag_2_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 2,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_lag_4",
+        "profile_ids": [
+          "global_rf_lag_4_t21_s1",
+          "global_rf_lag_4_t42_s1",
+          "global_rf_lag_4_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 4,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "xgboost_lag_2",
+        "profile_ids": [
+          "global_xgboost_lag_2_t21_s1",
+          "global_xgboost_lag_2_t42_s1",
+          "global_xgboost_lag_2_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Xgboost",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 2,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "xgboost_lag_4",
+        "profile_ids": [
+          "global_xgboost_lag_4_t21_s1",
+          "global_xgboost_lag_4_t42_s1",
+          "global_xgboost_lag_4_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Xgboost",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 4,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "lasso_lag_2",
+        "profile_ids": [
+          "global_lasso_lag_2_t21_s1",
+          "global_lasso_lag_2_t42_s1",
+          "global_lasso_lag_2_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Lasso",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 2,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "lasso_lag_4",
+        "profile_ids": [
+          "global_lasso_lag_4_t21_s1",
+          "global_lasso_lag_4_t42_s1",
+          "global_lasso_lag_4_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Lasso",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 4,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "ridge_lag_2",
+        "profile_ids": [
+          "global_ridge_lag_2_t21_s1",
+          "global_ridge_lag_2_t42_s1",
+          "global_ridge_lag_2_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Ridge",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 2,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "ridge_lag_4",
+        "profile_ids": [
+          "global_ridge_lag_4_t21_s1",
+          "global_ridge_lag_4_t42_s1",
+          "global_ridge_lag_4_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Ridge",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 4,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_win_len_4",
+        "profile_ids": [
+          "global_rf_win_len_4_t21_s1",
+          "global_rf_win_len_4_t42_s1",
+          "global_rf_win_len_4_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 4,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_win_len_8",
+        "profile_ids": [
+          "global_rf_win_len_8_t21_s1",
+          "global_rf_win_len_8_t42_s1",
+          "global_rf_win_len_8_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 8,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_win_len_15",
+        "profile_ids": [
+          "global_rf_win_len_15_t21_s1",
+          "global_rf_win_len_15_t42_s1",
+          "global_rf_win_len_15_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 15,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_max_win_8",
+        "profile_ids": [
+          "global_rf_max_win_8_t21_s1",
+          "global_rf_max_win_8_t42_s1",
+          "global_rf_max_win_8_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 8,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_max_win_30",
+        "profile_ids": [
+          "global_rf_max_win_30_t21_s1",
+          "global_rf_max_win_30_t42_s1",
+          "global_rf_max_win_30_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 30,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_rho_0",
+        "profile_ids": [
+          "global_rf_rho_0_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the grey relation coefficient at the central time-course size; no full parameter Cartesian product is claimed."
+      },
+      {
+        "id": "rf_rho_0p2",
+        "profile_ids": [
+          "global_rf_rho_0p2_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.2,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the grey relation coefficient at the central time-course size; no full parameter Cartesian product is claimed."
+      },
+      {
+        "id": "rf_rho_1",
+        "profile_ids": [
+          "global_rf_rho_1_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 1,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the grey relation coefficient at the central time-course size; no full parameter Cartesian product is claimed."
+      },
+      {
+        "id": "rf_threshold_0",
+        "profile_ids": [
+          "global_rf_threshold_0_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the post-fit binary grey mask, including all-pass and maximum-threshold boundaries. The selected regressor still fits before applying this mask."
+      },
+      {
+        "id": "rf_threshold_0p2",
+        "profile_ids": [
+          "global_rf_threshold_0p2_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.2,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the post-fit binary grey mask, including all-pass and maximum-threshold boundaries. The selected regressor still fits before applying this mask."
+      },
+      {
+        "id": "rf_threshold_0p8",
+        "profile_ids": [
+          "global_rf_threshold_0p8_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.8,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the post-fit binary grey mask, including all-pass and maximum-threshold boundaries. The selected regressor still fits before applying this mask."
+      },
+      {
+        "id": "rf_threshold_1",
+        "profile_ids": [
+          "global_rf_threshold_1_t42_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 1,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            42
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Gene-axis growth for the post-fit binary grey mask, including all-pass and maximum-threshold boundaries. The selected regressor still fits before applying this mask."
+      },
+      {
+        "id": "rf_combined",
+        "profile_ids": [
+          "global_rf_combined_t21_s1",
+          "global_rf_combined_t42_s1",
+          "global_rf_combined_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.8,
+          "max_win": 30,
+          "win_len": 8,
+          "lag": 4,
+          "rho": 0.2,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "xgboost_combined",
+        "profile_ids": [
+          "global_xgboost_combined_t21_s1",
+          "global_xgboost_combined_t42_s1",
+          "global_xgboost_combined_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Xgboost",
+          "grey_threshold": 0.8,
+          "max_win": 30,
+          "win_len": 8,
+          "lag": 4,
+          "rho": 0.2,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "lasso_combined",
+        "profile_ids": [
+          "global_lasso_combined_t21_s1",
+          "global_lasso_combined_t42_s1",
+          "global_lasso_combined_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Lasso",
+          "grey_threshold": 0.8,
+          "max_win": 30,
+          "win_len": 8,
+          "lag": 4,
+          "rho": 0.2,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "ridge_combined",
+        "profile_ids": [
+          "global_ridge_combined_t21_s1",
+          "global_ridge_combined_t42_s1",
+          "global_ridge_combined_t84_s1"
+        ],
+        "expected_params": {
+          "regressor": "Ridge",
+          "grey_threshold": 0.8,
+          "max_win": 30,
+          "win_len": 8,
+          "lag": 4,
+          "rho": 0.2,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            21,
+            42,
+            84
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      }
+    ],
+    "fixed_model_parameters": {
+      "RF": {
+        "n_estimators": 1000,
+        "max_features": "sqrt"
+      },
+      "Lasso": {
+        "alpha": 0.01,
+        "max_iter": 1000,
+        "normalize": true
+      },
+      "Ridge": {
+        "alpha": 1,
+        "max_iter": 1000,
+        "normalize": true
+      },
+      "Xgboost": {
+        "source_keywords": {
+          "lr": 0.0001,
+          "max_depth": 3,
+          "ntrees": 1000,
+          "subsample": 0.8,
+          "bylevel": 0.6,
+          "bytree": 0.6
+        },
+        "ignored_keywords": [
+          "lr",
+          "ntrees",
+          "bylevel",
+          "bytree"
+        ],
+        "effective_defaults": {
+          "learning_rate": 0.3,
+          "n_estimators": 100,
+          "colsample_bylevel": 1,
+          "colsample_bytree": 1
+        }
+      },
+      "target_normalization": "scipy.stats.zscore with ddof=0 after lag selection",
+      "regulator_normalization": "scipy.stats.zscore with ddof=0 after lag selection",
+      "self_regulation": false
+    },
+    "scope": "Executable finite design, not measured costs. Every native backend has independent G=50/100/200 by T=21/42/84 coverage for one regular longitudinal time course, with lag growth across all backends. Shared window, coefficient and mask branches use RF plus a combined branch in each backend. CPU and RAM strata are separately measured; three repeats and the ordinary 1800-second terminal timeout remain mandatory. No calibration has been launched.",
+    "limits": "Only the admitted single-course workflow is represented. Multiple courses, irregular sampling, stationary fitting, candidate-TF restrictions and knockout inputs are unsupported. Shared-window and coefficient effects are represented by bounded branches, not every continuous value or Cartesian interaction. Estimation beyond measured sizes, branches, input distributions or hardware requires the normal extrapolation/fallback policy; a finite panel does not guarantee prediction accuracy. The seed is fixed at zero for calibration and excluded from cost matching.",
+    "validation_policy": "Reserve independently seeded matrices and intermediate gene/timepoint sizes separately from calibration. Freeze input, source, image, cost model and predictions before held-out timing validation. Terminal-attempt coverage is distinct from finite successful timing support or prediction accuracy; timeouts are terminal outcomes and are never converted to invented runtimes."
+  }
+}

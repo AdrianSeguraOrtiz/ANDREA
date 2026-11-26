@@ -595,6 +595,7 @@ class BenchmarkProfileResolverTest(unittest.TestCase):
         for tool_id, mode in (
             ("genie3", "group_emulated"),
             ("kscreni", "group_aggregated"),
+            ("greynet", "series_aggregated"),
         ):
             with tempfile.TemporaryDirectory() as tmp:
                 config_path = Path(tmp) / f"{tool_id}.json"
