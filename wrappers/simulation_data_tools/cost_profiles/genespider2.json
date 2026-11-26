@@ -214,12 +214,72 @@
     {
       "id": "representative_size_grid",
       "sizes": [
-        "12x48",
-        "12x96",
-        "12x192",
+        "6x72",
+        "6x144",
+        "6x288",
+        "12x72",
+        "12x144",
+        "12x288",
+        "24x72",
+        "24x144",
+        "24x288"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "single_cell",
+        "column_kind": "cells",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global",
+          "group"
+        ]
+      },
+      "requested_extras": [
+        "groups",
+        "column_phenotypes",
+        "cluster_identities",
+        "column_descriptors",
+        "interventions",
+        "enrichment_background",
+        "prior_grn",
+        "prior_grn_by_group",
+        "tf_list"
+      ],
+      "inputs": {},
+      "param_overrides": {
+        "num_genes": 12,
+        "average_degree": 2.0,
+        "perturbation": {
+          "replicates_per_gene": 4
+        },
+        "single_cell": {
+          "n_clusts": 2,
+          "raw_counts": false,
+          "snr": 1.0,
+          "control_snr": 1.0
+        }
+      },
+      "dimension_params": {
+        "cells": {
+          "param": "perturbation.replicates_per_gene",
+          "multiplier_param": "num_genes"
+        },
+        "genes": "num_genes"
+      },
+      "group_count": 2,
+      "population_count": 2
+    },
+    {
+      "id": "single_cell_perturbational_group_scalefree2_size_grid",
+      "sizes": [
         "6x48",
         "6x96",
         "6x192",
+        "12x48",
+        "12x96",
+        "12x192",
         "24x48",
         "24x96",
         "24x192"
@@ -249,6 +309,7 @@
       ],
       "inputs": {},
       "param_overrides": {
+        "network_source": "scalefree2",
         "num_genes": 12,
         "average_degree": 2.0,
         "perturbation": {
@@ -517,6 +578,217 @@
       },
       "group_count": 0,
       "population_count": 0
+    },
+    {
+      "id": "bulk_time_series_global_scalefree_spec_defaults",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_series.time_points",
+          "offset": 1
+        }
+      },
+      "sizes": [
+        "50x11",
+        "50x21",
+        "50x41",
+        "100x11",
+        "100x21",
+        "100x41",
+        "200x11",
+        "200x21",
+        "200x41"
+      ]
+    },
+    {
+      "id": "bulk_time_series_global_scalefree_replicated",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "param_overrides": {
+        "time_series": {
+          "input_noise_std": 0.01,
+          "replicates_per_condition": 6
+        }
+      },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_series.time_points",
+          "multiplier": 6,
+          "offset": 6
+        }
+      },
+      "sizes": [
+        "50x66",
+        "50x126",
+        "50x246",
+        "100x66",
+        "100x126",
+        "100x246",
+        "200x66",
+        "200x126",
+        "200x246"
+      ]
+    },
+    {
+      "id": "bulk_time_series_global_custom_network_selected",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "regulatory_network": "../tests/fixtures/regulatory_network.tsv"
+      },
+      "param_overrides": {
+        "network_source": "input_tsv",
+        "num_genes": 9,
+        "time_series": {
+          "input_vectors": [
+            [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -0.5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0.25
+            ]
+          ],
+          "input_noise_std": 0.01,
+          "time_points": 20,
+          "observation_steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20
+          ]
+        }
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 9
+        },
+        "cells": {
+          "param": "time_series.replicates_per_condition",
+          "multiplier": 22
+        }
+      },
+      "sizes": [
+        "9x22",
+        "9x44",
+        "9x66"
+      ]
+    },
+    {
+      "id": "bulk_time_series_global_custom_network_size100",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "regulatory_network": "../tests/fixtures/genespider2/CalibrationNetwork100.tsv"
+      },
+      "param_overrides": {
+        "network_source": "input_tsv",
+        "num_genes": 100,
+        "time_series": {
+          "input_noise_std": 0.01,
+          "time_points": 20,
+          "observation_steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20
+          ]
+        }
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 100
+        },
+        "cells": {
+          "param": "time_series.replicates_per_condition",
+          "multiplier": 11
+        }
+      },
+      "sizes": [
+        "100x11",
+        "100x33",
+        "100x66"
+      ]
     }
   ]
 }

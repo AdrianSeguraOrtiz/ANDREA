@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "repetitions": 3,
+  "timeout_seconds": 1800,
+  "max_relative_error": 0.3,
+  "min_planning_coverage": 1.0,
+  "cases": [
+    {
+      "id": "dyngen-defaults-genes-low",
+      "simulator_id": "dyngen",
+      "profile_id": "trajectory_global_bifurcating_spec_defaults",
+      "kind": "interpolation",
+      "size": "75x400",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62501,
+      "calibration_profile_sha256": "526785739301f72783ea11bdf43a02176299ee68d303c14da4424a03c0f2a4c1"
+    },
+    {
+      "id": "dyngen-defaults-genes-high",
+      "simulator_id": "dyngen",
+      "profile_id": "trajectory_global_bifurcating_spec_defaults",
+      "kind": "interpolation",
+      "size": "150x400",
+      "threads": 8,
+      "ram_gb": 32,
+      "seed": 62502,
+      "calibration_profile_sha256": "526785739301f72783ea11bdf43a02176299ee68d303c14da4424a03c0f2a4c1"
+    },
+    {
+      "id": "dyngen-defaults-columns",
+      "simulator_id": "dyngen",
+      "profile_id": "trajectory_global_bifurcating_spec_defaults",
+      "kind": "interpolation",
+      "size": "100x700",
+      "threads": 2,
+      "ram_gb": 8,
+      "seed": 62503,
+      "calibration_profile_sha256": "526785739301f72783ea11bdf43a02176299ee68d303c14da4424a03c0f2a4c1"
+    },
+    {
+      "id": "dyngen-synchronised-columns",
+      "simulator_id": "dyngen",
+      "profile_id": "single_cell_cells_time_series_global_linear_default",
+      "kind": "interpolation",
+      "size": "100x60",
+      "threads": 4,
+      "ram_gb": 32,
+      "seed": 62504,
+      "calibration_profile_sha256": "98aaba4e9abd9c983566976bf67e501a7138a59b32ef1605d8e1a143a8cbda99"
+    },
+    {
+      "id": "genenetweaver-fast-dream4-courses",
+      "simulator_id": "genenetweaver",
+      "profile_id": "bulk_timepoints_time_series_global_builtin_dream4_full_extras",
+      "kind": "interpolation",
+      "size": "10x18",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62505,
+      "calibration_profile_sha256": "fe76abecf378491c34f08691e5d15134a9657c60015c5b5f7ce15f2b4fdb6cd2"
+    },
+    {
+      "id": "genenetweaver-defaults-courses-low",
+      "simulator_id": "genenetweaver",
+      "profile_id": "time_series_global_builtin_spec_defaults",
+      "kind": "interpolation",
+      "size": "10x84",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62506,
+      "calibration_profile_sha256": "c8b5e96851cad8393c5a11d22428ff7b4a03cd53f70ed6eae648ddac9cf2ed0d"
+    },
+    {
+      "id": "genenetweaver-defaults-courses-high",
+      "simulator_id": "genenetweaver",
+      "profile_id": "time_series_global_builtin_spec_defaults",
+      "kind": "interpolation",
+      "size": "10x168",
+      "threads": 1,
+      "ram_gb": 32,
+      "seed": 62507,
+      "calibration_profile_sha256": "c8b5e96851cad8393c5a11d22428ff7b4a03cd53f70ed6eae648ddac9cf2ed0d"
+    },
+    {
+      "id": "genenetweaver-eleven-visits-courses",
+      "simulator_id": "genenetweaver",
+      "profile_id": "representative_size_grid",
+      "kind": "interpolation",
+      "size": "10x88",
+      "threads": 1,
+      "ram_gb": 32,
+      "seed": 62508,
+      "calibration_profile_sha256": "7c2252790554d07a944198f273dc36f6a67f71eb85123d919d46676022cd1715"
+    },
+    {
+      "id": "genesnake-defaults-genes-low",
+      "simulator_id": "genesnake",
+      "profile_id": "time_series_global_fflatt_spec_defaults",
+      "kind": "interpolation",
+      "size": "75x63",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62509,
+      "calibration_profile_sha256": "93eab1d588ab44f4c623fb29de11176c410981ac4c35c24590a33d445c238829"
+    },
+    {
+      "id": "genesnake-defaults-genes-high",
+      "simulator_id": "genesnake",
+      "profile_id": "time_series_global_fflatt_spec_defaults",
+      "kind": "interpolation",
+      "size": "150x63",
+      "threads": 8,
+      "ram_gb": 32,
+      "seed": 62510,
+      "calibration_profile_sha256": "93eab1d588ab44f4c623fb29de11176c410981ac4c35c24590a33d445c238829"
+    },
+    {
+      "id": "genesnake-defaults-visits",
+      "simulator_id": "genesnake",
+      "profile_id": "time_series_global_fflatt_spec_defaults",
+      "kind": "interpolation",
+      "size": "100x51",
+      "threads": 2,
+      "ram_gb": 8,
+      "seed": 62511,
+      "calibration_profile_sha256": "93eab1d588ab44f4c623fb29de11176c410981ac4c35c24590a33d445c238829"
+    },
+    {
+      "id": "genesnake-three-conditions-visits",
+      "simulator_id": "genesnake",
+      "profile_id": "ts_conditions_3",
+      "kind": "interpolation",
+      "size": "50x135",
+      "threads": 4,
+      "ram_gb": 8,
+      "seed": 62512,
+      "calibration_profile_sha256": "0445c4979cf89efad09bfb9f1e4e4da08902a5162d5ebe0a202e3c6f050745a2"
+    },
+    {
+      "id": "genespider2-defaults-genes",
+      "simulator_id": "genespider2",
+      "profile_id": "bulk_time_series_global_scalefree_spec_defaults",
+      "kind": "interpolation",
+      "size": "75x21",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62513,
+      "calibration_profile_sha256": "3f1082cc153a3e67c9f3ba35992aebdbd895cc1032294cb7cda0dd3e8bc4455b"
+    },
+    {
+      "id": "genespider2-defaults-visits",
+      "simulator_id": "genespider2",
+      "profile_id": "bulk_time_series_global_scalefree_spec_defaults",
+      "kind": "interpolation",
+      "size": "100x31",
+      "threads": 2,
+      "ram_gb": 8,
+      "seed": 62514,
+      "calibration_profile_sha256": "3f1082cc153a3e67c9f3ba35992aebdbd895cc1032294cb7cda0dd3e8bc4455b"
+    },
+    {
+      "id": "genespider2-six-courses-visits",
+      "simulator_id": "genespider2",
+      "profile_id": "bulk_time_series_global_scalefree_replicated",
+      "kind": "interpolation",
+      "size": "100x96",
+      "threads": 8,
+      "ram_gb": 32,
+      "seed": 62515,
+      "calibration_profile_sha256": "cb5dc5698c26f1b4b821167ef111727139ce0e6781b529b2e86cf3fb99c679d0"
+    },
+    {
+      "id": "genespider2-grouped-scalefree2-columns",
+      "simulator_id": "genespider2",
+      "profile_id": "single_cell_perturbational_group_scalefree2_size_grid",
+      "kind": "interpolation",
+      "size": "12x144",
+      "threads": 4,
+      "ram_gb": 8,
+      "seed": 62516,
+      "calibration_profile_sha256": "152b0666aac9096e8ee41127a8f0904be613957d71cee92b0901cb99858f613e"
+    },
+    {
+      "id": "groundgan-defaults-cells",
+      "simulator_id": "groundgan",
+      "profile_id": "observational_global_toy4_spec_defaults",
+      "kind": "interpolation",
+      "size": "4x64",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62517,
+      "calibration_profile_sha256": "c54a26ab50fe2ced44689151a7e9e1725a304fb8f5e255d358bb38d385216290"
+    },
+    {
+      "id": "groundgan-toy4-perturbational-pairs",
+      "simulator_id": "groundgan",
+      "profile_id": "single_cell_cells_perturbational_global_toy4_full_extras",
+      "kind": "interpolation",
+      "size": "4x24",
+      "threads": 2,
+      "ram_gb": 8,
+      "seed": 62518,
+      "calibration_profile_sha256": "ea24f1c943b7d2e4e27b3902fc06551fd9e651e389c218582679f273056ab1d4"
+    },
+    {
+      "id": "groundgan-toy20-perturbational-pairs",
+      "simulator_id": "groundgan",
+      "profile_id": "single_cell_cells_perturbational_global_toy20_full_extras",
+      "kind": "interpolation",
+      "size": "20x24",
+      "threads": 4,
+      "ram_gb": 8,
+      "seed": 62519,
+      "calibration_profile_sha256": "88ac109ea770d07db69ee1129ea3ae28ebf75fd8aef17a000f9197f0441a346b"
+    },
+    {
+      "id": "groundgan-toy50-perturbational-pairs",
+      "simulator_id": "groundgan",
+      "profile_id": "single_cell_cells_perturbational_global_toy50_full_extras",
+      "kind": "interpolation",
+      "size": "50x24",
+      "threads": 8,
+      "ram_gb": 32,
+      "seed": 62520,
+      "calibration_profile_sha256": "a2f2d724620738d4d34b80ee2cf71f963ed6e12031ba698adf937fd75e011ed0"
+    },
+    {
+      "id": "syntren-defaults-genes",
+      "simulator_id": "syntren",
+      "profile_id": "observational_global_builtin_spec_defaults",
+      "kind": "interpolation",
+      "size": "150x10",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62521,
+      "calibration_profile_sha256": "c5b4639e753a8f44b238837be7c9c82288e76af0590d6b98dd412658d33f5a46"
+    },
+    {
+      "id": "syntren-defaults-observations",
+      "simulator_id": "syntren",
+      "profile_id": "observational_global_builtin_spec_defaults",
+      "kind": "interpolation",
+      "size": "200x20",
+      "threads": 1,
+      "ram_gb": 32,
+      "seed": 62522,
+      "calibration_profile_sha256": "c5b4639e753a8f44b238837be7c9c82288e76af0590d6b98dd412658d33f5a46"
+    },
+    {
+      "id": "syntren-full-extras-genes",
+      "simulator_id": "syntren",
+      "profile_id": "bulk_samples_observational_global_builtin_subnetwork_full_extras",
+      "kind": "interpolation",
+      "size": "80x20",
+      "threads": 1,
+      "ram_gb": 8,
+      "seed": 62523,
+      "calibration_profile_sha256": "2b63d910efd4f32231d5970ca102a63807952a55ed97d54e2001de162165d0d5"
+    },
+    {
+      "id": "syntren-representative-observations",
+      "simulator_id": "syntren",
+      "profile_id": "representative_size_grid",
+      "kind": "interpolation",
+      "size": "65x30",
+      "threads": 1,
+      "ram_gb": 32,
+      "seed": 62524,
+      "calibration_profile_sha256": "41aebd2941ed1383c738e3e30299472fc7eb5a6f60bed2de705324fba7479626"
+    }
+  ]
+}

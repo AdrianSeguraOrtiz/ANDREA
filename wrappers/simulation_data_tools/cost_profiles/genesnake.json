@@ -68,7 +68,8 @@
         "50x30",
         "50x60",
         "100x30",
-        "50x102"
+        "50x102",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -112,7 +113,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -157,7 +159,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -202,7 +205,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -295,7 +299,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -340,7 +345,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -385,7 +391,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -430,7 +437,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -476,7 +484,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -522,7 +531,8 @@
         "50x250",
         "50x500",
         "50x1000",
-        "100x1000"
+        "100x1000",
+        "25x1000"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -567,7 +577,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -614,7 +625,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -661,7 +673,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -708,7 +721,8 @@
         "50x16",
         "50x31",
         "50x61",
-        "100x31"
+        "100x31",
+        "25x16"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -754,7 +768,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -823,7 +838,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -867,7 +883,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -912,7 +929,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -957,7 +975,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1050,7 +1069,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1095,7 +1115,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1140,7 +1161,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1185,7 +1207,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1231,7 +1254,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1277,7 +1301,10 @@
         "50x50",
         "50x150",
         "50x250",
-        "100x300"
+        "100x300",
+        "25x50",
+        "25x300",
+        "50x300"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1322,7 +1349,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1369,7 +1397,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1416,7 +1445,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1463,7 +1493,8 @@
         "50x4",
         "50x11",
         "50x21",
-        "100x11"
+        "100x11",
+        "25x4"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1509,7 +1540,8 @@
         "50x3",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x3"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1578,7 +1610,8 @@
         "50x5",
         "50x10",
         "50x20",
-        "100x10"
+        "100x10",
+        "25x5"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1622,7 +1655,8 @@
         "50x25",
         "50x50",
         "50x100",
-        "100x50"
+        "100x50",
+        "25x25"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1666,7 +1700,8 @@
         "50x45",
         "50x90",
         "50x180",
-        "100x90"
+        "100x90",
+        "25x45"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1715,7 +1750,8 @@
         "50x75",
         "50x150",
         "50x300",
-        "100x150"
+        "100x150",
+        "25x75"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1766,7 +1802,8 @@
         "50x15",
         "50x30",
         "50x60",
-        "100x30"
+        "100x30",
+        "25x15"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -1794,6 +1831,43 @@
         },
         "draw_pattern": "log"
       },
+      "dimension_params": {
+        "genes": "num_genes",
+        "cells": {
+          "param": "time_points",
+          "multiplier": 3
+        }
+      },
+      "group_count": 0,
+      "population_count": 0
+    },
+    {
+      "id": "time_series_global_fflatt_spec_defaults",
+      "sizes": [
+        "50x33",
+        "50x63",
+        "50x102",
+        "100x33",
+        "100x63",
+        "100x102",
+        "200x33",
+        "200x63",
+        "200x102"
+      ],
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "requested_extras": [],
+      "inputs": {},
+      "param_overrides": {},
       "dimension_params": {
         "genes": "num_genes",
         "cells": {

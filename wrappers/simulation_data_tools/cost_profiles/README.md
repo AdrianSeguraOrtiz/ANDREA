@@ -51,10 +51,29 @@ it is not an observed ETA. Complete aggregate profiles are reused only after
 their retained individual receipts and output inventories are verified again.
 Missing evidence does not authorize reuse of an aggregate timing.
 
-For a new simulator with no `cost.json`, bootstrap with
-`benchmark_costs.py --simulator SIMULATOR_ID --plan-only`, inspect the matrix,
-then execute that bounded benchmark when resources are available. The extension
-runner reads and merges an existing cost file; it does not create a first one.
+For a simulator with no `cost.json`, plan every registered profile with the
+same resumable runner:
+
+```bash
+python wrappers/simulation_data_tools/scripts/extend_cost_profiles.py \
+  --simulator SIMULATOR_ID --threads 1,2,4,8 --ram-gb 8,32 --repeats 3 \
+  --timeout 1800 --results-dir release-logs/simulator-calibration --plan-only
+```
+
+This runner measures the current catalog image by immutable ID and checks the
+exported data and observed dimensions. Remove `--plan-only` when the exact
+catalog images and requested resources are available. The runner defaults to
+one observation at a time. Pass `--concurrency 0` to run independent
+observations together. Each measurement and its native validation use a
+CPU set reserved by the inference cost runner's shared resource broker. When
+running both campaigns, use the same `--resource-state-dir`, CPU and RAM
+limits and headroom. Set `--max-concurrent-jobs 4` on all coordinators to admit
+at most four measurements across both campaigns. The broker accounts for memory reservations and keeps
+other measurements off sibling hardware threads. Queue time and output
+validation are outside the measured simulation time. The runner retains
+timeout, OOM and error observations in the evidence
+and resumes at unrecorded slots. A full simulator campaign writes its cost
+atomically after every registered profile passes coverage.
 
 The `representative_size_grid` profiles hold out an intermediate sample count
 for independent validation. Model or input networks with a fixed gene universe
@@ -78,8 +97,12 @@ For dyngen, the gene coordinate is the **requested gene budget**: the native
 simulator may allocate additional TFs to populate its backbone modules. The
 runner checks the actual TF count plus the requested targets and housekeeping
 genes against the exported expression matrix. It never asserts that a budget
-of 50 produced exactly 50 genes. A group count of zero in these dynamic profiles
-means unspecified; observed groups are retained in each observation's validation.
+of 50 produced exactly 50 genes. Dyngen assigns each cell to its highest-membership
+native milestone. A bifurcating backbone can therefore export more than two
+groups. Its profiles set both group and population counts to zero (unspecified
+at planning time), including when grouped truth or outputs are requested.
+Each observation with a groups file retains the actual number of distinct
+exported groups in `validation.observed_groups`.
 
 Dyngen snapshot profiles also declare `cells: requested_cell_budget`. In native
 dyngen 1.1.1, a branch with only one available simulation step contributes no
@@ -194,6 +217,43 @@ Timings from tiny or demonstration input bundles characterize those bundles only
 particularly, GRouNdGAN toy bundles are untrained smoke fixtures, not biological
 validation or a calibrated model of training on real expression data.
 
+## Current simulator calibration panels
+
+Dyngen's bifurcating default panel keeps the native automatic TF count and
+includes the default 32 trajectories, 50 targets, 50 housekeeping genes and
+1,000 requested cells. Its gene budget counts the explicitly requested targets
+and housekeeping genes. Automatic TFs are included in the observed dimension.
+The GRouNdGAN toy panel includes the default 100 cells and library size 1,000.
+The SynTReN observational panel includes the default 200 genes, 10 observations
+and burn-in of 1,000.
+
+GeneNetWeaver includes the built-in steady-state and temporal defaults plus
+custom temporal fixtures with 10, 100 and 200 genes. The
+`CalibrationModules100.xml` and `CalibrationModules200.xml` fixtures repeat
+the checked-in 10-gene model with disjoint gene identifiers. Each module retains
+its original reactions and their kinetic parameters. The profiles measure
+these fixed networks at a fixed integration horizon with 11 or 21 observations
+and varying numbers of trajectories. The custom 10-gene panel uses 21
+observations per trajectory.
+
+GeneSPIDER2 includes the 50/100/200-gene generated-network grid, a six-course
+profile and two fixed custom networks with observation selection. The 100-gene
+TSV repeats eleven disjoint nine-gene blocks of the checked-in regulatory
+network and adds one terminal gene. The 9-gene fixture exercises two explicit
+input conditions. The 100-gene fixture measures the automatic single-condition
+path. The custom profiles cover the workload of their declared fixtures. A
+separate grouped single-cell `scalefree2` profile retains the CMPB measurements'
+workloads of 12 genes and 48, 96 or 192 columns in a crossed gene/column grid.
+
+The GRouNdGAN perturbational toy4, toy20 and toy50 profiles include six actual
+expression columns. The old CMPB request parameter `generation.num_cells=6`
+generates six control/perturbed pairs, so the same workload is registered at
+twelve exported columns. Both workloads are registered in the Osaka panel.
+
+GeneSNAKE's free gene and sample axes have crossed dimension points. Its
+diagonal perturbation panels choose shared column counts that are divisible by
+the number of genes. The custom network panels keep their fixed gene axis.
+
 ## Separate coverage and prediction acceptance
 
 Follow the shared [integration workflow](../../../docs/INTEGRATION_WORKFLOW.md).
@@ -242,3 +302,37 @@ profile/resource stratum. Provenance review must still establish independence,
 complete training membership and the chronology of freezing. Neither a full
 grid nor three repeats establishes an extrapolation guarantee or a calibrated
 prediction interval.
+
+### Frozen Osaka validation cases
+
+[`validation/osaka.json`](validation/osaka.json) registers 24 interpolations
+with four cases per simulator and three independent-of-calibration timings
+per case. Every case fixes its seed, size, thread/RAM assignment and resolved
+calibration recipe fingerprint. Repeat the same registered input within each
+case to measure timing variation. Fixed models and shared resources stay
+constant. The seeded request and size differ from the calibration request.
+Each case requires an error of at most 30% for the predicted typical duration
+against the observed median and all three observed durations within the
+scheduling ETA. These gates are assessed per case.
+
+Inspect a case without running it:
+
+```bash
+python wrappers/simulation_data_tools/scripts/extend_cost_profiles.py \
+  --validation-case genespider2-grouped-scalefree2-columns \
+  --results-dir release-logs/genespider2-heldout --plan-only
+```
+
+After calibration, derive the predictions from the frozen cost and estimator
+artifacts and seal them in the shared prediction plan. Use the case's pinned
+calibration recipe fingerprint as its `params_sha256`. The runner computes
+`hardware_id` as the SHA-256 of the serialized, sorted `platform`, `cpu_model`,
+`logical_cpus`, `host_memory_bytes` and `docker_server` fields from
+`measurement-environment.json`. To collect independent timings, replace
+`--plan-only` with `--prediction-plan /path/to/sealed-forecast.json` and use
+an independent evidence directory. The runner checks the proposed workload,
+frozen forecast, source, hardware and immutable image, saves measurements and
+leaves the cost catalog untouched. Outcome counts retain timeouts, failures
+and successes separately from geometric coverage. Use the resolved request
+as primary input evidence and staged model files as shared input evidence
+when constructing the manifests for the shared checker.

@@ -476,6 +476,49 @@ class SimulatorBenchmarkCostsTests(unittest.TestCase):
                         ),
                     )
 
+    def test_revised_panels_can_satisfy_strict_size_coverage(self) -> None:
+        for simulator_id in (
+            "dyngen",
+            "genenetweaver",
+            "genesnake",
+            "genespider2",
+            "groundgan",
+            "syntren",
+        ):
+            spec = json.loads(
+                (CATALOG_SIMULATORS_ROOT / simulator_id / "simulatorspec.json").read_text()
+            )
+            profiles = benchmark_costs.resolve_benchmark_profiles(
+                simulator_id=simulator_id,
+                spec=spec,
+                cost_profiles_dir=COST_PROFILES_DIR,
+                param_overrides_dir=PARAM_OVERRIDES_DIR,
+                default_group_count=2,
+            )
+            for profile in profiles:
+                with self.subTest(simulator=simulator_id, profile=profile.profile_id):
+                    simulated_cost = _geometry_profile(
+                        [(size.genes, size.cells) for size in profile.sizes]
+                    )
+                    simulated_cost["profile_id"] = profile.profile_id
+                    coverage = validate_simulator_costs.calibration_coverage(
+                        {"profiles": [simulated_cost]}, {profile.profile_id: profile}
+                    )
+                    self.assertTrue(
+                        coverage["calibration_adequate_for_planned_range"], coverage
+                    )
+                    for size in profile.sizes:
+                        params = benchmark_costs.apply_dimensions_to_params(
+                            base_params=profile.params,
+                            dimension_profile=profile.dimension_profile,
+                            size=size,
+                        )
+                        benchmark_costs._resolve_simulator_params(
+                            simulator_id=simulator_id,
+                            user_params=params,
+                            spec_params=spec["params"],
+                        )
+
     def test_genesnake_panel_resolves_actual_columns_across_temporal_axes(self) -> None:
         spec = json.loads(
             (CATALOG_SIMULATORS_ROOT / "genesnake" / "simulatorspec.json").read_text()

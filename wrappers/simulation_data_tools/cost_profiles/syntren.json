@@ -321,15 +321,15 @@
     {
       "id": "representative_size_grid",
       "sizes": [
-        "35x20",
         "35x40",
-        "35x80",
-        "65x20",
         "65x40",
-        "65x80",
-        "125x20",
         "125x40",
-        "125x80"
+        "35x12",
+        "35x60",
+        "65x12",
+        "65x60",
+        "125x12",
+        "125x60"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -471,6 +471,50 @@
       },
       "group_count": 0,
       "population_count": 0
+    },
+    {
+      "id": "observational_global_builtin_spec_defaults",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "samples",
+        "experimental_design": "observational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "dimension_params": {
+        "genes": {
+          "subnetwork.num_nodes": {
+            "fraction": 0.5,
+            "min": 2
+          },
+          "subnetwork.num_background_nodes": {
+            "fraction": 0.5,
+            "min": 2
+          }
+        },
+        "cells": {
+          "param": "sampling.num_experiments",
+          "multiplier_param": "sampling.samples_per_experiment"
+        }
+      },
+      "sizes": [
+        "100x5",
+        "100x10",
+        "100x30",
+        "200x5",
+        "200x10",
+        "200x30",
+        "300x5",
+        "300x10",
+        "300x30"
+      ]
     }
   ]
 }

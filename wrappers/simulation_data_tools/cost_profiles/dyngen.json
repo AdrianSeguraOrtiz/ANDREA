@@ -8,7 +8,8 @@
     "experiment_params.kind",
     "experiment_params.num_timepoints",
     "simulation_params.num_knockdown_simulations",
-    "knockdown_params.num_genes"
+    "knockdown_params.num_genes",
+    "simulation_params.num_simulations"
   ],
   "dimension_params": {
     "cells": "num_cells",
@@ -73,8 +74,8 @@
       "requested_extras": [
         "groups"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -124,8 +125,8 @@
         "pseudotime",
         "tf_list"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -210,8 +211,8 @@
     {
       "id": "single_cell_cells_trajectory_global_group_column_bifurcating_truth",
       "requested_extras": [],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -263,8 +264,8 @@
         "pseudotime",
         "tf_list"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -349,8 +350,8 @@
     {
       "id": "single_cell_cells_time_series_global_group_bifurcating_timepoints",
       "requested_extras": [],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -393,8 +394,8 @@
     {
       "id": "single_cell_cells_time_series_global_group_column_bifurcating_truth",
       "requested_extras": [],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -486,8 +487,8 @@
     {
       "id": "single_cell_cells_perturbational_global_group_bifurcating_design",
       "requested_extras": [],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -535,8 +536,8 @@
     {
       "id": "single_cell_cells_perturbational_global_group_column_bifurcating_truth",
       "requested_extras": [],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -645,8 +646,8 @@
         "pseudotime",
         "tf_list"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -700,8 +701,8 @@
         "pseudotime",
         "tf_list"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -812,8 +813,8 @@
         "pseudotime",
         "tf_list"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -873,8 +874,8 @@
         "pseudotime",
         "tf_list"
       ],
-      "group_count": 2,
-      "population_count": 2,
+      "group_count": 0,
+      "population_count": 0,
       "param_overrides": {
         "backbone_template": "bifurcating",
         "distance_metric": "pearson",
@@ -1816,6 +1817,50 @@
       },
       "group_count": 0,
       "population_count": 0
+    },
+    {
+      "id": "trajectory_global_bifurcating_spec_defaults",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "single_cell",
+        "column_kind": "cells",
+        "experimental_design": "trajectory"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "param_overrides": {
+        "num_tfs": null
+      },
+      "dimension_params": {
+        "genes": {
+          "num_targets": {
+            "fraction": 0.5,
+            "min": 0
+          },
+          "num_hks": {
+            "fraction": 0.5,
+            "min": 0
+          }
+        },
+        "cells": "num_cells"
+      },
+      "sizes": [
+        "50x100",
+        "50x400",
+        "50x1000",
+        "100x100",
+        "100x400",
+        "100x1000",
+        "200x100",
+        "200x400",
+        "200x1000"
+      ]
     }
   ]
 }

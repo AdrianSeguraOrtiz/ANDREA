@@ -273,12 +273,10 @@
               "pattern": "^sha256:[0-9a-f]{64}$"
             },
             "threads": {
-              "type": "integer",
-              "minimum": 1
+              "$ref": "#/$defs/extension_resource_levels"
             },
             "ram_gb": {
-              "type": "integer",
-              "minimum": 1
+              "$ref": "#/$defs/extension_resource_levels"
             },
             "repeats": {
               "type": "integer",
@@ -295,6 +293,17 @@
           "description": "Identity of the resumable measurement runner and its frozen execution settings; historical profiles may omit it."
         }
       }
+    },
+    "extension_resource_levels": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1}
+        }
+      ]
     },
     "size_point": {
       "type": "object",

@@ -226,6 +226,7 @@
     {
       "id": "single_cell_cells_perturbational_global_toy4_full_extras",
       "sizes": [
+        "4x6",
         "4x12",
         "4x48",
         "4x192"
@@ -280,6 +281,7 @@
     {
       "id": "single_cell_cells_perturbational_global_toy20_full_extras",
       "sizes": [
+        "20x6",
         "20x12",
         "20x48",
         "20x192"
@@ -334,6 +336,7 @@
     {
       "id": "single_cell_cells_perturbational_global_toy50_full_extras",
       "sizes": [
+        "50x6",
         "50x12",
         "50x48",
         "50x192"
@@ -388,9 +391,9 @@
     {
       "id": "representative_size_grid",
       "sizes": [
-        "20x32",
         "20x64",
-        "20x128"
+        "20x48",
+        "20x96"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -427,6 +430,34 @@
       },
       "group_count": 0,
       "population_count": 0
+    },
+    {
+      "id": "observational_global_toy4_spec_defaults",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "single_cell",
+        "column_kind": "cells",
+        "experimental_design": "observational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "dimension_params": {
+        "genes": {
+          "fixed": 4
+        },
+        "cells": "generation.num_cells"
+      },
+      "sizes": [
+        "4x32",
+        "4x100",
+        "4x256"
+      ]
     }
   ]
 }

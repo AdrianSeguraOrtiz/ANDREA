@@ -225,9 +225,9 @@
     {
       "id": "representative_size_grid",
       "sizes": [
-        "10x6",
-        "10x12",
-        "10x24"
+        "10x33",
+        "10x66",
+        "10x110"
       ],
       "data_axes": {
         "measurement": "rna_expression",
@@ -249,21 +249,9 @@
       ],
       "inputs": {},
       "param_overrides": {
-        "network_preset": "in_silico_size10_yeast1",
         "simulation_design": "time_series",
-        "time_series_experiment": "dream4_timeseries",
-        "solver": "ode",
-        "expression_variant": "normalized",
         "time_series": {
-          "num_time_series": 2,
-          "maxt": 100,
-          "dt": 50
-        },
-        "experimental_noise": {
-          "normal": false,
-          "lognormal": false,
-          "microarray": false,
-          "normalize_after_adding_noise": true
+          "dt": 100
         }
       },
       "dimension_params": {
@@ -272,7 +260,7 @@
         },
         "cells": {
           "param": "time_series.num_time_series",
-          "multiplier": 3
+          "multiplier": 11
         }
       },
       "group_count": 0,
@@ -361,6 +349,264 @@
       },
       "group_count": 0,
       "population_count": 0
+    },
+    {
+      "id": "perturbational_global_builtin_spec_defaults",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "perturbations",
+        "experimental_design": "perturbational"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "dimension_params": {
+        "genes": {
+          "fixed": 10
+        },
+        "cells": {
+          "fixed": 10
+        }
+      },
+      "sizes": [
+        "10x10"
+      ]
+    },
+    {
+      "id": "time_series_global_builtin_spec_defaults",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "param_overrides": {
+        "simulation_design": "time_series"
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 10
+        },
+        "cells": {
+          "param": "time_series.num_time_series",
+          "multiplier": 21
+        }
+      },
+      "sizes": [
+        "10x63",
+        "10x126",
+        "10x210"
+      ]
+    },
+    {
+      "id": "time_series_global_custom_xml_size10",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "gnw_dynamical_network": "../tests/fixtures/genenetweaver/InSilicoSize10-Yeast1.xml"
+      },
+      "param_overrides": {
+        "network_preset": "custom_xml",
+        "simulation_design": "time_series"
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 10
+        },
+        "cells": {
+          "param": "time_series.num_time_series",
+          "multiplier": 21
+        }
+      },
+      "sizes": [
+        "10x63",
+        "10x126",
+        "10x210"
+      ]
+    },
+    {
+      "id": "time_series_global_custom_xml_size100",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "gnw_dynamical_network": "../tests/fixtures/genenetweaver/CalibrationModules100.xml"
+      },
+      "param_overrides": {
+        "network_preset": "custom_xml",
+        "simulation_design": "time_series"
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 100
+        },
+        "cells": {
+          "param": "time_series.num_time_series",
+          "multiplier": 21
+        }
+      },
+      "sizes": [
+        "100x63",
+        "100x126",
+        "100x210"
+      ]
+    },
+    {
+      "id": "time_series_global_custom_xml_size200",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "gnw_dynamical_network": "../tests/fixtures/genenetweaver/CalibrationModules200.xml"
+      },
+      "param_overrides": {
+        "network_preset": "custom_xml",
+        "simulation_design": "time_series"
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 200
+        },
+        "cells": {
+          "param": "time_series.num_time_series",
+          "multiplier": 21
+        }
+      },
+      "sizes": [
+        "200x63",
+        "200x126",
+        "200x210"
+      ]
+    },
+    {
+      "id": "time_series_global_custom_xml_size100_11_visits",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "gnw_dynamical_network": "../tests/fixtures/genenetweaver/CalibrationModules100.xml"
+      },
+      "param_overrides": {
+        "network_preset": "custom_xml",
+        "simulation_design": "time_series",
+        "time_series": {
+          "dt": 100
+        }
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 100
+        },
+        "cells": {
+          "param": "time_series.num_time_series",
+          "multiplier": 11
+        }
+      },
+      "sizes": [
+        "100x33",
+        "100x66",
+        "100x110"
+      ]
+    },
+    {
+      "id": "time_series_global_custom_xml_size200_11_visits",
+      "data_axes": {
+        "measurement": "rna_expression",
+        "resolution": "bulk",
+        "column_kind": "timepoints",
+        "experimental_design": "time_series"
+      },
+      "truth_requirements": {
+        "contexts": [
+          "global"
+        ]
+      },
+      "group_count": 0,
+      "population_count": 0,
+      "requested_extras": [],
+      "inputs": {
+        "gnw_dynamical_network": "../tests/fixtures/genenetweaver/CalibrationModules200.xml"
+      },
+      "param_overrides": {
+        "network_preset": "custom_xml",
+        "simulation_design": "time_series",
+        "time_series": {
+          "dt": 100
+        }
+      },
+      "dimension_params": {
+        "genes": {
+          "fixed": 200
+        },
+        "cells": {
+          "param": "time_series.num_time_series",
+          "multiplier": 11
+        }
+      },
+      "sizes": [
+        "200x33",
+        "200x66",
+        "200x110"
+      ]
     }
   ]
 }

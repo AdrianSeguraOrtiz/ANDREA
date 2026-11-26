@@ -5,8 +5,10 @@ import importlib.machinery
 import copy
 import json
 import sys
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Barrier
 from types import ModuleType, SimpleNamespace
 
 import pytest
@@ -397,13 +399,13 @@ def test_atomic_publication_preserves_unrelated_concurrent_profiles(
     unrelated = copy.deepcopy(payload["profiles"][1])
     path = tmp_path / "cost.json"
     path.write_text(json.dumps(payload))
-    extension.publish_profile(path, updated, previous)
+    extension.publish_profiles(path, [(updated, previous)])
     actual = json.loads(path.read_text())
     assert actual["profiles"][0] == updated
     assert actual["profiles"][1] == unrelated
     before = path.read_bytes()
     with pytest.raises(ValueError, match="changed concurrently"):
-        extension.publish_profile(path, updated, previous)
+        extension.publish_profiles(path, [(updated, previous)])
     assert path.read_bytes() == before
 
 
@@ -419,8 +421,8 @@ def test_invalid_new_profile_never_replaces_valid_cost_file(extension, tmp_path)
     previous = json.loads(path.read_text())["profiles"][0]
     before = path.read_bytes()
     with pytest.raises(ValidationError):
-        extension.publish_profile(
-            path, {"profile_id": previous["profile_id"]}, previous
+        extension.publish_profiles(
+            path, [({"profile_id": previous["profile_id"]}, previous)]
         )
     assert path.read_bytes() == before
 
@@ -464,6 +466,16 @@ def test_requested_extras_and_group_count_are_measured_not_assumed(
     )
 
 
+def test_dyngen_grouped_recipes_leave_native_milestone_counts_unspecified(extension):
+    recipes = extension.read(extension.B.DEFAULT_COST_PROFILES_DIR / "dyngen.json")
+    grouped = [
+        p for p in recipes["profiles"] if "group" in p["truth_requirements"]["contexts"]
+    ]
+    assert grouped
+    for profile in grouped:
+        assert (profile["group_count"], profile["population_count"]) == (0, 0), profile["id"]
+
+
 def test_extension_plan_reports_resources_runs_and_timeout_budget(extension):
     args = SimpleNamespace(threads=1, ram_gb=8, repeats=3, timeout=120, seed=12345)
     targets = extension.B.resolve_simulator_targets(
@@ -481,3 +493,334 @@ def test_extension_plan_reports_resources_runs_and_timeout_budget(extension):
     assert plan["timeout_budget_seconds"] == 1080
     assert plan["resources"]["parallel_measurements"] == 1
     assert plan["profiles"][0]["dimension_profile"]["genes_param"] == {"fixed": 3}
+
+
+def test_parallel_simulation_pins_native_calls_and_retains_uncertain_leases(
+    extension, monkeypatch, tmp_path
+):
+    size = extension.B.SizePoint(3, 4)
+    profile = SimpleNamespace(sizes=[size], simulator_id="boolode", params={})
+    identity = {"threads": 1, "ram_gb": 8, "repeats": 2}
+    barrier = Barrier(2, timeout=5)
+    releases = []
+    calls = []
+
+    class Pool:
+        def __init__(self):
+            self.current = 0
+
+        def reserve(self, cpu, ram):
+            k = self.current
+            self.current += 1
+            assert (cpu, ram) == (1, 8)
+            return SimpleNamespace(cpus=(k,), release=lambda: releases.append(k))
+
+    def record(args, **kwargs):
+        calls.append(args)
+        return args
+
+    def measure(work, slot, *args):
+        barrier.wait()
+        seed = slot["repeat"]
+        extension.run_measurement(simulator_id="boolode", seed=seed)
+        return extension.B.run_cmd(["docker", "run", "reference"])
+
+    def verify(work, simulator_id):
+        if work.name.endswith("r2"):
+            raise RuntimeError("container still live")
+
+    monkeypatch.setattr(extension.B, "run_cmd", record)
+    monkeypatch.setattr(
+        extension.B,
+        "run_container_once",
+        lambda **kw: extension.B.run_cmd(["docker", "run", f"seed{kw['seed']}"]),
+    )
+    monkeypatch.setattr(extension, "verify_worker_exit", verify)
+    monkeypatch.setattr(extension, "measure_observation", measure)
+    with (
+        extension.measurement_commands(),
+        pytest.raises(RuntimeError, match="still live"),
+    ):
+        list(
+            extension.profile_observations(
+                profile,
+                tmp_path,
+                identity,
+                {(3, 4): {}},
+                SimpleNamespace(worker_limit=2),
+                Pool(),
+            )
+        )
+    assert releases == [0]
+    assert sorted(cmd[3] for cmd in calls if cmd[-1] == "reference") == ["0", "1"]
+    assert all("-e" not in cmd for cmd in calls if cmd[-1] == "reference")
+    for cpu in range(2):
+        assert [
+            "docker",
+            "run",
+            "--cpuset-cpus",
+            str(cpu),
+            "-e",
+            f"PYTHONHASHSEED={cpu + 1}",
+            f"seed{cpu + 1}",
+        ] in calls
+
+
+def test_registered_validation_cases_resolve_without_calibration_overlap(
+    extension, capsys, tmp_path
+):
+    from andrea.core.commands.generate_data.cost_planner import (
+        _estimate_supported_runtime,
+        _nearest_point,
+    )
+
+    design = extension.read(extension.VALIDATION_DESIGN)
+    assert Counter(case["simulator_id"] for case in design["cases"]) == {
+        simulator: 4
+        for simulator in (
+            "dyngen",
+            "genenetweaver",
+            "genesnake",
+            "genespider2",
+            "groundgan",
+            "syntren",
+        )
+    }
+    assert len({case["seed"] for case in design["cases"]}) == len(design["cases"])
+    assert all(case["seed"] != 12345 for case in design["cases"])
+    evidence = tmp_path / "dry-run"
+    for case in design["cases"]:
+        qualified = f"{case['simulator_id']}:{case['profile_id']}"
+        assert (
+            extension.main(
+                [
+                    "--validation-case",
+                    case["id"],
+                    "--results-dir",
+                    str(evidence),
+                    "--plan-only",
+                ]
+            )
+            == 0
+        )
+        holdout = json.loads(capsys.readouterr().out)
+        assert holdout["total_runs"] == 3
+        assert holdout["timeout_seconds_per_run"] == 1800
+        assert holdout["seed"] == case["seed"]
+        assert (
+            holdout["validation"]["calibration_profile_sha256"]
+            == case["calibration_profile_sha256"]
+        )
+        assert (
+            extension.main(
+                [
+                    "--profile",
+                    qualified,
+                    "--threads",
+                    str(case["threads"]),
+                    "--ram-gb",
+                    str(case["ram_gb"]),
+                    "--results-dir",
+                    str(evidence),
+                    "--plan-only",
+                ]
+            )
+            == 0
+        )
+        calibration = json.loads(capsys.readouterr().out)["profiles"][0]
+        assert calibration["profile_sha256"] == case["calibration_profile_sha256"]
+        (size,) = holdout["profiles"][0]["sizes"]
+        assert size not in calibration["sizes"]
+        dimensions = calibration["dimension_profile"]
+        requested = {
+            **size,
+            "groups": dimensions["group_count"],
+            "threads": case["threads"],
+            "ram_gb": case["ram_gb"],
+        }
+        # Unit-valued points exercise the actual planner geometry without timings.
+        points = [
+            {
+                **requested,
+                **anchor,
+                "population_count": dimensions["population_count"],
+                "status": "ok",
+                "seconds_p50": 1.0,
+                "seconds_p90": 1.0,
+                "repeats_total": 3,
+                "repeats_ok": 3,
+            }
+            for anchor in calibration["sizes"]
+        ]
+        _, model = _estimate_supported_runtime(
+            points=points,
+            nearest=_nearest_point(points=points, **requested),
+            **requested,
+            population_count=dimensions["population_count"],
+            configuration_matches=True,
+            dimensions_resolved=True,
+        )
+        assert model["estimation_method"] == "interpolated"
+    assert not evidence.exists()
+
+
+def test_holdout_requires_matching_frozen_prediction_and_never_publishes_cost(
+    extension,
+    monkeypatch,
+    tmp_path,
+):
+    design = extension.read(extension.VALIDATION_DESIGN)
+    case = design["cases"][0]
+    results = tmp_path / "holdout"
+    cli = ["--validation-case", case["id"], "--results-dir", str(results)]
+    with pytest.raises(SystemExit, match="2"):
+        extension.main(cli)
+    assert not results.exists()
+    artifact = tmp_path / "snapshot.json"
+    artifact.write_text("{}")
+    ref = {"path": artifact.name, "sha256": extension.digest(artifact)}
+    size = extension.B.parse_size(case["size"])
+    hardware = {
+        "platform": "test",
+        "cpu_model": "test",
+        "logical_cpus": 1,
+        "host_memory_bytes": 1024,
+        "docker_server": "test",
+    }
+    identity = {
+        "profile_id": case["profile_id"],
+        "image_id": "sha256:" + "1" * 64,
+        "params_sha256": case["calibration_profile_sha256"],
+        "source_sha256": "2" * 64,
+        "hardware_id": extension.measurement_hardware_id(hardware),
+        "threads": case["threads"],
+        "ram_gb": case["ram_gb"],
+    }
+    forecast = {
+        "id": case["id"],
+        "kind": case["kind"],
+        "dimensions": vars(size),
+        "identity": identity,
+        "predicted_typical_seconds": 2,
+        "predicted_planning_seconds": 3,
+        "max_relative_error": design["max_relative_error"],
+        "min_planning_coverage": design["min_planning_coverage"],
+    }
+    plan = {
+        "schema_version": 1,
+        "training_observations": [{}],
+        "estimator": ref,
+        "cost": ref,
+        "cases": [forecast],
+    }
+    path = tmp_path / "forecast.json"
+    cli += ["--prediction-plan", str(path)]
+    path.write_text(json.dumps(plan))
+    forecast["dimensions"] = {**forecast["dimensions"], "genes": size.genes + 1}
+    path.write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="differs from the registered"):
+        extension.main(cli)
+    assert not results.exists()
+    forecast["dimensions"] = vars(size)
+    path.write_text(json.dumps(plan))
+
+    monkeypatch.setattr(
+        extension,
+        "collect_provenance",
+        lambda **kwargs: {
+            **identity,
+            **hardware,
+            "spec_sha256": "spec",
+            "timing_scope": "test",
+            "build_context_sha256": "context",
+        },
+    )
+    checked = []
+    monkeypatch.setattr(
+        extension,
+        "measure_observation",
+        lambda *args: checked.append(args[0]) or {"status": "ok"},
+    )
+    monkeypatch.setattr(
+        extension,
+        "publish_profiles",
+        lambda *args: pytest.fail("validation writes no costs"),
+    )
+    assert extension.main(cli) == 0
+    assert len(checked) == 3
+    assert extension.read(results / "status.json")["planned"]["validation"][
+        "prediction_plan_sha256"
+    ] == extension.digest(path)
+
+
+@pytest.mark.parametrize("timeout", [False, True])
+def test_bootstrap_simulator_resumes_a_complete_resource_matrix(
+    extension, monkeypatch, tmp_path, timeout
+):
+    benchmark = extension.B
+    profile_id = "representative_size_grid"
+    catalog = tmp_path / "catalog"
+    simulator = catalog / "boolode"
+    simulator.mkdir(parents=True)
+    source = (
+        benchmark.DEFAULT_CATALOG_SIMULATORS_ROOT / "boolode" / "simulatorspec.json"
+    )
+    (simulator / source.name).write_bytes(source.read_bytes())
+    monkeypatch.setattr(benchmark, "DEFAULT_CATALOG_SIMULATORS_ROOT", catalog)
+    original_resolve = benchmark.resolve_simulator_targets
+    monkeypatch.setattr(
+        benchmark,
+        "resolve_simulator_targets",
+        lambda **kwargs: original_resolve(
+            **{**kwargs, "profile_filters": [f"boolode:{profile_id}"]}
+        ),
+    )
+    provenance = extension.read(source.with_name("cost.json"))["profiles"][0][
+        "benchmark_config"
+    ]["provenance"]
+    monkeypatch.setattr(extension, "collect_provenance", lambda **kwargs: provenance)
+    attempts = []
+
+    def run(**kwargs):
+        work = kwargs["workdir"]
+        attempts.append(work)
+        status = "timeout" if timeout and len(attempts) == 1 else "ok"
+        (work / "out").mkdir()
+        (work / "out" / "verified.txt").write_text("output")
+        return status, 2.0, 6, None, ""
+
+    def validate(work, profile, size, *, image_id):
+        return {
+            "dimension_semantics": {
+                "genes": "exported_genes",
+                "cells": "exported_columns",
+            },
+            "expression": {"genes": size.genes, "columns": size.cells},
+        }
+
+    monkeypatch.setattr(extension, "run_measurement", run)
+    monkeypatch.setattr(extension, "validate_dimensions", validate)
+    results = tmp_path / "results"
+    command = [
+        "--simulator",
+        "boolode",
+        "--ram-gb",
+        "8,32",
+        "--results-dir",
+        str(results),
+    ]
+    if timeout:
+        for _ in range(2):
+            with pytest.raises(RuntimeError, match="unsuccessful observations"):
+                extension.main(command)
+        assert extension.read(attempts[0] / "observation.json")["status"] == "timeout"
+        assert not (simulator / "cost.json").exists()
+    else:
+        assert extension.main(command) == 0
+        assert extension.main(command) == 0
+        points = extension.read(simulator / "cost.json")["profiles"][0][
+            "runtime_points"
+        ]
+        assert {point["ram_gb"] for point in points} == {8, 32}
+        assert len(points) == 6
+    assert len(attempts) == 18
