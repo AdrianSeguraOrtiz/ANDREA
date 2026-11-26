@@ -128,7 +128,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             )
             evaluation_report = base / "evaluation_report.json"
             evaluation_report.write_text(
-                json.dumps({"schema_version": "1.0", "metrics": []}) + "\n",
+                json.dumps({**self._evaluation_contract("run_a"), "metrics": []}) + "\n",
                 encoding="utf-8",
             )
             request = base / "comparison-request.json"
@@ -846,7 +846,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             evaluation_report.write_text(
                 json.dumps(
                     {
-                        "schema_version": "1.0",
+                        **self._evaluation_contract("group_compare"),
                         "metrics": [
                             {
                                 "tool_id": "group_tool_01",
@@ -1080,7 +1080,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             eval_a.write_text(
                 json.dumps(
                     {
-                        "schema_version": "1.0",
+                        **self._evaluation_contract("run_a"),
                         "metrics": [
                             {
                                 "tool_id": "tool_a",
@@ -1123,7 +1123,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             eval_b.write_text(
                 json.dumps(
                     {
-                        "schema_version": "1.0",
+                        **self._evaluation_contract("run_b"),
                         "metrics": [
                             {
                                 "tool_id": "tool_c",
@@ -1371,7 +1371,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             evaluation.write_text(
                 json.dumps(
                     {
-                        "schema_version": "1.0",
+                        **self._evaluation_contract("run"),
                         "metrics": [
                             {
                                 "tool_id": "tool_a",
@@ -1659,6 +1659,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             ]
             write_comparison_store(
                 sqlite_path,
+                source_universes={"source_a": self._universe(["g1", "g2", "g3"])},
                 network_index=network_index,
                 edge_scores=[],
                 distances=distances,
@@ -1821,6 +1822,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             ]
             write_comparison_store(
                 sqlite_path,
+                source_universes={"source_a": self._universe(["g1", "g2", "g3"])},
                 network_index=network_index,
                 edge_scores=[],
                 distances=distances,
@@ -1870,6 +1872,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             contexts = [f"group:g{idx}" for idx in range(6)]
             write_comparison_store(
                 sqlite_path,
+                source_universes={"source_a": self._universe(["g1", "g2", "g3"])},
                 network_index=[
                     {
                         "network_id": f"tool_a_group_g{idx}_topology",
@@ -1972,6 +1975,7 @@ class CompareNetworksCoreTests(unittest.TestCase):
             ]
             write_comparison_store(
                 sqlite_path,
+                source_universes={"source_a": self._universe(["g1", "g2", "g3"])},
                 network_index=network_index,
                 edge_scores=edge_scores,
                 distances=[],
@@ -2043,6 +2047,28 @@ class CompareNetworksCoreTests(unittest.TestCase):
         self.assertNotIn("weightedJaccardForMaps", view_script)
         self.assertNotIn("rankOverlapForMaps", view_script)
 
+    @staticmethod
+    def _universe(genes: list[str]) -> dict:
+        return {
+            "gene_ids": genes,
+            "source_ids": genes,
+            "target_ids": genes,
+            "allow_self_edges": False,
+            "scope": "dataset",
+        }
+
+    def _evaluation_contract(self, run_id: str) -> dict:
+        return {
+            "schema_version": "1.0",
+            "inputs": {
+                "inference_run_id": run_id,
+                "inference_dataset_fingerprint": {"algorithm": "sha256", "value": "a" * 64},
+            },
+            "ground_truth": {
+                "candidate_space": self._universe(["G1", "G2", "G3"]),
+            },
+        }
+
     def _write_run_report(
         self,
         path: Path,
@@ -2050,14 +2076,39 @@ class CompareNetworksCoreTests(unittest.TestCase):
         run_id: str,
         catalog_ids: dict[str, str],
     ) -> None:
+        rows = self._read_csv(path.parent / "merged_network_normalized.csv")
+        completed_contexts = {
+            tool_id: sorted({row["context"] for row in rows if row["tool_id"] == tool_id})
+            for tool_id in catalog_ids
+        }
         path.write_text(
             json.dumps(
                 {
                     "schema_version": "1.0",
                     "run_id": run_id,
                     "status": "executed",
-                    "dataset": {"id": f"dataset_{run_id}"},
-                    "tools": {"catalog_tool_ids": catalog_ids},
+                    "dataset": {
+                        "id": f"dataset_{run_id}",
+                        "fingerprint": {"algorithm": "sha256", "value": "a" * 64},
+                        "genes": 3,
+                        "gene_ids": ["G1", "G2", "G3"],
+                    },
+                    "tools": {
+                        "selected": list(catalog_ids),
+                        "completed": list(catalog_ids),
+                        "completed_contexts": completed_contexts,
+                        "catalog_tool_ids": catalog_ids,
+                        "tool_origins": {tool: "catalog" for tool in catalog_ids},
+                        "output_capabilities": {
+                            tool: {
+                                "tool_origin": "catalog",
+                                "catalog_tool_id": catalog_id,
+                                "directed": True,
+                                "sign": "mixed",
+                            }
+                            for tool, catalog_id in catalog_ids.items()
+                        },
+                    },
                     "outputs": {
                         "merged_network_normalized": "merged_network_normalized.csv"
                     },

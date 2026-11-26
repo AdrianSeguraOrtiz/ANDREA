@@ -1274,7 +1274,7 @@ class InferNetworkPreflightTests(InferNetworkCoreTestCase):
             self.assertIn("miniex3__01", report["runs"]["skipped"])
             self.assertIn("motif analysis", report["runs"]["skipped"]["miniex3__01"])
 
-    def test_catalog_warns_miniex3_supported_non_default_plant_defaults(self) -> None:
+    def test_catalog_defers_miniex3_supported_non_default_plant_configuration(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifest_path, _tools_params_path = self._write_miniex_bundle(
                 Path(tmp),
@@ -1292,17 +1292,18 @@ class InferNetworkPreflightTests(InferNetworkCoreTestCase):
                     for item in report["catalog"]["blocked"]
                 )
             )
-            warning = {
+            warnings = {
                 item["tool_id"]: item
                 for item in report["catalog"]["warning"]
-                if item["tool_id"] == "miniex3"
             }
-            self.assertIn("miniex3", warning)
-            self.assertTrue(
-                any(
-                    "reference_species=ath" in message
-                    for message in self._issue_messages(warning["miniex3"], "warn")
-                )
+            self.assertIn("miniex3", warnings)
+            self.assertEqual(
+                set(self._issue_messages(warnings["miniex3"], "warn")),
+                {
+                    "optional extra not provided: terms_of_interest",
+                    "optional extra not provided: enrichment_background",
+                    "optional extra not provided: grnboost_network",
+                },
             )
 
     def test_preflight_blocks_miniex3_supported_non_default_plant_default_run(
@@ -1324,7 +1325,7 @@ class InferNetworkPreflightTests(InferNetworkCoreTestCase):
                 "reference_species=ath", report["runs"]["skipped"]["miniex3__01"]
             )
 
-    def test_catalog_warns_miniex3_unsupported_plant_is_configurable(self) -> None:
+    def test_catalog_defers_miniex3_unsupported_plant_configuration(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifest_path, _tools_params_path = self._write_miniex_bundle(
                 Path(tmp),
@@ -1342,17 +1343,18 @@ class InferNetworkPreflightTests(InferNetworkCoreTestCase):
                     for item in report["catalog"]["blocked"]
                 )
             )
-            warning = {
+            warnings = {
                 item["tool_id"]: item
                 for item in report["catalog"]["warning"]
-                if item["tool_id"] == "miniex3"
             }
-            self.assertIn("miniex3", warning)
-            self.assertTrue(
-                any(
-                    "motif analysis" in message
-                    for message in self._issue_messages(warning["miniex3"], "warn")
-                )
+            self.assertIn("miniex3", warnings)
+            self.assertEqual(
+                set(self._issue_messages(warnings["miniex3"], "warn")),
+                {
+                    "optional extra not provided: terms_of_interest",
+                    "optional extra not provided: enrichment_background",
+                    "optional extra not provided: grnboost_network",
+                },
             )
 
     def test_preflight_warns_miniex3_unsupported_plant_without_motifs(self) -> None:

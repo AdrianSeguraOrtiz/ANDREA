@@ -61,6 +61,7 @@ EXECUTION_PHASES = {
     "collecting_results",
     "finalizing_grouped",
     "finalizing_group_aggregated",
+    "finalizing_series_aggregated",
     "merging_raw_networks",
     "normalizing_scores",
     "exporting_artifacts",
@@ -765,16 +766,21 @@ class ExecutionStateWriter:
         if match is None:
             return
         identifier = match.group(1).strip()
-        if not identifier:
+        warning = match.group(2).strip()
+        if not identifier or not warning:
             return
+        # The prefix routes a report message; the containing entry already
+        # identifies its owner. Keep the same text as native progress/results
+        # so replaying it into the state does not create a second issue.
         if identifier in self.payload.get("tools", {}):
-            self._add_tool_warning(identifier, text)
+            self._add_tool_warning(identifier, warning)
+            self._sync_wave_for_tool(identifier)
             tool = self.payload["tools"].get(identifier)
             logical_run_id = str(tool.get("run_id", "")).strip() if isinstance(tool, dict) else ""
             if logical_run_id:
-                self._add_logical_warning(logical_run_id, text)
+                self._add_logical_warning(logical_run_id, warning)
         elif identifier in self.payload.get("logical_runs", {}):
-            self._add_logical_warning(identifier, text)
+            self._add_logical_warning(identifier, warning)
         else:
             return
         self._recompute_summary()
@@ -862,6 +868,14 @@ class ExecutionStateWriter:
         for logical in logical_runs.values():
             if not isinstance(logical, dict):
                 continue
+            series_aggregated = logical.get("execution_mode") == "series_aggregated"
+            if (
+                series_aggregated
+                and logical.get("status") in FINAL_TOOL_STATUSES
+                and logical.get("phase") in {"done", "failed"}
+            ):
+                # Only mark_logical_result finishes this ANDREA-derived output.
+                continue
             physical_ids = [
                 str(tool_id)
                 for tool_id in logical.get("physical_tasks", [])
@@ -878,12 +892,18 @@ class ExecutionStateWriter:
                 for tool_id in physical_ids
             ]
             logical["percent"] = int(round(sum(percents) / max(1, len(percents))))
+            if series_aggregated:
+                logical["percent"] = min(logical["percent"], 99)
             if any(status == "running" for status in statuses):
                 logical["status"] = "running"
                 logical["phase"] = "running_tools"
                 logical["message"] = "Running"
             elif statuses and all(status in FINAL_TOOL_STATUSES for status in statuses):
-                if all(status == "failed" for status in statuses):
+                if series_aggregated:
+                    logical["status"] = "running"
+                    logical["phase"] = "finalizing_series_aggregated"
+                    logical["message"] = "Finalizing trajectory results"
+                elif all(status == "failed" for status in statuses):
                     logical["status"] = "failed"
                     logical["phase"] = "failed"
                     logical["message"] = "Failed"

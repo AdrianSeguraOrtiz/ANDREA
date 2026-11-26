@@ -145,21 +145,8 @@ def _collect_compatibility_rule_issues(
             errors.append(f"compatibility_rules[{idx}].message is required")
             continue
         if catalog_scan and _compatibility_rule_has_mutable_conditions(rule):
-            try:
-                matches = _compatibility_rule_matches(
-                    rule=rule,
-                    toolspec=toolspec,
-                    dataset=dataset,
-                    resolved_params=resolved_params,
-                    resolved_execution=resolved_execution,
-                )
-            except ValueError as exc:
-                errors.append(f"compatibility_rules[{idx}]: {exc}")
-                continue
-            if matches:
-                warnings.append(
-                    f"[{warning_prefix}] {message}" if warning_prefix else message
-                )
+            # Discovery has no requested configuration. Defer the whole rule,
+            # including mixed dataset/parameter conditions, to run validation.
             continue
         try:
             matches = _compatibility_rule_matches(

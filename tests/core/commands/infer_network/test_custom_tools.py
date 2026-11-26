@@ -24,6 +24,35 @@ from andrea.core.commands.infer_network.commons.tools import (
 
 
 class CustomToolsContractTests(unittest.TestCase):
+    def test_series_aggregated_requires_runtime_descriptors_and_round_trips(self) -> None:
+        from dataclasses import replace
+
+        tool = self._valid_tool()
+        tool["execution_mode"] = "series_aggregated"
+        constraints = self._constraints()
+        constraints = replace(
+            constraints,
+            column_kinds=constraints.column_kinds | {"timepoints"},
+            extra_input_keys=constraints.extra_input_keys | {"column_descriptors"},
+            extra_input_filenames={**constraints.extra_input_filenames, "column_descriptors": "column_descriptors.tsv"},
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            specs, blocked = normalize_custom_tools_payload(
+                payload={"tools": [tool]}, tools_root=Path(tmp), constraints=constraints,
+            )
+            self.assertEqual(specs, {})
+            self.assertIn("requires runtime input column_descriptors", str(blocked))
+            tool["extra_inputs"] = ["column_descriptors"]
+            specs, blocked = normalize_custom_tools_payload(
+                payload={"tools": [tool]}, tools_root=Path(tmp), constraints=constraints,
+            )
+        self.assertEqual(blocked, [])
+        spec = specs["custom_demo_01"]
+        self.assertEqual(_parse_execution_capabilities(tool_id="custom_demo_01", toolspec=spec), ["series_aggregated"])
+        self.assertEqual(spec["temporal_requirements"]["observation_types"], ["time_series"])
+        self.assertEqual(spec["accepts"], ["timepoints"])
+        self.assertEqual(serialize_custom_tools(specs), {"tools": [tool]})
+
     def test_custom_tools_file_requires_at_least_one_definition(self) -> None:
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -647,7 +676,7 @@ class CustomToolsContractTests(unittest.TestCase):
                     blocked[0]["issues"][0]["message"],
                 )
 
-    def test_catalog_scan_uses_fixed_custom_group_execution_mode(self) -> None:
+    def test_catalog_scan_defers_custom_group_execution_requirements(self) -> None:
         tool = self._valid_tool()
         tool["execution_mode"] = "group_emulated"
         specs, blocked = self._normalize(tool)
@@ -679,12 +708,8 @@ class CustomToolsContractTests(unittest.TestCase):
         self.assertEqual(report["blocked"], [])
         entry = report["warning"][0]
         self.assertEqual(entry["tool_id"], "custom_demo_01")
-        self.assertTrue(
-            any(
-                issue["code"] == "conditional_required"
-                and "groups is required" in issue["message"]
-                for issue in entry["issues"]
-            ),
+        self.assertFalse(
+            any(issue["code"] == "conditional_required" for issue in entry["issues"]),
             entry,
         )
 

@@ -104,6 +104,17 @@ function assertThrows(callback, expected) {
       },
     },
   };
+  reset();
+  assertThrows(() => api.addCustomToolDefinition({...valid, execution_mode: "series_aggregated"}),
+    "series_aggregated requires runtime input column_descriptors");
+  const seriesTool = {...valid, execution_mode: "series_aggregated", extra_inputs: ["column_descriptors"]};
+  api.addCustomToolDefinition(seriesTool);
+  assert(state.bootstrap.tools[0].execution_capabilities.join(",") === "series_aggregated",
+    "series aggregation does not expose a companion global mode");
+  assert(JSON.stringify(api.customToolsPayload()) === JSON.stringify({tools: [seriesTool]}),
+    "series custom tool round trips without a redundant groups input");
+  reset();
+
   const paramsSchema = {
     alpha: {
       type: "float",

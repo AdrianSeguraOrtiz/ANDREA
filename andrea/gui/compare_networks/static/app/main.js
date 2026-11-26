@@ -245,6 +245,13 @@ function sourceDisplayName(report, sourceId) {
   return source?.label || sourceId;
 }
 
+function comparisonScopeSummary(report, sourceId) {
+  const source = report.sources.find((item) => item.source_id === sourceId);
+  const universe = source.comparison_universe;
+  const scope = universe.scope === "evaluated" ? "Evaluated candidates" : "Complete dataset";
+  return `${scope}: ${universe.gene_ids.length} dataset genes, ${universe.source_ids.length} candidate sources, ${universe.target_ids.length} candidate targets; self-edges ${universe.allow_self_edges ? "included" : "excluded"}.`;
+}
+
 function evaluationSummaryValue(summary) {
   const value = Number(summary?.median);
   return Number.isFinite(value) ? value : null;
@@ -1096,6 +1103,7 @@ function renderDistanceExplorer(report) {
           <div id="distance-specific-list" class="distance-specific-list"></div>
         </div>
       </section>
+      <p id="distance-comparison-scope" class="subtle">${escapeHtml(comparisonScopeSummary(report, state.activeSourceId))}</p>
       <section id="distance-view-status" class="empty hidden">Loading distance maps...</section>
       <section id="distance-level-tabs"></section>
       <section class="distance-levels" id="distance-levels"></section>
@@ -1105,6 +1113,7 @@ function renderDistanceExplorer(report) {
     state.activeSourceId = event.target.value;
     state.distanceSelectedContexts = [];
     state.distanceSpecificQuery = "";
+    $("#distance-comparison-scope").textContent = comparisonScopeSummary(report, state.activeSourceId);
     refreshDistanceSpecificContexts(report).then(() => refreshDistanceView(report));
   });
   $("#distance-family-select")?.addEventListener("change", (event) => {
@@ -1286,6 +1295,7 @@ function renderEdgeSourceCards(report) {
         <aside class="edge-preview-card ${alreadySelected ? "is-added" : ""}" style="${sourceAccentStyle(report, builder.sourceId)}">
           <span class="edge-preview-eyebrow">Preview</span>
           <div class="edge-preview-title">${sourceSwatchHtml(report, builder.sourceId)} ${escapeHtml(previewSource)}</div>
+          <div class="muted">${escapeHtml(comparisonScopeSummary(report, builder.sourceId))}</div>
           <div class="edge-preview-chain">
             ${contextChipHtml(previewType)}
             <span>${escapeHtml(previewElement || "context")}</span>
@@ -1410,7 +1420,7 @@ function renderEdgeExplorer(report) {
         <div class="table-controls">
           <div>
             <h2>Ordered Edge Differences</h2>
-            <div class="subtle">Select ordered tools from the source cards. Only the requested top rows are sent to the browser.</div>
+            <div class="subtle">Edges are compared within the intersection of the selected sources' declared candidate domains. Dataset genes are retained even when a network has no incident edges. Evaluation overlays retain their original evaluation scope.</div>
           </div>
         </div>
         <section id="edge-level-tabs"></section>
@@ -1545,7 +1555,7 @@ function renderEdgeLevelResult(levelResult) {
       <div class="level-head">
         <div>
           <h3>${escapeHtml(level[0].toUpperCase() + level.slice(1))}</h3>
-          <div class="subtle">${escapeHtml(levelResult.common_genes)} common genes · ${escapeHtml(levelResult.comparable_edges)} comparable edges</div>
+          <div class="subtle">${escapeHtml(levelResult.common_genes)} shared dataset genes · ${escapeHtml(levelResult.comparable_edges)} comparable reported edges</div>
         </div>
         <div class="badges">
           <span class="badge">top ${escapeHtml(levelResult.limit)}</span>

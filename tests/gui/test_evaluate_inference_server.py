@@ -57,6 +57,7 @@ def _strict_run_report(
             "column_kind": "cells",
             "expression_profile": "single_cell",
             "genes": 2,
+            "gene_ids": ["G1", "G2"],
             "columns": 2,
             "expression_matrix_path": "input/expression.tsv",
         },

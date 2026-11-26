@@ -125,6 +125,15 @@ frozen separately from parameters;
 `ram_gb` is preserved without decimal rounding and converted only to its
 nearest-byte representation for the exact Docker memory limit applied to every
 physical task in that logical run.
+Without usable measurements, automatic RAM receives the task's share of the
+CPU budget: `max_ram_gb * threads / max_cores`, with a 4 GiB minimum capped by
+the total budget. The same policy applies outside the measured size envelope;
+measured container limits are retained within it. This allocation is a budget,
+not a prediction of memory consumption. The planner first packs independent
+tasks into waves, then distributes spare cores among unmeasured tasks that
+declare threading support and have no explicit CPU request. It preserves wave
+membership, tool thread ceilings, explicit RAM requests and the total resource
+limits. Increasing threads without measurements does not reduce the ETA.
 `threads` is the CPU quota and may be smaller than the number of CPUs in the
 allowed affinity domain. The optional timeout is enforced inside ANDREA so
 detached containers are terminated and their logs and telemetry are retained.
@@ -186,6 +195,26 @@ print(report["outputs"]["comparison_sqlite"])
 By default the core writes the complete public CSV artifacts, including
 `edge_scores.csv`. GUI code may call the same core with deferred export options,
 but user scripts should normally keep the default complete output.
+
+Comparison universes are declared by the input reports, independently of which
+genes have incident edges in a tool's output. `run_report.dataset.gene_ids`
+preserves the complete expression gene universe, including isolated genes.
+Without an evaluation, comparisons use all dataset genes as sources and targets,
+excluding self-edges. With an evaluation, comparisons use its frozen
+`ground_truth.candidate_space` (`gene_ids`, `source_ids`, `target_ids` and
+`allow_self_edges`). The evaluation must match the inference run ID and dataset
+fingerprint; dataset display names need not match. Every comparison source records
+the effective `comparison_universe` and displays its scope in the GUI and report.
+
+Candidate domains are projected to the requested topology, directed or signed
+level before filtering. The interactive explorer intersects the selected sources'
+declared domains, never the nodes observed in their inferred networks. Evaluation
+overlays retain their original evaluation scope. A successfully completed empty
+network remains in the inventory; failed tool runs do not. Reported edges whose
+minimum score normalizes to zero remain present for ranking and inventory, while
+their normalized weight is still zero in weighted distances. The reports and
+SQLite store carry this metadata in the existing bundles; no additional user
+input is required.
 
 ## Progress Callbacks
 

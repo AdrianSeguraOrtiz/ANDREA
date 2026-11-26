@@ -45,6 +45,7 @@ from .commons.dataset import (
     _load_groups_by_column,
     _parse_dataset_context,
     _read_column_phenotype_labels,
+    _read_expression_axes,
     _read_expression_columns,
 )
 from .commons.execution_state import ExecutionStateWriter
@@ -113,7 +114,7 @@ def _relativize_result_payload(payload: Any, *, base_dir: Path) -> Any:
 
 
 def _load_logical_runs_from_plan(
-    plan_payload: dict[str, Any]
+    plan_payload: dict[str, Any],
 ) -> dict[str, dict[str, Any]]:
     raw_runs = plan_payload.get("runs", [])
     if not isinstance(raw_runs, list):
@@ -217,6 +218,7 @@ def _validate_physical_task_plan(
             )
 
         group_labels: set[str] = set()
+        series_ids: set[str] = set()
         for index, physical in enumerate(physical_tasks, start=1):
             if not isinstance(physical, dict):
                 raise ValueError(
@@ -287,6 +289,20 @@ def _validate_physical_task_plan(
                         f"[{run_id}] group_aggregated requires the canonical "
                         "column-native child and aggregation task"
                     )
+            elif mode == "series_aggregated":
+                series_id = physical.get("series_id")
+                if (
+                    task_id == run_id
+                    or group_label is not None
+                    or not isinstance(series_id, str)
+                    or not series_id
+                    or series_id in series_ids
+                ):
+                    raise ValueError(
+                        f"[{run_id}] series_aggregated requires a distinct task "
+                        "and series_id for every trajectory, with group_label=null"
+                    )
+                series_ids.add(series_id)
             expected[task_id] = (run_id, physical)
 
     observed: dict[str, ToolPlanItem] = {}
@@ -412,8 +428,9 @@ def _clear_previous_execution_artifacts(
         _remove_runtime_artifact(tool_dir / "io")
         _remove_runtime_artifact(tool_dir / "group_execution.log")
         _remove_runtime_artifact(tool_dir / "group_aggregation.log")
+        _remove_runtime_artifact(tool_dir / "series_aggregation.log")
         mode = str(logical_spec["execution"]["mode"])
-        if mode == "group_emulated":
+        if mode in {"group_emulated", "series_aggregated"}:
             _remove_runtime_artifact(tool_dir / "subruns")
         elif mode == "group_aggregated":
             _remove_runtime_artifact(tool_dir / "upstream_column_native")
@@ -447,7 +464,7 @@ def _planned_contexts_by_run(
 
     for run_id, logical_spec in logical_runs.items():
         mode = str(logical_spec["execution"].get("mode", "")).strip()
-        if mode == "global":
+        if mode in {"global", "series_aggregated"}:
             contexts = {"global"}
         elif mode == "column_native":
             contexts = {f"column:{column_id}" for column_id in expression_columns}
@@ -557,12 +574,32 @@ def _prepare_group_expression_sources(
             + ", ".join(missing_groups)
         )
 
-    shared_group_dir = run_dir / "shared" / "groups"
+    return _prepare_partition_expression_sources(
+        run_dir=run_dir,
+        shared_expression=shared_expression,
+        partition_columns={
+            label: group_to_columns[label]
+            for label in group_order
+            if label in required_group_labels
+        },
+        namespace="groups",
+    )
+
+
+def _prepare_partition_expression_sources(
+    *,
+    run_dir: Path,
+    shared_expression: Path,
+    partition_columns: dict[str, list[str]],
+    namespace: str,
+) -> dict[str, Path]:
+    """Materialize complete column subsets without altering their identifiers."""
+    shared_group_dir = run_dir / "shared" / namespace
     shared_group_dir.parent.mkdir(parents=True, exist_ok=True)
     prepared_relpaths: dict[str, Path] = {}
 
     with tempfile.TemporaryDirectory(
-        prefix=".groups-",
+        prefix=f".{namespace}-",
         dir=shared_group_dir.parent,
     ) as staging_raw:
         staging_dir = Path(staging_raw)
@@ -582,9 +619,9 @@ def _prepare_group_expression_sources(
                 for idx, column in enumerate(header[1:], start=1)
             }
             outputs: dict[str, tuple[Any, list[int]]] = {}
-            for idx, group_label in enumerate(group_order, start=1):
-                if group_label not in required_group_labels:
-                    continue
+            for idx, (group_label, columns) in enumerate(
+                partition_columns.items(), start=1
+            ):
                 relpath = (
                     Path(f"{idx:02d}_{_slugify_token(group_label)}") / "expression.tsv"
                 )
@@ -598,9 +635,7 @@ def _prepare_group_expression_sources(
                     delimiter="\t",
                     lineterminator="\n",
                 )
-                keep_indices = [0] + [
-                    column_indices[column] for column in group_to_columns[group_label]
-                ]
+                keep_indices = [0] + [column_indices[column] for column in columns]
                 writer.writerow([header[index] for index in keep_indices])
                 outputs[group_label] = (writer, keep_indices)
                 prepared_relpaths[group_label] = relpath
@@ -630,12 +665,36 @@ def _prepare_group_expression_sources(
     }
 
 
-def _column_context_id(context: str) -> str | None:
-    prefix = "column:"
-    if not context.startswith(prefix):
-        return None
-    column_id = context.removeprefix(prefix).strip()
-    return column_id or None
+def _prepare_series_input_sources(
+    *,
+    run_dir: Path,
+    shared_expression: Path,
+    descriptors_path: Path,
+    partitions: list[dict[str, Any]],
+) -> dict[str, tuple[Path, Path]]:
+    expression_sources = _prepare_partition_expression_sources(
+        run_dir=run_dir,
+        shared_expression=shared_expression,
+        partition_columns={p["series_id"]: p["columns"] for p in partitions},
+        namespace="series",
+    )
+    with descriptors_path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        fieldnames = reader.fieldnames
+        rows = {row["column"]: row for row in reader}
+    sources = {}
+    for partition in partitions:
+        series_id = partition["series_id"]
+        expression_path = expression_sources[series_id]
+        descriptor_path = expression_path.with_name("column_descriptors.tsv")
+        with descriptor_path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(
+                handle, fieldnames=fieldnames, delimiter="\t", lineterminator="\n"
+            )
+            writer.writeheader()
+            writer.writerows(rows[column] for column in partition["columns"])
+        sources[series_id] = (expression_path, descriptor_path)
+    return sources
 
 
 def _aggregate_column_rows_by_group(
@@ -643,23 +702,37 @@ def _aggregate_column_rows_by_group(
     rows: Iterable[dict[str, Any]],
     group_to_columns: dict[str, list[str]],
 ) -> Iterable[dict[str, Any]]:
-    column_to_group: dict[str, str] = {}
-    for group_label, columns in group_to_columns.items():
-        for column in columns:
-            column_to_group[str(column)] = group_label
+    yield from _aggregate_network_rows(
+        rows=rows,
+        context_to_output={
+            f"column:{column}": f"group:{label}"
+            for label, columns in group_to_columns.items()
+            for column in columns
+        },
+        output_sizes={
+            f"group:{label}": len(columns)
+            for label, columns in group_to_columns.items()
+        },
+        evidence="andrea_group_agg_mean_effect",
+    )
+
+
+def _aggregate_network_rows(
+    *,
+    rows: Iterable[dict[str, Any]],
+    context_to_output: dict[str, str],
+    output_sizes: dict[str, int],
+    evidence: str,
+) -> Iterable[dict[str, Any]]:
+    """Equal-weight signed-effect mean, including absent edges as zero."""
 
     aggregate: dict[tuple[str, str, str], list[Any]] = {}
     for row in rows:
-        column_id = _column_context_id(str(row.get("context", "")))
-        if column_id is None:
-            raise ValueError(
-                "group_aggregated requires every upstream network row to use a "
-                "column:<id> context"
-            )
-        group_label = column_to_group.get(column_id)
+        context = str(row.get("context", ""))
+        group_label = context_to_output.get(context)
         if group_label is None:
             raise ValueError(
-                f"column context '{column_id}' is not present in groups.tsv"
+                f"Network context {context!r} is absent from the aggregation mapping"
             )
         key = (group_label, str(row["source"]), str(row["target"]))
         state = aggregate.setdefault(key, [0.0, False, 0.0])
@@ -675,7 +748,7 @@ def _aggregate_column_rows_by_group(
             state[2] = float(state[2]) + score
 
     for (group_label, source, target), state in aggregate.items():
-        denominator = max(1, len(group_to_columns[group_label]))
+        denominator = output_sizes[group_label]
         signed_sum = float(state[0])
         unknown_sum = float(state[2])
         if bool(state[1]):
@@ -701,8 +774,8 @@ def _aggregate_column_rows_by_group(
             "target": target,
             "score": score,
             "sign": sign,
-            "evidence": "andrea_group_agg_mean_effect",
-            "context": f"group:{group_label}",
+            "evidence": evidence,
+            "context": group_label,
         }
 
 
@@ -1096,7 +1169,12 @@ def _finalize_grouped_logical_run(
     out_dir = tool_dir / "io" / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
     progress_path = out_dir / "progress.json"
-    logs_path = tool_dir / "group_execution.log"
+    aggregate_series = logical_spec["execution"]["mode"] == "series_aggregated"
+    label_key = "series_id" if aggregate_series else "group_label"
+    label_kind = "series" if aggregate_series else "group"
+    logs_path = tool_dir / (
+        "series_aggregation.log" if aggregate_series else "group_execution.log"
+    )
 
     child_payload: dict[str, Any] = {}
     child_failures: list[tuple[str, ToolExecutionResult]] = []
@@ -1107,7 +1185,7 @@ def _finalize_grouped_logical_run(
 
     for physical in logical_spec["physical_tasks"]:
         task_id = str(physical.get("task_id", "")).strip()
-        group_label = str(physical.get("group_label", "")).strip()
+        group_label = str(physical.get(label_key, "")).strip()
         result = child_results.get(task_id)
         if result is None:
             result = ToolExecutionResult(
@@ -1131,11 +1209,11 @@ def _finalize_grouped_logical_run(
         measured_children.append(result)
         child_payload[task_id] = {
             **result_payload_with_resource_outcome(result),
-            "group_label": group_label,
+            label_key: group_label,
             "output_dir": str(physical.get("output_dir", "")),
         }
         for warning in result.warnings:
-            text = f"[group:{group_label}] {warning}"
+            text = f"[{label_kind}:{group_label}] {warning}"
             if text not in result_warnings:
                 result_warnings.append(text)
 
@@ -1169,7 +1247,7 @@ def _finalize_grouped_logical_run(
             )
             if unexpected_contexts:
                 error = (
-                    "group_emulated child output must use only the physical "
+                    f"{logical_spec['execution']['mode']} child output must use only the physical "
                     f"global context; found {unexpected_contexts}"
                 )
                 child_failures.append(
@@ -1191,7 +1269,9 @@ def _finalize_grouped_logical_run(
                 child_payload[task_id]["error"] = error
                 continue
             for row in rows:
-                row["context"] = f"group:{group_label}"
+                row["context"] = (
+                    group_label if aggregate_series else f"group:{group_label}"
+                )
             child_rows.extend(rows)
             successful_groups.append(group_label)
             continue
@@ -1199,12 +1279,20 @@ def _finalize_grouped_logical_run(
 
     network_path: str | None = None
     parent_network = out_dir / "network.csv"
-    if successful_groups:
+    if successful_groups and not aggregate_series:
         _write_network_rows(path=parent_network, rows=child_rows, include_tool_id=False)
         network_path = str(parent_network.resolve())
 
     failed_groups = [label for label, _result in child_failures]
-    if child_failures and successful_groups:
+    if aggregate_series and child_failures:
+        status = "failed"
+        error = (
+            f"Global series aggregation requires all trajectories; "
+            f"{len(child_failures)}/{len(logical_spec['physical_tasks'])} failed: "
+            + ", ".join(failed_groups)
+        )
+        _remove_runtime_artifact(parent_network)
+    elif child_failures and successful_groups:
         failure_summary = f"{len(child_failures)}/{len(logical_spec['physical_tasks'])} grouped executions failed"
         if failed_groups:
             failure_summary += f" ({', '.join(failed_groups)})"
@@ -1221,7 +1309,19 @@ def _finalize_grouped_logical_run(
     else:
         status = "completed"
         error = None
-        _write_network_rows(path=parent_network, rows=child_rows, include_tool_id=False)
+        output_rows = (
+            _aggregate_network_rows(
+                rows=child_rows,
+                context_to_output={label: "global" for label in successful_groups},
+                output_sizes={"global": len(logical_spec["physical_tasks"])},
+                evidence="andrea_series_agg_mean_effect",
+            )
+            if aggregate_series
+            else child_rows
+        )
+        _write_network_rows(
+            path=parent_network, rows=output_rows, include_tool_id=False
+        )
         network_path = str(parent_network.resolve())
 
     if status == "completed" and result_warnings:
@@ -1237,7 +1337,7 @@ def _finalize_grouped_logical_run(
             "done" if status in {"completed", "completed_with_warnings"} else "failed"
         ),
         "message": (
-            f"{len(successful_groups)}/{len(logical_spec['physical_tasks'])} grouped executions completed"
+            f"{len(successful_groups)}/{len(logical_spec['physical_tasks'])} {label_kind} executions completed"
         ),
         "warnings": result_warnings,
     }
@@ -1251,7 +1351,7 @@ def _finalize_grouped_logical_run(
     ]
     for group_label, result in child_failures:
         reason = str(result.error or f"exit_code={result.exit_code}").strip()
-        log_lines.append(f"[group:{group_label}] {reason}")
+        log_lines.append(f"[{label_kind}:{group_label}] {reason}")
     for warning in result_warnings:
         log_lines.append(f"warning={warning}")
     logs_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
@@ -1289,6 +1389,18 @@ def _finalize_grouped_logical_run(
         "execution": logical_spec["execution"],
         "physical_tasks_total": len(logical_spec["physical_tasks"]),
         "child_results": child_payload,
+        **(
+            {
+                "aggregation": {
+                    "rule": "mean_signed_effect_by_series",
+                    "series_count": len(logical_spec["physical_tasks"]),
+                    "completed_series_count": len(successful_groups),
+                    "weighting": "equal_per_series",
+                }
+            }
+            if aggregate_series
+            else {}
+        ),
     }
     return logical_result, logical_payload
 
@@ -1460,6 +1572,11 @@ def run_infer_network_plan(
         raise ValueError(
             "run_report dataset.fingerprint does not match the frozen dataset inputs"
         )
+    observed_gene_ids, _ = _read_expression_axes(dataset.expression_matrix_path)
+    if report_dataset.get("gene_ids") != observed_gene_ids:
+        raise ValueError(
+            "run_report dataset.gene_ids does not match the frozen expression matrix"
+        )
 
     resolved_params_by_tool: dict[str, dict[str, Any]] = {}
     for run_id in selected_tools:
@@ -1478,6 +1595,7 @@ def run_infer_network_plan(
     compatibility_warnings: list[str] = []
     active_extra_input_keys_by_run: dict[str, set[str]] = {}
     runtime_extra_input_keys_by_run: dict[str, set[str]] = {}
+    series_partitions_by_run: dict[str, list[dict[str, Any]]] = {}
     expected_runtime_input_contract_by_run: dict[str, dict[str, Any]] = {}
     available_extra_inputs = {
         input_key for input_key, path in dataset.extras.items() if path is not None
@@ -1537,8 +1655,7 @@ def run_infer_network_plan(
         if expected_origin == "custom":
             if toolspec.get("_andrea_run_id") != run_id:
                 raise ValueError(
-                    f"Custom tool {catalog_tool_id!r} is not bound to run_id "
-                    f"{run_id!r}"
+                    f"Custom tool {catalog_tool_id!r} is not bound to run_id {run_id!r}"
                 )
             required_execution = {"mode": toolspec.get("_andrea_execution_mode")}
             if resolved_execution_by_tool.get(run_id) != required_execution:
@@ -1560,12 +1677,29 @@ def run_infer_network_plan(
         from .commons.tools import _validate_requested_temporal_inputs
 
         temporal_summary, temporal_errors, _ = _validate_requested_temporal_inputs(
-            toolspec=toolspec, dataset=dataset
+            toolspec=toolspec,
+            dataset=dataset,
+            resolved_execution=resolved_execution,
+            resolved_params=resolved_params_by_tool[run_id],
         )
         if temporal_errors:
             raise ValueError(
                 f"[{run_id}] temporal validation: {'; '.join(temporal_errors)}"
             )
+        if resolved_execution["mode"] == "series_aggregated":
+            partitions = temporal_summary["series_partitions"]
+            expected_partitions = {
+                p["series_id"]: len(p["columns"]) for p in partitions
+            }
+            actual_partitions = {
+                task["series_id"]: task["columns"]
+                for task in logical_spec["physical_tasks"]
+            }
+            if actual_partitions != expected_partitions:
+                raise ValueError(
+                    f"[{run_id}] planned series do not match column_descriptors"
+                )
+            series_partitions_by_run[run_id] = partitions
         runtime_input_snapshot = _build_runtime_input_snapshot(
             run_id=run_id,
             catalog_tool_id=catalog_tool_id,
@@ -1716,12 +1850,24 @@ def run_infer_network_plan(
         for issue in run_report.get("issues", [])
         if isinstance(issue, dict) and issue.get("code") != "planning_warning"
     ]
-    warnings = list(compatibility_warnings)
-    warning_state_cursor = _sync_warning_messages_to_state(
-        state_writer=state_writer,
-        warnings=warnings,
-        cursor=0,
-    )
+    # These rules describe the requested configuration, already exposed during
+    # preflight. Preserve their origin in the report without presenting them as
+    # incidents observed in a queued or running container.
+    for message in compatibility_warnings:
+        if not any(
+            issue.get("code") == "compatibility_rule"
+            and issue.get("message") == message
+            for issue in report_issues
+        ):
+            report_issues.append(
+                make_issue(
+                    severity="warn",
+                    code="compatibility_rule",
+                    message=message,
+                )
+            )
+    warnings: list[str] = []
+    warning_state_cursor = 0
     runtime_warnings: list[str] = []
     physical_results: dict[str, ToolExecutionResult] = {}
     merged_raw_path = None
@@ -1737,6 +1883,21 @@ def run_infer_network_plan(
         run_dir=run_dir,
         dataset=dataset,
         constraints=constraints,
+    )
+
+    series_partitions = {}
+    for run_id, partitions in series_partitions_by_run.items():
+        for partition in partitions:
+            series_partitions[partition["series_id"]] = partition
+    series_input_sources = (
+        _prepare_series_input_sources(
+            run_dir=run_dir,
+            shared_expression=shared_expression,
+            descriptors_path=shared_extras["column_descriptors"],
+            partitions=list(series_partitions.values()),
+        )
+        if series_partitions
+        else {}
     )
 
     has_group_aggregated = any(
@@ -1805,6 +1966,15 @@ def run_infer_network_plan(
                     f"plan.json logical run '{logical_run_id}' contains invalid physical task"
                 )
             expression_source = shared_expression
+            task_extras = shared_extras
+            if logical_spec["execution"]["mode"] == "series_aggregated":
+                expression_source, descriptors_source = series_input_sources[
+                    physical["series_id"]
+                ]
+                task_extras = {
+                    **shared_extras,
+                    "column_descriptors": descriptors_source,
+                }
             if (
                 str(logical_spec["execution"].get("mode", "")).strip()
                 == "group_emulated"
@@ -1824,7 +1994,7 @@ def run_infer_network_plan(
                 resolved_params=resolved_params,
                 resolved_execution=physical_execution,
                 shared_expression=shared_expression,
-                shared_extras=shared_extras,
+                shared_extras=task_extras,
                 extra_input_keys=runtime_extra_input_keys_by_run.get(logical_run_id),
                 expression_source=expression_source,
             )
@@ -1952,9 +2122,13 @@ def run_infer_network_plan(
 
         state_writer.update_global(
             status="running",
-            phase="finalizing_grouped",
+            phase=(
+                "finalizing_series_aggregated"
+                if execution_mode == "series_aggregated"
+                else "finalizing_grouped"
+            ),
             percent=72,
-            message=f"Combining grouped outputs for {logical_run_id}.",
+            message=f"Finalizing {execution_mode} output for {logical_run_id}.",
         )
         grouped_children = {
             str(physical.get("task_id", "")).strip(): physical_results.get(
@@ -2154,16 +2328,16 @@ def run_infer_network_plan(
             "task_started_monotonic_ns": run_started_monotonic_ns,
         }
     )
-    execution_measurement["telemetry"][
-        "cpu_semantics"
-    ] = "sum_of_physical_container_cpu_excludes_andrea_host_process"
+    execution_measurement["telemetry"]["cpu_semantics"] = (
+        "sum_of_physical_container_cpu_excludes_andrea_host_process"
+    )
     execution_measurement["telemetry"]["wall_semantics"] = (
         "andrea_execution_end_to_end_including_input_verification_preparation_"
         "scheduling_merging_and_requested_output_materialization"
     )
-    execution_measurement["telemetry"][
-        "memory_semantics"
-    ] = "overlap_upper_bound_from_physical_container_peaks_excludes_andrea_host_process"
+    execution_measurement["telemetry"]["memory_semantics"] = (
+        "overlap_upper_bound_from_physical_container_peaks_excludes_andrea_host_process"
+    )
     run_report["status"] = "executed"
     run_report["tools"] = {
         "selected": selected_tools,
@@ -2256,9 +2430,7 @@ def run_infer_network_plan(
     print(f"  skipped tools: {len(skipped_tools)}")
     print(f"  completed tools: {len(completed_tools)}")
     print(f"  failed tools: {len(failed_tools)}")
-    print(
-        "  elapsed time: " f"{float(execution_measurement['wall_time_seconds']):.2f}s"
-    )
+    print(f"  elapsed time: {float(execution_measurement['wall_time_seconds']):.2f}s")
     print(f"  waves: {len(waves)}")
     if merged_raw_path:
         print(f"  merged raw: {merged_raw_path}")
@@ -2274,8 +2446,7 @@ def run_infer_network_plan(
         print(f"  merged normalized graphml: {merged_norm_graphml_path}")
     if merged_norm_cytoscape_script_path:
         print(
-            "  merged normalized cytoscape preset:"
-            f" {merged_norm_cytoscape_script_path}"
+            f"  merged normalized cytoscape preset: {merged_norm_cytoscape_script_path}"
         )
     warning_count = len(
         issue_messages(

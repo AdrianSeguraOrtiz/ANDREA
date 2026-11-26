@@ -15,6 +15,8 @@ from andrea.core.commands.compare_networks.models import (
     SourceData,
 )
 from andrea.core.commands.compare_networks.utils import slugify
+from andrea.core.commands.compare_networks.universe import ComparisonUniverse
+from andrea.core.shared.dataset_identity import validate_dataset_fingerprint
 from andrea.core.shared.json_io import load_json_object, write_json
 from andrea.core.shared.network_context import (
     normalize_network_context,
@@ -45,13 +47,93 @@ def load_source_data(source: ComparisonSource) -> SourceData:
             raise ValueError(
                 f"[{source.source_id}] evaluation_report must contain a metrics array"
             )
+    universe = resolve_comparison_universe(
+        run_report=run_report,
+        evaluation_report=evaluation_report,
+        source_id=source.source_id,
+    )
+    dataset_genes = set(run_report["dataset"]["gene_ids"])
+    for row in rows:
+        if row.source not in dataset_genes or row.target not in dataset_genes:
+            raise ValueError(
+                f"[{source.source_id}] network edge {row.source!r} -> {row.target!r} "
+                "references genes outside run_report.dataset.gene_ids"
+            )
     return SourceData(
         source=source,
         run_report=run_report,
         evaluation_report=evaluation_report,
         normalized_network_path=normalized_network_path,
         rows=rows,
+        universe=universe,
     )
+
+
+def resolve_comparison_universe(
+    *,
+    run_report: dict[str, Any],
+    evaluation_report: Optional[dict[str, Any]],
+    source_id: str,
+) -> ComparisonUniverse:
+    """Resolve the declared domain without inspecting the inferred graph support."""
+    dataset = run_report.get("dataset")
+    if not isinstance(dataset, dict):
+        raise ValueError(f"[{source_id}] run_report.dataset must be an object")
+    gene_ids = dataset.get("gene_ids")
+    universe = ComparisonUniverse.from_dict(
+        {
+            "gene_ids": gene_ids,
+            "source_ids": gene_ids,
+            "target_ids": gene_ids,
+            "allow_self_edges": False,
+            "scope": "dataset",
+        },
+        label=f"[{source_id}] run_report.dataset gene universe",
+    )
+    if evaluation_report is None:
+        return universe
+
+    inputs = evaluation_report.get("inputs")
+    if not isinstance(inputs, dict):
+        raise ValueError(f"[{source_id}] evaluation_report.inputs must be an object")
+    run_id = run_report.get("run_id")
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise ValueError(f"[{source_id}] run_report.run_id is required")
+    fingerprint = validate_dataset_fingerprint(
+        dataset.get("fingerprint"),
+        label=f"[{source_id}] run_report.dataset.fingerprint",
+    )
+    evaluation_fingerprint = validate_dataset_fingerprint(
+        inputs.get("inference_dataset_fingerprint"),
+        label=f"[{source_id}] evaluation inference_dataset_fingerprint",
+    )
+    if inputs.get("inference_run_id") != run_id:
+        raise ValueError(
+            f"[{source_id}] evaluation inference_run_id does not match run_report.run_id"
+        )
+    if evaluation_fingerprint != fingerprint:
+        raise ValueError(
+            f"[{source_id}] evaluation inference_dataset_fingerprint does not match "
+            "run_report.dataset.fingerprint"
+        )
+    ground_truth = evaluation_report.get("ground_truth")
+    candidate_space = (
+        ground_truth.get("candidate_space") if isinstance(ground_truth, dict) else None
+    )
+    if not isinstance(candidate_space, dict):
+        raise ValueError(
+            f"[{source_id}] evaluation_report.ground_truth.candidate_space is required"
+        )
+    evaluated = ComparisonUniverse.from_dict(
+        {**candidate_space, "scope": "evaluated"},
+        label=f"[{source_id}] evaluation candidate space",
+    )
+    if evaluated.gene_ids != universe.gene_ids:
+        raise ValueError(
+            f"[{source_id}] evaluation candidate gene_ids do not match "
+            "run_report.dataset.gene_ids"
+        )
+    return evaluated
 
 
 def freeze_comparison_inputs(
@@ -113,6 +195,7 @@ def freeze_comparison_inputs(
                 evaluation_report=data.evaluation_report,
                 normalized_network_path=frozen_network_path,
                 rows=data.rows,
+                universe=data.universe,
             )
         )
         source_entry: dict[str, Any] = {

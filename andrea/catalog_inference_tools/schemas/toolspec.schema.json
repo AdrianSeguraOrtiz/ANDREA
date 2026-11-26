@@ -462,7 +462,8 @@
           "group_native",
           "group_emulated",
           "column_native",
-          "group_aggregated"
+          "group_aggregated",
+          "series_aggregated"
         ]
       },
       "description": "Execution modes supported by the tool wrapper: global, native grouped inference, orchestrator-emulated grouped inference, native per-column inference, and/or ANDREA group aggregation from native per-column outputs."
@@ -474,7 +475,8 @@
         "group_native",
         "group_emulated",
         "column_native",
-        "group_aggregated"
+        "group_aggregated",
+        "series_aggregated"
       ],
       "description": "Optional logical execution mode selected when a run omits execution.mode. It must also appear in execution_capabilities."
     },
@@ -876,6 +878,11 @@
             ]
           },
           "description": "Expression-column roles selected by the method. Excluded roles remain explicit in provenance and are not used in fitting or cost dimensions."
+        },
+        "max_series": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum independent series accepted by one physical wrapper execution. series_aggregated validates each trajectory separately."
         }
       }
     }

@@ -33,6 +33,8 @@ def write_inference_analysis(root: Path, *, output_profile: str = "full") -> Non
         "dataset": {
             "id": "dataset_01",
             "fingerprint": DATASET_FINGERPRINT,
+            "genes": 2,
+            "gene_ids": ["A", "B"],
         },
         "tools": {
             "selected": ["tool_01"],

@@ -9,7 +9,9 @@ from unittest.mock import patch
 import pytest
 
 from andrea.core.commands.infer_network.commons.planner import (
+    _allocate_spare_wave_threads,
     _build_parallel_waves,
+    _fallback_plan_item,
     _optimize_mode_selection_cp_sat,
 )
 from andrea.core.commands.infer_network.commons.resources import (
@@ -19,6 +21,7 @@ from andrea.core.commands.infer_network.commons.resources import (
     validate_cpuset_available,
 )
 from andrea.core.commands.infer_network.commons.shared import (
+    DatasetContext,
     ToolExecutionResult,
     ToolPlanItem,
 )
@@ -226,6 +229,164 @@ def test_scheduler_rejects_items_outside_resource_budget() -> None:
             max_cores=2,
             max_ram_gb=1.0,
         )
+
+
+def _fallback_task(task_id: str, **overrides) -> ToolPlanItem:
+    options = {
+        "tool_id": task_id,
+        "run_id": task_id,
+        "image": "example/tool:1.0",
+        "dataset": DatasetContext(
+            dataset_id="dataset",
+            column_kind="timepoints",
+            expression_profile="bulk",
+            taxonomic_group="animal",
+            ncbi_taxon_id=9606,
+            genes=10,
+            columns=21,
+            expression_matrix_path=Path("expression.tsv"),
+            extras={},
+        ),
+        "execution_mode": "global",
+        "max_cores": 8,
+        "max_ram_gb": 62.8,
+        "eta_source": "fallback_no_cost",
+        "output_dir": f"tools/{task_id}",
+        **overrides,
+    }
+    return _fallback_plan_item(**options)
+
+
+def _threading_spec(*, supported: bool = True, maximum: int | None = None) -> dict:
+    return {
+        "runtime_resources": {
+            "threading": {
+                "supported": supported,
+                "default_threads": 1,
+                "max_threads": maximum if supported else 1,
+                "upstream_mapping": "threads",
+            }
+        }
+    }
+
+
+def test_unprofiled_tasks_can_share_eight_core_budget_without_ram_serialization() -> None:
+    tasks = [_fallback_task(f"task_{index}") for index in range(8)]
+    waves, eta = _build_parallel_waves(items=tasks, max_cores=8, max_ram_gb=62.8)
+    allocated = _allocate_spare_wave_threads(
+        waves=waves,
+        toolspec_by_run={task.run_id: _threading_spec() for task in tasks},
+        requested_resources_by_run={task.run_id: {} for task in tasks},
+        max_cores=8,
+        max_ram_gb=62.8,
+    )
+
+    assert len(allocated) == 1
+    assert allocated[0].threads_used == 8
+    assert allocated[0].ram_gb_used <= 62.8
+    assert allocated[0].ram_gb_used == pytest.approx(62.8)
+    assert allocated[0].eta_seconds == eta
+    assert all(task.threads == 1 for task in allocated[0].tasks)
+    assert all(task.ram_gb == pytest.approx(7.85) for task in allocated[0].tasks)
+
+
+def test_spare_threads_are_shared_by_physical_children_without_changing_eta() -> None:
+    tasks = [
+        _fallback_task("run__series_01", run_id="run"),
+        _fallback_task("run__series_02", run_id="run"),
+    ]
+    waves, eta = _build_parallel_waves(items=tasks, max_cores=8, max_ram_gb=62.8)
+    allocated = _allocate_spare_wave_threads(
+        waves=waves,
+        toolspec_by_run={"run": _threading_spec()},
+        requested_resources_by_run={"run": {}},
+        max_cores=8,
+        max_ram_gb=62.8,
+    )
+
+    assert len(allocated) == 1
+    assert allocated[0].threads_used == 8
+    assert allocated[0].ram_gb_used <= 62.8
+    assert allocated[0].eta_seconds == eta
+    assert [task.threads for task in allocated[0].tasks] == [4, 4]
+    for task in allocated[0].tasks:
+        assert task.ram_gb == pytest.approx(31.4)
+        assert task.eta_seconds == tasks[0].eta_seconds
+        assert task.eta_source == tasks[0].eta_source
+        assert task.eta_provenance["thread_allocation"] == {
+            "source": "spare_wave_capacity",
+            "initial_threads": 1,
+            "assigned_threads": 4,
+            "eta_adjusted": False,
+        }
+    assert all(task.threads == 1 for task in tasks)
+
+
+def test_spare_thread_allocation_respects_explicit_requests_profiles_and_capabilities() -> None:
+    tasks = [
+        _fallback_task("explicit", threads=2, ram_gb=3.0),
+        _fallback_task("serial"),
+        replace(_fallback_task("measured"), eta_source="cost_profile"),
+        _fallback_task("parallel", ram_gb=3.123456789),
+    ]
+    waves, _ = _build_parallel_waves(items=tasks, max_cores=8, max_ram_gb=62.8)
+    allocated = _allocate_spare_wave_threads(
+        waves=waves,
+        toolspec_by_run={
+            "explicit": _threading_spec(),
+            "serial": _threading_spec(supported=False),
+            "measured": _threading_spec(),
+            "parallel": _threading_spec(maximum=3),
+        },
+        requested_resources_by_run={
+            "explicit": {"threads": 2, "ram_gb": 3.0},
+            "serial": {},
+            "measured": {},
+            "parallel": {"ram_gb": 3.123456789},
+        },
+        max_cores=8,
+        max_ram_gb=62.8,
+    )
+    by_id = {task.tool_id: task for task in allocated[0].tasks}
+    assert by_id["explicit"] == tasks[0]
+    assert by_id["serial"] == tasks[1]
+    assert by_id["measured"] == tasks[2]
+    assert by_id["parallel"].threads == 3
+    assert by_id["parallel"].ram_gb == 3.123456789
+    assert allocated[0].threads_used == 7
+
+
+def test_spare_threads_do_not_override_affinity_or_exceed_wave_memory() -> None:
+    pinned = _fallback_task("pinned", cpuset_cpus=(0, 1))
+    tasks = [
+        _fallback_task("parallel"),
+        _fallback_task("explicit", threads=1, ram_gb=54.0),
+        pinned,
+    ]
+    waves, _ = _build_parallel_waves(items=tasks, max_cores=8, max_ram_gb=62.8)
+    allocated = _allocate_spare_wave_threads(
+        waves=waves,
+        toolspec_by_run={task.run_id: _threading_spec() for task in tasks},
+        requested_resources_by_run={
+            "parallel": {},
+            "explicit": {"threads": 1, "ram_gb": 54.0},
+            "pinned": {},
+        },
+        max_cores=8,
+        max_ram_gb=62.8,
+    )
+
+    assert len(allocated) == len(waves) == 2
+    by_id = {task.tool_id: task for wave in allocated for task in wave.tasks}
+    assert all(task.threads == 1 for task in by_id.values())
+    assert by_id["pinned"] == pinned
+    assert all(wave.ram_gb_used <= 62.8 for wave in allocated)
+
+
+@pytest.mark.parametrize("budget, expected", [(8.0, 4.0), (2.0, 2.0)])
+def test_unprofiled_minimum_memory_never_exceeds_total_budget(budget, expected) -> None:
+    task = _fallback_task("small", max_ram_gb=budget)
+    assert task.ram_gb == expected
 
 
 def test_container_sampler_reads_cgroup_cpu_memory_and_output() -> None:

@@ -29,6 +29,7 @@ EXECUTION_CAPABILITIES = {
     "group_emulated",
     "column_native",
     "group_aggregated",
+    "series_aggregated",
 }
 EXECUTION_CAPABILITY_ORDER = (
     "global",
@@ -36,6 +37,7 @@ EXECUTION_CAPABILITY_ORDER = (
     "group_emulated",
     "column_native",
     "group_aggregated",
+    "series_aggregated",
 )
 RUNTIME_INPUT_CONTRACT_SCHEMA_VERSION = "1.0"
 
@@ -381,8 +383,7 @@ def _load_tools_params(
         )
         if unexpected_item_keys:
             raise ValueError(
-                f"tools-params.runs[{idx}] has unsupported keys: "
-                f"{unexpected_item_keys}"
+                f"tools-params.runs[{idx}] has unsupported keys: {unexpected_item_keys}"
             )
 
         tool_id, run_id = _normalize_tool_request_identity(
@@ -438,8 +439,7 @@ def _load_tools_params(
             or requested_ram_gb <= 0
         ):
             raise ValueError(
-                f"tools-params.runs[{idx}].resources.ram_gb must be a finite "
-                "number > 0"
+                f"tools-params.runs[{idx}].resources.ram_gb must be a finite number > 0"
             )
         if requested_ram_gb is not None:
             resolved_resources["ram_gb"] = float(requested_ram_gb)
@@ -516,6 +516,39 @@ def _parse_execution_capabilities(
             f"[{tool_id}] toolspec.default_execution_mode must be one of "
             f"execution_capabilities: {capabilities}"
         )
+    if "series_aggregated" in capabilities:
+        requirements = toolspec.get("temporal_requirements", {})
+        if not isinstance(requirements, dict) or requirements.get(
+            "observation_types"
+        ) != ["time_series"]:
+            raise ValueError(
+                f"[{tool_id}] series_aggregated requires temporal_requirements "
+                "selecting only time_series observations"
+            )
+        extras = toolspec.get("extra_inputs", {})
+        extras = extras if isinstance(extras, dict) else {}
+        required = extras.get("required", [])
+        conditional = extras.get("conditional_required", [])
+        required = required if isinstance(required, list) else []
+        conditional = conditional if isinstance(conditional, list) else []
+        has_descriptors = any(
+            entry.get("input") == "column_descriptors"
+            and entry.get("delivery") == "runtime"
+            for entry in required
+            if isinstance(entry, dict)
+        ) or any(
+            entry.get("input") == "column_descriptors"
+            and entry.get("delivery") == "runtime"
+            and entry.get("execution") == "mode"
+            and entry.get("op") == "eq"
+            and entry.get("value") == "series_aggregated"
+            for entry in conditional
+            if isinstance(entry, dict)
+        )
+        if not has_descriptors:
+            raise ValueError(
+                f"[{tool_id}] series_aggregated requires runtime-delivered column_descriptors"
+            )
     if "group_native" in capabilities:
         extra_inputs = toolspec.get("extra_inputs")
         required = (
@@ -591,8 +624,7 @@ def _resolve_run_execution(
             mode = mode_raw.strip()
             if mode not in EXECUTION_CAPABILITIES:
                 errors.append(
-                    "execution.mode must be one of: "
-                    f"{_execution_capability_choices()}"
+                    f"execution.mode must be one of: {_execution_capability_choices()}"
                 )
     else:
         mode = _default_execution_mode(capabilities, toolspec=toolspec)
@@ -604,7 +636,7 @@ def _resolve_run_execution(
     if mode == "group_emulated" and "temporal_requirements" in toolspec:
         errors.append(
             "execution.mode=group_emulated cannot preserve this tool's temporal metadata: "
-            "series-aware expression and metadata slicing is not implemented"
+            "use series_aggregated for trajectory partitioning with synchronized descriptors"
         )
 
     if errors:
@@ -616,10 +648,115 @@ def _resolve_run_execution(
     return True, {"mode": mode}, []
 
 
+def _partition_temporal_summary(summary: dict[str, Any]) -> list[dict[str, Any]]:
+    """Describe complete time-series subsets without inventing new observations.
+
+    These summaries describe planned partitions. File hashes are intentionally
+    absent until synchronized expression and descriptor files are materialized.
+    """
+    partitions = []
+    replaced = {
+        "sha256",
+        "series_partitions",
+        "columns",
+        "observations",
+        "observation_counts",
+        "time_series_columns",
+        "steady_state_columns",
+        "observations_by_column",
+        "series",
+        "longitudinal_transitions",
+    }
+    metadata_by_series: dict[str, dict[str, Any]] = {}
+    for column, row in summary["observations_by_column"].items():
+        if row["observation_type"] == "time_series":
+            metadata_by_series.setdefault(row["series_id"], {})[column] = row
+    transitions_by_series: dict[str, list[dict[str, Any]]] = {}
+    for transition in summary["longitudinal_transitions"]:
+        transitions_by_series.setdefault(transition["series_id"], []).append(transition)
+    for series in summary["series"]:
+        series_id = series["series_id"]
+        metadata = metadata_by_series[series_id]
+        columns = list(metadata)
+        observations = len({row["observation_id"] for row in metadata.values()})
+        child = {
+            key: copy.deepcopy(value)
+            for key, value in summary.items()
+            if key not in replaced
+        }
+        child.update(
+            columns=len(columns),
+            observations=observations,
+            observation_counts={"time_series": observations, "steady_state": 0},
+            time_series_columns=columns,
+            steady_state_columns=[],
+            observations_by_column=copy.deepcopy(metadata),
+            series=[copy.deepcopy(series)],
+            longitudinal_transitions=copy.deepcopy(
+                transitions_by_series.get(series_id, [])
+            ),
+        )
+        partitions.append(
+            {"series_id": series_id, "columns": columns, "temporal_summary": child}
+        )
+    return partitions
+
+
+def _series_partition_extra_errors(
+    *,
+    toolspec: dict[str, Any],
+    dataset: DatasetContext,
+    resolved_execution: dict[str, Any],
+    resolved_params: dict[str, Any],
+) -> list[str]:
+    """Reject active column-dependent inputs whose synchronized slicing is absent."""
+    from andrea.core.shared.input_specs import load_input_specs
+
+    specs = load_input_specs()
+    column_dependent = {
+        key
+        for key, spec in specs.items()
+        if spec.get("first_column_role") == "expression_column_id"
+        or any(
+            "expression_columns" in check.get("kind", "")
+            for check in spec.get("cross_checks", [])
+        )
+    }
+    while True:
+        indirect = {
+            key
+            for key, spec in specs.items()
+            if any(
+                check.get("other_input") in column_dependent
+                for check in spec.get("cross_checks", [])
+            )
+        }
+        if indirect <= column_dependent:
+            break
+        column_dependent.update(indirect)
+    active = _resolve_runtime_extra_input_keys(
+        tool_id=str(toolspec.get("id", "requested tool")),
+        toolspec=toolspec,
+        resolved_params=resolved_params,
+        resolved_execution=resolved_execution,
+    )
+    present = {key for key, path in dataset.extras.items() if path is not None}
+    unsupported = sorted((active & present & column_dependent) - {"column_descriptors"})
+    if unsupported:
+        return [
+            "series_aggregated cannot partition these active column-dependent inputs: "
+            + ", ".join(unsupported)
+            + ". Only expression and column_descriptors currently support synchronized trajectory slicing."
+        ]
+    return []
+
+
 def _validate_requested_temporal_inputs(
     *,
     toolspec: dict[str, Any],
     dataset: DatasetContext,
+    resolved_execution: dict[str, Any] | None = None,
+    resolved_params: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any] | None, list[str], list[str]]:
     """Validate scientific metadata only for an explicitly requested tool run.
 
@@ -646,6 +783,25 @@ def _validate_requested_temporal_inputs(
     except (ValueError, OSError, KeyError, TypeError) as exc:
         return None, [str(exc)], []
     errors, warnings = [], []
+    series_aggregated = (resolved_execution or {}).get("mode") == "series_aggregated"
+    if series_aggregated:
+        errors.extend(
+            _series_partition_extra_errors(
+                toolspec=toolspec,
+                dataset=dataset,
+                resolved_execution=resolved_execution,
+                resolved_params=resolved_params or {},
+            )
+        )
+        if requirements["observation_types"] != ["time_series"]:
+            errors.append("series_aggregated only supports time_series observations")
+        summary["series_partitions"] = _partition_temporal_summary(summary)
+    maximum = requirements.get("max_series")
+    physical_series_count = (
+        1 if series_aggregated and summary["series"] else len(summary["series"])
+    )
+    if maximum is not None and physical_series_count > maximum:
+        errors.append(f"tool accepts at most {maximum} series per physical execution")
     if summary["sampling_design"] not in requirements["sampling_designs"]:
         errors.append("column_descriptors sampling_design is not accepted by tool")
     if not selection["selected_columns"]:
@@ -678,7 +834,11 @@ def _validate_requested_temporal_inputs(
                 "tool requires regular sampling within every series: "
                 + ", ".join(irregular)
             )
-    if requirements.get("require_aligned_timepoints") and summary["series"]:
+    if (
+        requirements.get("require_aligned_timepoints")
+        and summary["series"]
+        and not series_aggregated
+    ):
         reference = summary["series"][0]["timepoints"]
         misaligned = [
             s["series_id"]
@@ -815,7 +975,6 @@ def _resolve_tool_params(
     toolspec_params: dict[str, Any],
     warnings: list[str],
     passthrough_unknown_params: bool = False,
-    allow_missing_required: bool = False,
 ) -> tuple[bool, dict[str, Any], list[str]]:
     errors: list[str] = []
     if passthrough_unknown_params and not toolspec_params:
@@ -840,7 +999,6 @@ def _resolve_tool_params(
             if (
                 bool(param_def_any.get("required"))
                 and param_def_any.get("default") is None
-                and not allow_missing_required
             ):
                 errors.append(f"missing required parameter: {param_name}")
             resolved[param_name] = None
@@ -852,7 +1010,6 @@ def _resolve_tool_params(
                 param_def=param_def_any,
                 path=f"{tool_id}.{param_name}",
                 warnings=warnings,
-                allow_missing_required=allow_missing_required,
             )
         except ParamValidationError as exc:
             errors.append(str(exc))
@@ -914,7 +1071,7 @@ def _runtime_execution_for_logical_run(
     """Return the execution contract seen by the physical child container."""
     runtime_execution = dict(logical_execution)
     logical_mode = str(runtime_execution.get("mode", "")).strip()
-    if logical_mode == "group_emulated":
+    if logical_mode in {"group_emulated", "series_aggregated"}:
         runtime_execution["mode"] = "global"
     elif logical_mode == "group_aggregated":
         runtime_execution["mode"] = "column_native"
@@ -991,7 +1148,11 @@ def _build_runtime_input_snapshot(
         tool_id=run_id,
         toolspec=toolspec,
         resolved_params=resolved_params,
-        resolved_execution=_runtime_execution_for_logical_run(resolved_execution),
+        resolved_execution=(
+            resolved_execution
+            if resolved_execution.get("mode") == "series_aggregated"
+            else _runtime_execution_for_logical_run(resolved_execution)
+        ),
     )
     logical_active.update(runtime_active)
     logical_active.intersection_update(available_extra_inputs)
@@ -1066,7 +1227,6 @@ def _build_tool_compatibility_entry(
     tool_origin: str,
     warning_code: str,
     post_compatibility_warnings: list[str] | None = None,
-    requested_execution: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     local_warnings: list[str] = []
     compatible, block_messages = _check_tool_compatibility(
@@ -1078,62 +1238,30 @@ def _build_tool_compatibility_entry(
     )
     local_warnings.extend(post_compatibility_warnings or [])
 
-    conditional_messages: list[str] = []
     if compatible:
-        toolspec_params = toolspec.get("params", {})
-        if not isinstance(toolspec_params, dict):
+        rule_blocks, rule_warnings, rule_errors = _collect_compatibility_rule_issues(
+            tool_id=tool_id,
+            toolspec=toolspec,
+            dataset=dataset,
+            resolved_params={},
+            resolved_execution={},
+            catalog_scan=True,
+        )
+        if rule_errors:
             compatible = False
-            block_messages = ["toolspec.params must be an object"]
+            block_messages = [
+                f"invalid compatibility rule: {msg}" for msg in rule_errors
+            ]
+        elif rule_blocks:
+            compatible = False
+            block_messages = rule_blocks
         else:
-            params_ok, resolved_params, param_errors = _resolve_tool_params(
-                tool_id=tool_id,
-                user_params={},
-                toolspec_params=toolspec_params,
-                warnings=local_warnings,
-                allow_missing_required=True,
-            )
-            execution_ok, resolved_execution, execution_errors = _resolve_run_execution(
-                run_id=tool_id,
-                toolspec=toolspec,
-                user_execution=requested_execution or {},
-                warnings=local_warnings,
-            )
-            if not params_ok or not execution_ok:
-                compatible = False
-                block_messages = param_errors + execution_errors
-            else:
-                rule_blocks, rule_warnings, rule_errors = (
-                    _collect_compatibility_rule_issues(
-                        tool_id=tool_id,
-                        toolspec=toolspec,
-                        dataset=dataset,
-                        resolved_params=resolved_params,
-                        resolved_execution=resolved_execution,
-                        catalog_scan=True,
-                    )
-                )
-                if rule_errors:
-                    compatible = False
-                    block_messages = [
-                        f"invalid compatibility rule: {msg}" for msg in rule_errors
-                    ]
-                elif rule_blocks:
-                    compatible = False
-                    block_messages = rule_blocks
-                else:
-                    local_warnings.extend(rule_warnings)
-                    conditional_messages = _collect_conditional_input_issues(
-                        tool_id=tool_id,
-                        toolspec=toolspec,
-                        dataset=dataset,
-                        resolved_params=resolved_params,
-                        resolved_execution=resolved_execution,
-                    )
+            local_warnings.extend(rule_warnings)
 
     status = "eligible"
     if not compatible:
         status = "blocked"
-    elif local_warnings or conditional_messages:
+    elif local_warnings:
         status = "warning"
 
     return {
@@ -1158,15 +1286,6 @@ def _build_tool_compatibility_entry(
                     tool_id=tool_id,
                 )
                 for message in local_warnings
-            ],
-            *[
-                make_issue(
-                    severity="warn",
-                    code="conditional_required",
-                    message=message,
-                    tool_id=tool_id,
-                )
-                for message in conditional_messages
             ],
         ],
     }
@@ -1228,7 +1347,6 @@ def _scan_catalog_compatibility(
                 constraints=constraints,
                 warning_code="custom_tool_warning",
                 post_compatibility_warnings=post_compatibility_warnings,
-                requested_execution={"mode": toolspec.get("_andrea_execution_mode")},
             )
         )
 

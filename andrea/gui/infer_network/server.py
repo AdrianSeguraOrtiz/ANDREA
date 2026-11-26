@@ -1091,7 +1091,15 @@ def _collect_runtime_progress(*, run_dir: Optional[Path]) -> dict[str, Any]:
                 )
             else:
                 physical_tasks = logical.get("physical_tasks", [])
-                if isinstance(physical_tasks, list) and len(physical_tasks) > 1:
+                execution_mode = logical.get("execution", {}).get("mode")
+                aggregated = execution_mode in {"group_aggregated", "series_aggregated"}
+                has_child_tasks = isinstance(physical_tasks, list) and any(
+                    isinstance(child, dict)
+                    and str(child.get("output_dir", "")).strip()
+                    and str(child["output_dir"]).strip() != f"tools/{run_id}"
+                    for child in physical_tasks
+                )
+                if has_child_tasks:
                     child_results = logical_results.get(run_id, {}).get(
                         "child_results", {}
                     )
@@ -1166,7 +1174,10 @@ def _collect_runtime_progress(*, run_dir: Optional[Path]) -> dict[str, Any]:
                     if weighted_total > 0:
                         percent = int(round(weighted_progress / weighted_total))
                     if status not in terminal_statuses:
-                        if running > 0:
+                        if aggregated and completed + failed == len(physical_tasks):
+                            # Native completion does not finish ANDREA's aggregate.
+                            status = "running"
+                        elif running > 0:
                             status = "running"
                         elif pending == len(physical_tasks):
                             status = "pending"
@@ -1176,11 +1187,25 @@ def _collect_runtime_progress(*, run_dir: Optional[Path]) -> dict[str, Any]:
                             status = "failed"
                         else:
                             status = "running"
-                    phase = "grouped"
+                        if aggregated:
+                            percent = min(percent, 99)
+                    unit = (
+                        "trajectories" if execution_mode == "series_aggregated"
+                        else "native runs" if aggregated else "groups"
+                    )
+                    awaiting_aggregate = (
+                        aggregated and status == "running"
+                        and completed + failed == len(physical_tasks)
+                    )
+                    phase = (
+                        f"finalizing_{execution_mode}" if awaiting_aggregate
+                        else "running_tools" if aggregated else "grouped"
+                    )
                     message = (
-                        f"{completed}/{len(physical_tasks)} groups completed"
+                        f"{completed}/{len(physical_tasks)} {unit} completed"
                         + (f", {failed} failed" if failed else "")
                         + (f", {running} running" if running else "")
+                        + ("; finalizing aggregate" if awaiting_aggregate else "")
                     )
                 elif status in terminal_statuses:
                     percent = 100

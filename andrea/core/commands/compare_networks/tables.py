@@ -14,6 +14,7 @@ from andrea.core.commands.compare_networks.models import (
     NetworkRow,
     SourceData,
 )
+from andrea.core.commands.compare_networks.universe import ComparisonUniverse
 from andrea.core.commands.compare_networks.utils import (
     format_float,
     optional_float,
@@ -26,48 +27,35 @@ from andrea.core.shared.output_capabilities import validate_frozen_output_capabi
 
 def build_network_tables(
     source_data: list[SourceData],
-    *,
-    warnings: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[NetworkInstance]]:
     network_index: list[dict[str, Any]] = []
     instances: list[NetworkInstance] = []
     for data in source_data:
-        catalog_ids = catalog_ids_from_run_report(data.run_report)
+        label = f"[{data.source.source_id}] run_report tools"
         tools = data.run_report.get("tools")
-        capabilities = None
-        if isinstance(tools, dict) and "output_capabilities" in tools:
-            capabilities = validate_frozen_output_capabilities(
-                tools, label=f"[{data.source.source_id}] run_report tools"
-            )
-        elif warnings is not None:
-            warnings.append(
-                f"[{data.source.source_id}] missing frozen output_capabilities: "
-                "legacy comparison projects the stored edge rows at every level; "
-                "direction and sign capabilities cannot be verified. Regenerate "
-                "the inference bundle to enforce method-specific levels."
-            )
+        capabilities = validate_frozen_output_capabilities(tools, label=label)
+        contexts = completed_network_contexts(tools, label=label)
         grouped = group_rows(data.rows)
-        for (tool_id, context), rows in sorted(grouped.items()):
-            catalog_tool_id = catalog_ids.get(tool_id, tool_id)
+        unexpected = set(grouped) - contexts
+        if unexpected:
+            raise ValueError(
+                f"{label}: network rows refer to contexts that did not complete: "
+                f"{sorted(unexpected)!r}"
+            )
+        for tool_id, context in sorted(contexts):
+            rows = grouped.get((tool_id, context), [])
+            capability = capabilities[tool_id]
+            catalog_tool_id = capability["catalog_tool_id"]
             run_id = str(data.run_report.get("run_id") or "")
-            levels = COMPARISON_LEVELS
-            if capabilities is not None:
-                if tool_id not in capabilities:
-                    raise ValueError(
-                        f"[{data.source.source_id}] network tool {tool_id!r} "
-                        "is absent from frozen output_capabilities"
-                    )
-                capability = capabilities[tool_id]
-                # Match evaluate-inference: signed is a directed, signed level;
-                # the CSV orientation of an undirected edge supplies no direction.
-                levels = ["topology"]
-                if capability["directed"]:
-                    levels.append("directed")
-                    if capability["sign"] != "none":
-                        levels.append("signed")
+            # Match evaluate-inference: signed requires direction and sign.
+            # CSV orientation alone never gives an undirected method direction.
+            levels = ["topology"]
+            if capability["directed"]:
+                levels.append("directed")
+                if capability["sign"] != "none":
+                    levels.append("signed")
             for level in levels:
-                aggregated = aggregate_rows(rows, level=level)
-                nodes = collect_nodes_from_scores(aggregated, level=level)
+                aggregated = aggregate_rows(rows, level=level, universe=data.universe)
                 network_id = build_network_id(
                     source_id=data.source.source_id,
                     tool_id=tool_id,
@@ -83,7 +71,7 @@ def build_network_tables(
                         "catalog_tool_id": catalog_tool_id,
                         "context": context,
                         "level": level,
-                        "n_genes": len(nodes),
+                        "n_genes": len(data.universe.gene_ids),
                         "n_edges": len(aggregated),
                     }
                 )
@@ -97,10 +85,48 @@ def build_network_tables(
                         context=context,
                         level=level,
                         scores=aggregated,
-                        nodes=nodes,
+                        universe=data.universe,
                     )
                 )
     return network_index, instances
+
+
+def completed_network_contexts(
+    tools: dict[str, Any], *, label: str
+) -> set[tuple[str, str]]:
+    """Inventory successful contexts, including those with no reported edges."""
+    completed = tools.get("completed")
+    if (
+        not isinstance(completed, list)
+        or not all(isinstance(tool_id, str) for tool_id in completed)
+        or len(set(completed)) != len(completed)
+        or not set(completed) <= set(tools["selected"])
+    ):
+        raise ValueError(f"{label}.completed must list unique selected run IDs")
+    mapping = tools.get("completed_contexts")
+    if not isinstance(mapping, dict) or set(mapping) != set(completed):
+        raise ValueError(
+            f"{label}.completed_contexts must have exactly the completed run IDs"
+        )
+    contexts: set[tuple[str, str]] = set()
+    for tool_id, values in mapping.items():
+        if (
+            not isinstance(values, list)
+            or not values
+            or not all(
+                isinstance(context, str)
+                and bool(context)
+                and context == context.strip()
+                for context in values
+            )
+            or len(set(values)) != len(values)
+        ):
+            raise ValueError(
+                f"{label}.completed_contexts[{tool_id!r}] must be a non-empty "
+                "array of unique contexts without surrounding whitespace"
+            )
+        contexts.update((tool_id, context) for context in values)
+    return contexts
 
 
 def iter_edge_score_rows(
@@ -238,20 +264,6 @@ def truth_count_discordance_warnings(
     return warnings
 
 
-def catalog_ids_from_run_report(run_report: dict[str, Any]) -> dict[str, str]:
-    tools = run_report.get("tools", {})
-    if not isinstance(tools, dict):
-        return {}
-    catalog_ids = tools.get("catalog_tool_ids", {})
-    if not isinstance(catalog_ids, dict):
-        return {}
-    return {
-        str(run_id): str(catalog_id)
-        for run_id, catalog_id in catalog_ids.items()
-        if str(run_id).strip() and str(catalog_id).strip()
-    }
-
-
 def group_rows(rows: Iterable[NetworkRow]) -> dict[tuple[str, str], list[NetworkRow]]:
     grouped: dict[tuple[str, str], list[NetworkRow]] = defaultdict(list)
     for row in rows:
@@ -260,15 +272,15 @@ def group_rows(rows: Iterable[NetworkRow]) -> dict[tuple[str, str], list[Network
 
 
 def aggregate_rows(
-    rows: Iterable[NetworkRow], *, level: str
+    rows: Iterable[NetworkRow], *, level: str, universe: ComparisonUniverse
 ) -> dict[tuple[str, ...], float]:
     scores: dict[tuple[str, ...], float] = {}
     for row in rows:
         if level == "signed" and row.sign not in VALID_SIGNS:
             continue
-        if row.score <= 0.0:
-            continue
         key = edge_key(row.source, row.target, row.sign, level=level)
+        if not universe.allows(key[0], key[1], level):
+            continue
         if key not in scores or row.score > scores[key]:
             scores[key] = row.score
     return scores
@@ -282,20 +294,6 @@ def edge_key(source: str, target: str, sign: str, *, level: str) -> tuple[str, .
     if level == "signed":
         return (source, target, sign)
     raise ValueError(f"Unknown comparison level: {level}")
-
-
-def collect_nodes_from_scores(
-    scores: dict[tuple[str, ...], float],
-    *,
-    level: str,
-) -> set[str]:
-    nodes: set[str] = set()
-    for key in scores:
-        if level in {"topology", "directed"}:
-            nodes.update([key[0], key[1]])
-        elif level == "signed":
-            nodes.update([key[0], key[1]])
-    return nodes
 
 
 def edge_score_row(
@@ -362,4 +360,5 @@ def source_report_item(data: SourceData) -> dict[str, Any]:
         "evaluation_report": data.source.request_evaluation_report,
         "merged_network": "merged_network_normalized",
         "rows": len(data.rows),
+        "comparison_universe": data.universe.to_dict(),
     }

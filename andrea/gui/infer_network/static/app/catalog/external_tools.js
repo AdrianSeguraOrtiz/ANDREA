@@ -6,6 +6,7 @@ const CAPABILITIES = [
   "group_emulated",
   "column_native",
   "group_aggregated",
+  "series_aggregated",
 ];
 const CUSTOM_TOOL_OUTPUT_KEYS = new Set(["directed", "sign"]);
 const CUSTOM_TOOL_DEFINITION_KEYS = new Set([
@@ -242,6 +243,9 @@ function validateCustomToolDefinition(rawTool) {
       "ANDREA manages groups.tsv as an orchestration-only input."
     );
   }
+  if (executionMode === "series_aggregated" && !seenExtras.has("column_descriptors")) {
+    throw new Error("series_aggregated requires runtime input column_descriptors.");
+  }
   if (executionMode === "group_native") {
     const contextInputs = ["groups", "column_phenotypes"].filter((input) =>
       seenExtras.has(input)
@@ -402,6 +406,12 @@ function toBootstrapTool(rawTool, paramsSchema) {
   const executionMode = normalized.execution_mode;
   const capabilities = capabilitiesForExecutionMode(executionMode);
   const extraInputs = normalized.extra_inputs;
+  const temporalContract = executionMode === "series_aggregated" ? {
+    temporal_requirements: {
+      required: true, sampling_designs: ["longitudinal"],
+      observation_types: ["time_series"], max_series: 1,
+    },
+  } : {};
   return {
     tool_id: toolId,
     name: normalized.name,
@@ -412,7 +422,8 @@ function toBootstrapTool(rawTool, paramsSchema) {
     method_summary: "User-provided external Docker inference tool.",
     method_keywords: ["custom", "docker"],
     assumes: "external_docker",
-    accepts: [],
+    accepts: executionMode === "series_aggregated" ? ["timepoints"] : [],
+    ...temporalContract,
     required_extras: [...extraInputs],
     optional_extras: [],
     conditional_required_extras: [],
@@ -435,6 +446,7 @@ function toBootstrapTool(rawTool, paramsSchema) {
       id: toolId,
       execution_capabilities: capabilities,
       andrea_contract_capabilities: capabilitiesForExecutionMode(executionMode),
+      ...temporalContract,
     },
     tool_origin: "custom",
   };

@@ -250,7 +250,11 @@ and can optionally attach evaluation reports.
 
 Each source provides an `infer-network` analysis ZIP. If an
 `evaluate-inference` analysis ZIP is also provided for that source, the GUI can
-overlay accuracy metrics on top of similarity views. Multiple sources are
+overlay accuracy metrics on top of similarity views and uses the evaluation's
+declared candidate space for that source. Without an evaluation, all genes in the
+dataset form the comparison universe, excluding self-edges. The source summary
+shows the effective scope, candidate sources and targets, and self-edge policy.
+Genes remain in the universe even if a tool reports no incident edges. Multiple sources are
 validated in the background, and strict bundle errors are surfaced through the
 job status.
 
@@ -287,6 +291,11 @@ tools or contexts may be complementary for later consensus studies.
 The Edge Differences tab lets the user build an ordered list of network
 instances by selecting source, context type, context element and configuration.
 Only the requested top rows are fetched from SQLite.
+
+When networks from different sources are selected, the explorer uses the
+intersection of their declared candidate domains at the displayed level.
+Attached accuracy metrics keep their original evaluation scope; they are not
+recomputed for the explorer's selection.
 
 The compact table shows one row per interaction and one column per selected
 network. Bar lengths encode interaction scores, while row selection highlights

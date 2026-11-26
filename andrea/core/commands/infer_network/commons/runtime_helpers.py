@@ -398,6 +398,22 @@ def _run_wave(
 ) -> dict[str, ToolExecutionResult]:
     results: dict[str, ToolExecutionResult] = {}
     running: dict[str, RunningTool] = {}
+    observed_warnings: dict[str, list[str]] = {}
+
+    def publish_progress_warnings(
+        tool_id: str, messages: tuple[str, ...]
+    ) -> tuple[str, ...]:
+        observed = observed_warnings.setdefault(tool_id, [])
+        for message in messages:
+            if message in observed:
+                continue
+            observed.append(message)
+            warning = f"[{tool_id}] {message}"
+            if warning not in warnings:
+                warnings.append(warning)
+            if state_writer is not None:
+                state_writer.update_tool(tool_id, warning=message)
+        return tuple(observed)
 
     print(
         f"[bold cyan]wave {wave.index}[/bold cyan]: starting {len(wave.tasks)} tool(s), "
@@ -544,6 +560,16 @@ def _run_wave(
                         snapshot = _parse_progress_snapshot(state.progress_file)
                     except Exception:  # noqa: BLE001
                         snapshot = None
+                    # Warnings can change without a new progress percentage or
+                    # message. Publish them before terminal status, while peers
+                    # in this wave may still be running.
+                    try:
+                        snapshot_warnings = _read_progress_warnings(state.progress_file)
+                    except Exception:  # noqa: BLE001
+                        # A wrapper can be replacing its progress file. Retry on
+                        # the next poll; a final unreadable file is reported below.
+                        snapshot_warnings = ()
+                    publish_progress_warnings(tool_id, snapshot_warnings)
                     if snapshot is not None and snapshot != state.last_snapshot:
                         percent, status, phase, message = snapshot
                         progress.update(
@@ -610,6 +636,9 @@ def _run_wave(
                                 "could not read wrapper warnings from progress.json: "
                                 f"{exc}",
                             )
+                    progress_warnings = publish_progress_warnings(
+                        tool_id, progress_warnings
+                    )
                     results[tool_id] = ToolExecutionResult(
                         tool_id=tool_id,
                         status="failed",
@@ -625,8 +654,6 @@ def _run_wave(
                         error=error,
                         warnings=progress_warnings,
                     )
-                    for warning in progress_warnings:
-                        warnings.append(f"[{tool_id}] {warning}")
                     duration = float(measurement["wall_time_seconds"])
                     progress.update(
                         tool_id,
@@ -683,6 +710,9 @@ def _run_wave(
                         progress_warnings = (
                             f"could not read wrapper warnings from progress.json: {exc}",
                         )
+                progress_warnings = publish_progress_warnings(
+                    tool_id, progress_warnings
+                )
 
                 if error is None and exit_code == 0 and network_file.exists():
                     network_path = str(network_file.resolve())
@@ -720,9 +750,6 @@ def _run_wave(
                     error=error,
                     warnings=progress_warnings,
                 )
-
-                for warning in progress_warnings:
-                    warnings.append(f"[{tool_id}] {warning}")
 
                 progress.update(
                     tool_id,

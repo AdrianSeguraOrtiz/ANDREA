@@ -37,6 +37,8 @@ class InferNetworkPlanTests(InferNetworkCoreTestCase):
         self.assertNotIn(run_dir.name, logical_ids)
         self.assertEqual([run["run_id"] for run in plan["runs"]], logical_ids)
         self.assertEqual(report["tools"]["selected"], logical_ids)
+        self.assertEqual(report["dataset"]["gene_ids"], ["G1", "G2"])
+        self.assertEqual(report["dataset"]["genes"], 2)
 
     def _phenotype_native_toolspec(self) -> dict:
         return {

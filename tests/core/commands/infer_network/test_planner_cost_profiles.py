@@ -385,7 +385,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
             )
 
         self.assertEqual(warnings, [])
-        self.assertEqual(modes[0].ram_gb, 64.0)
+        self.assertEqual(modes[0].ram_gb, 16.0)
         self.assertEqual(
             modes[0].eta_provenance["ram_allocation_source"],
             "machine_relative_unprofiled_slot",
@@ -411,7 +411,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
             )
 
         self.assertTrue(any("exceed the measured" in warning for warning in warnings))
-        self.assertEqual(modes[0].ram_gb, 64.0)
+        self.assertEqual(modes[0].ram_gb, 8.0)
         cost_profile = modes[0].eta_provenance["cost_profile"]
         self.assertTrue(cost_profile["outside_profile_size_envelope"])
         self.assertEqual(
@@ -443,6 +443,39 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
         self.assertEqual(
             modes[0].eta_provenance["cost_profile"]["ram_allocation_source"],
             "measured_cost_point",
+        )
+
+    def test_outside_envelope_memory_follows_each_candidate_threads(self) -> None:
+        cost_payload = {
+            "profiles": [
+                _profile(
+                    "global_default",
+                    runtime_points=[
+                        _runtime_point(8.0, threads=1),
+                        _runtime_point(4.0, threads=2),
+                        _runtime_point(2.0, threads=4),
+                    ],
+                )
+            ]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            modes, _warnings = _estimate_tool_mode_options(
+                tool_id="genie3_01",
+                run_id="genie3_01",
+                toolspec=self._toolspec(),
+                cost_profile=cost_payload,
+                execution_mode="global",
+                resolved_params={"limit": 50},
+                extras_present=set(),
+                logical_group_count=0,
+                dataset=self._dataset(Path(tmp), extras={}, genes=30, columns=30),
+                max_cores=8,
+                max_ram_gb=64.0,
+                output_dir="tools/genie3_01",
+            )
+        self.assertEqual(
+            {mode.threads: mode.ram_gb for mode in modes},
+            {1: 8.0, 2: 16.0, 4: 32.0},
         )
 
     def test_null_intrinsic_maximum_accepts_exact_host_bounded_threads(self) -> None:

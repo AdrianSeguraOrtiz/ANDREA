@@ -142,7 +142,7 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
         run_tools: dict[str, object],
         rows_per_tool: dict[str, int],
         run_inputs: dict[str, object] | None = None,
-        gene_count: int = 3,
+        gene_ids: tuple[str, ...] = ("A", "B", "C"),
         dataset_id: str = "toy",
     ) -> dict[str, object]:
         selected = run_tools.get("selected")
@@ -165,7 +165,8 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
                 "fingerprint": dict(EvaluateInferenceCoreTests.DATASET_FINGERPRINT),
                 "column_kind": "cells",
                 "expression_profile": "scrna",
-                "genes": gene_count,
+                "genes": len(gene_ids),
+                "gene_ids": list(gene_ids),
                 "columns": 2,
                 "expression_matrix_path": "input/expression.tsv",
             },
@@ -586,6 +587,7 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
             run_report_path.write_text(
                 json.dumps(
                     self._terminal_run_report(
+                        gene_ids=("A", "B", "C", "D"),
                         rows_per_tool={
                             "genie3__01": 2,
                             "genie3_group": 1,
@@ -898,6 +900,7 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
             run_report_path.write_text(
                 json.dumps(
                     self._terminal_run_report(
+                        gene_ids=("A", "B"),
                         rows_per_tool={"genie3__01": 1},
                         run_tools=self._run_tools(
                             run_id="genie3__01",
@@ -1136,6 +1139,7 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
             run_report_path.write_text(
                 json.dumps(
                     self._terminal_run_report(
+                        gene_ids=("A", "B"),
                         rows_per_tool={"genie3__01": 2},
                         dataset_id="toy_other_context",
                         run_tools=self._run_tools(
@@ -1811,7 +1815,6 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
             )
             run_report = json.loads(run_report_path.read_text(encoding="utf-8"))
             run_report["future_field"] = {"allowed": True}
-            run_report["dataset"]["genes"] = "3"
             run_report["execution"]["tools_completed"] = "1"
             run_report["tools"]["results"]["genie3__01"]["future_field"] = True
             run_report["outputs"].pop("merged_network_raw_graphml")
@@ -1825,6 +1828,46 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
             )
 
         self.assertEqual(report["inputs"]["inference_run_id"], "inference_01")
+
+    def test_rejects_truth_universe_that_omits_dataset_genes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            run_report_path, manifest_path = self._write_evaluation_fixture(
+                base=base,
+                manifest=self._manifest(),
+                truth_rows=[
+                    {
+                        "source": "A",
+                        "target": "B",
+                        "score": "1",
+                        "sign": "?",
+                        "evidence": "simulated_truth",
+                        "context": "global",
+                    }
+                ],
+                prediction_rows=[],
+                run_tools=self._run_tools(
+                    run_id="genie3__01",
+                    catalog_tool_id="genie3",
+                    directed=True,
+                    sign="none",
+                ),
+                genes="A\nB\n",
+            )
+            run_report = json.loads(run_report_path.read_text(encoding="utf-8"))
+            run_report["dataset"]["gene_ids"].append("isolated")
+            run_report["dataset"]["genes"] = 3
+            run_report_path.write_text(json.dumps(run_report), encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ValueError, "Ground-truth gene universe must match"
+            ):
+                evaluate_inference(
+                    run_report_path=run_report_path,
+                    ground_truth_manifest_path=manifest_path,
+                    output_dir=base / "evaluation",
+                    generate_view=False,
+                )
 
     def test_rejects_rows_inconsistent_with_frozen_sign_semantics(self) -> None:
         cases = [
@@ -2508,6 +2551,9 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
                 "mode": "explicit",
                 "sources": "extras/tf_list.txt",
                 "targets": "truth/targets.txt",
+                "gene_ids": ["A", "B", "C", "D"],
+                "source_ids": ["A", "B"],
+                "target_ids": ["A", "B", "C"],
                 "allow_self_edges": False,
                 "n_sources": 2,
                 "n_targets": 3,
@@ -3127,7 +3173,7 @@ class EvaluateInferenceCoreTests(unittest.TestCase):
             run_tools=run_tools,
             rows_per_tool=rows_per_tool,
             run_inputs=run_inputs,
-            gene_count=max(1, len([line for line in genes.splitlines() if line])),
+            gene_ids=tuple(line for line in genes.splitlines() if line),
             dataset_id=(
                 inference_dataset_id
                 if inference_dataset_id is not None

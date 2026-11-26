@@ -28,6 +28,7 @@ export function defaultGroupModeForTool(tool) {
     "group_emulated",
     "column_native",
     "group_aggregated",
+    "series_aggregated",
   ];
   for (const mode of preferredOrder) {
     if (capabilities.includes(mode)) {
@@ -44,6 +45,7 @@ function executionModeLabel(mode) {
     group_emulated: "Group emulated",
     column_native: "Column native",
     group_aggregated: "Group aggregated",
+    series_aggregated: "Series aggregated",
   };
   const key = String(mode || "").trim();
   return labels[key] || (key ? key.replace(/_/g, " ") : "Global");
@@ -56,6 +58,7 @@ function executionModeDescription(mode) {
     group_emulated: "ANDREA partitions the expression matrix by groups.tsv and runs the method independently per group.",
     column_native: "Uses a native upstream per-column interface and preserves one column:<id> network per expression column.",
     group_aggregated: "Runs the native per-column interface once, then ANDREA aggregates column:<id> rows into group:<id> rows using groups.tsv and a fixed mean signed-effect rule.",
+    series_aggregated: "ANDREA partitions expression and column_descriptors.tsv by series_id, runs each complete trajectory independently and averages their networks with equal trajectory weights into one global network. Individual networks are retained.",
   };
   return descriptions[String(mode || "").trim()] || "";
 }
@@ -104,8 +107,6 @@ function normalizeIssues(items, severity = null) {
 export function toolIssuePayload(tool, entry, kind) {
   const blockIssues = normalizeIssues(entry?.issues, "block");
   const warningIssues = normalizeIssues(entry?.issues, "warn");
-  const conditionalIssues = warningIssues.filter((issue) => issue.code === "conditional_required");
-  const otherWarnings = warningIssues.filter((issue) => issue.code !== "conditional_required");
   const isBlocked = kind === "blocked";
   const sections = [];
   const messageSection = (title, items, emptyText, open = true) => ({
@@ -119,23 +120,19 @@ export function toolIssuePayload(tool, entry, kind) {
   sections.push(
     messageSection(
       isBlocked ? "Warnings Also Reported" : "Warnings",
-      otherWarnings,
+      warningIssues,
       "No warnings were reported."
     )
   );
-  if (conditionalIssues.length) {
-    sections.push(messageSection("Pending Conditional Inputs", conditionalIssues, ""));
-  }
   return {
     title: `${tool?.name || entry?.tool_id || "Tool"} · ${isBlocked ? "Why blocked" : "Why warned"}`,
     description: isBlocked
       ? "This tool cannot be selected until the blocking conditions are resolved."
-      : "This tool can be selected, but the catalog reported warnings for the current dataset or configuration.",
+      : "This tool can be selected, but the catalog reported warnings about the dataset inputs or tool provenance.",
     chips: [
       { label: "tool", value: String(entry?.tool_id || tool?.tool_id || "-") },
       { label: "blocking", value: String(blockIssues.length), tone: blockIssues.length ? "blocked" : "" },
-      { label: "warnings", value: String(otherWarnings.length), tone: otherWarnings.length ? "warning" : "" },
-      { label: "conditional", value: String(conditionalIssues.length), tone: conditionalIssues.length ? "warning" : "" },
+      { label: "warnings", value: String(warningIssues.length), tone: warningIssues.length ? "warning" : "" },
     ],
     sections,
     raw: entry || null,
@@ -223,6 +220,7 @@ export function toolSpecInfoPayload(tool) {
                   (tool.temporal_requirements.sampling_designs || []).join(", "),
                   `observations: ${(tool.temporal_requirements.observation_types || []).join(", ")}`,
                   ...(tool.temporal_requirements.technical_replicates ? [`technical replicates: ${tool.temporal_requirements.technical_replicates}`] : []),
+                  ...(tool.temporal_requirements.max_series ? [`maximum ${tool.temporal_requirements.max_series} series per physical execution`] : []),
                   ...(tool.temporal_requirements.min_timepoints_per_series ? [`minimum ${tool.temporal_requirements.min_timepoints_per_series} timepoints per series`] : []),
                   ...(tool.temporal_requirements.require_regular_sampling ? ["regular sampling required"] : []),
                   ...(tool.temporal_requirements.require_aligned_timepoints ? ["identical complete time grids required"] : []),

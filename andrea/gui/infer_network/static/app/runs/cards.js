@@ -350,6 +350,7 @@ function validateRunCard(card) {
   const tool = getToolByIdFn?.(toolId);
   const validationEl = card.querySelector(".run-validation");
   const messages = [];
+  const warnings = [];
   const rawRunId = card.querySelector(".run-id")?.value;
   const runId = tool?.tool_origin === "custom"
     ? rawRunId
@@ -453,11 +454,16 @@ function validateRunCard(card) {
     }
     const compatibilityRules = Array.isArray(tool.compatibility_rules) ? tool.compatibility_rules : [];
     for (const rule of compatibilityRules) {
-      if (String(rule?.action || "").trim() !== "block") {
+      const action = String(rule?.action || "").trim();
+      if (action !== "block" && action !== "warn") {
         continue;
       }
       if (compatibilityRuleMatches(rule, params, execution, organism, dataset, tool)) {
-        messages.push(String(rule?.message || "Tool compatibility rule blocks this run.").trim());
+        if (action === "block") {
+          messages.push(String(rule?.message || "Tool compatibility rule blocks this run.").trim());
+        } else {
+          warnings.push(String(rule?.message || "Review this run configuration.").trim());
+        }
       }
     }
 
@@ -468,18 +474,25 @@ function validateRunCard(card) {
   }
 
   const uniqueMessages = [...new Set(messages.filter(Boolean))];
+  const uniqueWarnings = [...new Set(warnings.filter(Boolean))];
   card.classList.toggle("invalid", uniqueMessages.length > 0);
   if (validationEl) {
-    validationEl.classList.remove("ok", "err");
-    if (!uniqueMessages.length) {
+    validationEl.classList.remove("ok", "err", "warning-box");
+    if (!uniqueMessages.length && !uniqueWarnings.length) {
       validationEl.classList.add("ok");
       validationEl.textContent = "Run configuration looks valid.";
     } else {
-      validationEl.classList.add("err");
+      validationEl.classList.add(uniqueMessages.length ? "err" : "warning-box");
       validationEl.innerHTML = "";
       for (const message of uniqueMessages) {
         const line = document.createElement("div");
         line.textContent = message;
+        validationEl.appendChild(line);
+      }
+      for (const message of uniqueWarnings) {
+        const line = document.createElement("div");
+        line.classList.add("warning-box");
+        line.textContent = `Warning: ${message}`;
         validationEl.appendChild(line);
       }
     }

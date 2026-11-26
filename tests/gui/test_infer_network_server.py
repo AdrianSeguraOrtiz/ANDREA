@@ -1250,6 +1250,48 @@ class InferNetworkGuiServerTests(unittest.TestCase):
             ["wrapper produced a best-effort result"],
         )
 
+    def test_fallback_progress_tracks_single_child_and_waits_for_series_aggregate(self) -> None:
+        for mode in ("series_aggregated", "group_aggregated", "group_emulated"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                run_dir = Path(tmp)
+                child_dir = run_dir / "tools/run_01/subruns/01/io/out"
+                child_dir.mkdir(parents=True)
+                (run_dir / "plan.json").write_text(json.dumps({"runs": [{
+                    "run_id": "run_01", "execution": {"mode": mode},
+                    "physical_tasks": [{
+                        "task_id": "run_01__child", "output_dir": "tools/run_01/subruns/01",
+                        "eta_seconds": 10,
+                    }],
+                }]}), encoding="utf-8")
+                child_progress = child_dir / "progress.json"
+                child_progress.write_text(json.dumps({"status": "running", "percent": 40}), encoding="utf-8")
+                payload = gui_server._collect_runtime_progress(run_dir=run_dir)
+                self.assertEqual(payload["tools"][0]["percent"], 40)
+                self.assertEqual(payload["summary"]["running"], 1)
+                child_progress.write_text(json.dumps({"status": "completed", "percent": 100}), encoding="utf-8")
+                payload = gui_server._collect_runtime_progress(run_dir=run_dir)
+                if mode == "group_emulated":
+                    self.assertEqual(payload["summary"]["completed"], 1)
+                else:
+                    self.assertEqual(payload["summary"]["completed"], 0)
+                    self.assertEqual(payload["summary"]["running"], 1)
+                    self.assertEqual(payload["tools"][0]["percent"], 99)
+                    self.assertEqual(payload["tools"][0]["phase"], f"finalizing_{mode}")
+                if mode == "series_aggregated":
+                    self.assertIn("trajectories", payload["tools"][0]["message"])
+                    child_progress.write_text(json.dumps({"status": "failed", "percent": 100}), encoding="utf-8")
+                    payload = gui_server._collect_runtime_progress(run_dir=run_dir)
+                    self.assertEqual(payload["summary"]["running"], 1)
+                    self.assertEqual(payload["summary"]["completed"], 0)
+                parent_dir = run_dir / "tools/run_01/io/out"
+                parent_dir.mkdir(parents=True)
+                (parent_dir / "progress.json").write_text(json.dumps({
+                    "status": "completed", "percent": 100, "phase": "done",
+                }), encoding="utf-8")
+                payload = gui_server._collect_runtime_progress(run_dir=run_dir)
+                self.assertEqual(payload["summary"]["completed"], 1)
+                self.assertEqual(payload["tools"][0]["percent"], 100)
+
     def test_failed_job_payload_can_use_state_without_final_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             run_dir = Path(tmp) / "run"

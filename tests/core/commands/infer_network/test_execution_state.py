@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 from andrea.core.commands.infer_network.commons.execution_state import (
     ExecutionStateWriter,
@@ -19,6 +20,53 @@ from ._helpers import InferNetworkCoreTestCase
 
 
 class InferNetworkExecutionStateTests(InferNetworkCoreTestCase):
+    def test_series_completion_waits_for_logical_finalization(self) -> None:
+        for children, failed in ((1, False), (2, False), (2, True), (1, True)):
+            with self.subTest(children=children, failed=failed), tempfile.TemporaryDirectory() as tmp:
+                tasks = [
+                    ToolPlanItem(
+                        tool_id=f"grey__series_{index}", run_id="grey",
+                        image="grey:test", threads=1, ram_gb=1.0,
+                        eta_seconds=10.0, eta_source="fallback_no_cost",
+                        output_dir=f"tools/grey/subruns/{index}",
+                    )
+                    for index in range(children)
+                ]
+                writer = ExecutionStateWriter.initialize(
+                    run_dir=Path(tmp), run_id="analysis",
+                    waves=[PlanWave(index=1, threads_used=children, ram_gb_used=float(children), eta_seconds=10.0, tasks=tasks)],
+                    logical_runs={"grey": {
+                        "tool_id": "greynet", "execution": {"mode": "series_aggregated"},
+                        "physical_tasks": [{"task_id": task.tool_id} for task in tasks],
+                    }},
+                )
+                writer.start_wave(1)
+                writer.update_tool(tasks[0].tool_id, status="running", percent=40)
+                logical = writer.payload["logical_runs"]["grey"]
+                self.assertEqual(logical["status"], "running")
+                self.assertGreater(logical["percent"], 0)
+                for index, task in enumerate(tasks):
+                    writer.mark_tool_result(SimpleNamespace(
+                        tool_id=task.tool_id,
+                        status="failed" if failed and index == 0 else "completed",
+                        error="child failed" if failed and index == 0 else None,
+                        warnings=(),
+                    ))
+                self.assertEqual(logical["status"], "running")
+                self.assertEqual(logical["percent"], 99)
+                self.assertEqual(logical["phase"], "finalizing_series_aggregated")
+                self.assertEqual(writer.payload["summary"]["completed"], 0)
+                final_status = "failed" if failed else "completed"
+                writer.mark_logical_result(SimpleNamespace(
+                    tool_id="grey", status=final_status,
+                    error="aggregate requires all trajectories" if failed else None,
+                    warnings=(),
+                ))
+                # Later physical-state synchronization must preserve the finalizer's verdict.
+                writer.complete_wave(1)
+                self.assertEqual(logical["status"], final_status)
+                self.assertEqual(logical["percent"], 100)
+
     def _waves(self) -> list[PlanWave]:
         return [
             PlanWave(
@@ -254,11 +302,11 @@ class InferNetworkExecutionStateTests(InferNetworkCoreTestCase):
         )
         self.assertEqual(
             loaded["logical_runs"]["genie3_01"]["warnings"],
-            ["[genie3_01] docker image was pulled"],
+            ["docker image was pulled"],
         )
         self.assertEqual(
             loaded["tools"]["genie3_01"]["warnings"],
-            ["[genie3_01] docker image was pulled"],
+            ["docker image was pulled"],
         )
         self.assertEqual(loaded["logical_runs"]["lioness_01"]["status"], "failed")
         self.assertEqual(
@@ -276,6 +324,48 @@ class InferNetworkExecutionStateTests(InferNetworkCoreTestCase):
                 "Completed wave 1 of 2.",
             ],
         )
+
+    def test_progress_result_and_report_warning_are_one_runtime_issue(self) -> None:
+        warning = "Native fit used a numerical fallback"
+        for report_first in (True, False):
+            with self.subTest(report_first=report_first), tempfile.TemporaryDirectory() as tmp:
+                writer = ExecutionStateWriter.initialize(
+                    run_dir=Path(tmp),
+                    run_id="run_a",
+                    waves=self._waves(),
+                    logical_runs={
+                        "clr_01": {
+                            "run_id": "clr_01",
+                            "tool_id": "clr",
+                            "execution": {"mode": "global"},
+                            "physical_tasks": [{"task_id": "clr_01"}],
+                        },
+                    },
+                )
+                writer.start_wave(2)
+                if report_first:
+                    writer.record_warning_message(f"[clr_01] {warning}")
+                writer.update_tool("clr_01", status="running", warning=warning)
+                writer.mark_tool_result(SimpleNamespace(
+                    tool_id="clr_01",
+                    status="completed_with_warnings",
+                    error=None,
+                    warnings=(warning,),
+                ))
+                writer.complete_wave(2)
+                writer.record_warning_message(f"[clr_01] {warning}")
+                writer.mark_logical_result(SimpleNamespace(
+                    tool_id="clr_01",
+                    status="completed_with_warnings",
+                    error=None,
+                    warnings=(warning,),
+                ))
+                payload = read_execution_state(execution_state_path(Path(tmp)))
+
+            self.assertEqual(payload["tools"]["clr_01"]["warnings"], [warning])
+            self.assertEqual(payload["logical_runs"]["clr_01"]["warnings"], [warning])
+            self.assertEqual(payload["unit_summaries"]["executions"]["warnings"], 1)
+            self.assertEqual(payload["unit_summaries"]["configurations"]["warnings"], 1)
 
     def test_wave_completed_with_warnings_is_distinct_from_clean_completed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

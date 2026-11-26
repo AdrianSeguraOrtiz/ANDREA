@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
+from andrea.core.commands.compare_networks.universe import ComparisonUniverse
+
 MERGED_NETWORK_REQUIRED_COLUMNS = [
     "source",
     "target",
@@ -107,6 +109,7 @@ class SourceData:
     evaluation_report: Optional[dict[str, Any]]
     normalized_network_path: Path
     rows: list[NetworkRow]
+    universe: ComparisonUniverse
 
 
 @dataclass(frozen=True)
@@ -130,4 +133,4 @@ class NetworkInstance:
     context: str
     level: str
     scores: dict[tuple[str, ...], float]
-    nodes: set[str]
+    universe: ComparisonUniverse

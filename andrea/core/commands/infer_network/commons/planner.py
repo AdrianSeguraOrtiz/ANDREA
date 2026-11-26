@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import multiprocessing
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Optional
 
@@ -21,27 +22,27 @@ from .tools import _resolve_runtime_extra_input_keys
 ETA_ESTIMATION_POLICY_VERSION = "cost_profile_v3"
 MIN_EXACT_PROFILE_SIZE_SCALE = 0.75
 MIN_APPROX_PROFILE_SIZE_SCALE = 1.0
-STANDARD_RESOURCE_SLOT_THREADS = 8
 MINIMUM_UNPROFILED_RAM_GB = 4.0
 _GIB = 1024**3
 
 
-def _unprofiled_ram_gb(*, max_cores: int, max_ram_gb: float) -> float:
-    """Give an unprofiled task one fair, machine-relative memory slot.
+def _unprofiled_ram_gb(*, threads: int, max_cores: int, max_ram_gb: float) -> float:
+    """Budget unprofiled memory in proportion to the task's assigned CPU quota.
 
     A successful cost point records the container limit used by that tiny
     benchmark; it is not a memory model that can safely be extrapolated to a
-    much larger matrix.  Outside the measured size envelope, divide the
-    available machine memory among the number of standard eight-thread slots
-    that could run concurrently.  The planner remains free to run fewer tasks
-    when memory, rather than CPU, is limiting.
+    much larger matrix.  Use the same share of the available memory as the
+    task's share of the CPU budget, subject to a minimum allocation.  This is
+    a scheduling budget, not a prediction of the task's memory requirements.
+    The minimum can make memory, rather than CPU, limit concurrency.
     """
 
-    standard_threads = max(1, min(STANDARD_RESOURCE_SLOT_THREADS, int(max_cores)))
-    concurrent_slots = max(1, math.ceil(int(max_cores) / standard_threads))
-    fair_share = float(max_ram_gb) / concurrent_slots
+    fair_share = float(max_ram_gb) * int(threads) / int(max_cores)
     minimum = min(float(max_ram_gb), MINIMUM_UNPROFILED_RAM_GB)
-    return min(float(max_ram_gb), max(minimum, fair_share))
+    allocation = min(float(max_ram_gb), max(minimum, fair_share))
+    # Whole-byte limits avoid a sum such as eight 7.85 GiB slots exceeding
+    # 62.8 GiB by floating-point roundoff during wave construction.
+    return math.floor(allocation * _GIB) / _GIB
 
 
 def _outside_profile_size_envelope(
@@ -850,7 +851,9 @@ def _fallback_plan_item(
             f"1..{max_cores}"
         )
     assigned_ram_gb = (
-        _unprofiled_ram_gb(max_cores=max_cores, max_ram_gb=max_ram_gb)
+        _unprofiled_ram_gb(
+            threads=threads, max_cores=max_cores, max_ram_gb=max_ram_gb
+        )
         if ram_gb is None
         else float(ram_gb)
     )
@@ -1124,15 +1127,12 @@ def _estimate_tool_mode_options(
         genes=dataset.genes,
         columns=dataset.columns,
     )
-    unprofiled_ram = _unprofiled_ram_gb(
-        max_cores=max_cores,
-        max_ram_gb=max_ram_gb,
-    )
     if outside_size_envelope and requested_ram_gb is None:
         warnings.append(
             f"[{tool_id}] dataset dimensions exceed the measured cost-profile "
-            f"envelope; assigning a machine-relative {unprofiled_ram:.6g} GiB "
-            "memory slot instead of extrapolating a tested container limit."
+            "envelope; assigning a machine-relative memory budget proportional "
+            "to each candidate's threads instead of extrapolating a tested "
+            "container limit."
         )
 
     eligible_points = [
@@ -1150,7 +1150,11 @@ def _estimate_tool_mode_options(
                     float(requested_ram_gb)
                     if requested_ram_gb is not None
                     else (
-                        unprofiled_ram
+                        _unprofiled_ram_gb(
+                            threads=int(point["threads"]),
+                            max_cores=max_cores,
+                            max_ram_gb=max_ram_gb,
+                        )
                         if outside_size_envelope
                         else float(point["ram_gb"])
                     )
@@ -1482,6 +1486,97 @@ def _build_parallel_waves(
 
     total_eta = round(sum(w.eta_seconds for w in waves), 3)
     return waves, total_eta
+
+
+def _allocate_spare_wave_threads(
+    *,
+    waves: list[PlanWave],
+    toolspec_by_run: dict[str, dict[str, Any]],
+    requested_resources_by_run: dict[str, dict[str, Any]],
+    max_cores: int,
+    max_ram_gb: float,
+) -> list[PlanWave]:
+    """Share unused CPU capacity after choosing concurrent physical tasks.
+
+    Cost-backed choices and explicit CPU requests stay fixed.  Only fallback
+    tasks with declared parallelism can grow, within their existing wave and
+    the shared CPU/RAM budgets.  Keeping the wave membership prioritizes
+    independent work over assigning every core to the first unmeasured tool.
+    There is no assumed speedup: all runtime estimates remain unchanged.
+    """
+
+    allocated_waves: list[PlanWave] = []
+    for wave in waves:
+        tasks = list(wave.tasks)
+        thread_limits: dict[int, int] = {}
+        for index, task in enumerate(tasks):
+            requested = requested_resources_by_run[task.run_id]
+            if (
+                not task.eta_source.startswith("fallback_")
+                or requested.get("threads") is not None
+                or task.cpuset_cpus is not None
+            ):
+                continue
+            threading = resolve_tool_threading(
+                tool_id=task.tool_id, toolspec=toolspec_by_run[task.run_id]
+            )
+            if threading.supported:
+                thread_limits[index] = min(
+                    max_cores, threading.max_threads or max_cores
+                )
+
+        threads_used = sum(task.threads for task in tasks)
+        ram_used = sum(task.ram_gb for task in tasks)
+        while threads_used < max_cores:
+            eligible: list[tuple[int, float]] = []
+            for index, limit in thread_limits.items():
+                task = tasks[index]
+                if task.threads >= limit:
+                    continue
+                explicit_ram = requested_resources_by_run[task.run_id].get("ram_gb")
+                next_ram = (
+                    task.ram_gb
+                    if explicit_ram is not None
+                    else _unprofiled_ram_gb(
+                        threads=task.threads + 1,
+                        max_cores=max_cores,
+                        max_ram_gb=max_ram_gb,
+                    )
+                )
+                if ram_used - task.ram_gb + next_ram <= max_ram_gb:
+                    eligible.append((index, next_ram))
+            if not eligible:
+                break
+            index, next_ram = min(
+                eligible,
+                key=lambda entry: (
+                    tasks[entry[0]].threads,
+                    tasks[entry[0]].tool_id,
+                ),
+            )
+            task = tasks[index]
+            provenance = dict(task.eta_provenance or {})
+            allocation = provenance.get("thread_allocation", {})
+            provenance["thread_allocation"] = {
+                "source": "spare_wave_capacity",
+                "initial_threads": allocation.get("initial_threads", task.threads),
+                "assigned_threads": task.threads + 1,
+                "eta_adjusted": False,
+            }
+            provenance["assigned_ram_gb"] = round(next_ram, 6)
+            tasks[index] = replace(
+                task,
+                threads=task.threads + 1,
+                ram_gb=next_ram,
+                eta_provenance=provenance,
+            )
+            threads_used += 1
+            ram_used = sum(item.ram_gb for item in tasks)
+
+        allocated_waves.append(
+            replace(wave, tasks=tasks, threads_used=threads_used, ram_gb_used=ram_used)
+        )
+    return allocated_waves
 
 
 def _optimize_mode_selection(

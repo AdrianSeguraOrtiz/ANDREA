@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import json
 import sqlite3
 import heapq
 import time
@@ -24,6 +25,7 @@ from andrea.core.commands.compare_networks.models import (
     NETWORK_INDEX_COLUMNS,
 )
 from andrea.core.commands.compare_networks.utils import format_float
+from andrea.core.commands.compare_networks.universe import ComparisonUniverse
 from andrea.core.shared.network_context import (
     network_context_family,
     network_context_sort_key,
@@ -31,6 +33,7 @@ from andrea.core.shared.network_context import (
 )
 
 SQLITE_TABLE_COLUMNS = {
+    "source_domains": ["source_id", "comparison_universe"],
     "network_index": NETWORK_INDEX_COLUMNS,
     "edge_scores": [
         "network_pk",
@@ -78,8 +81,20 @@ def write_comparison_store(
     distances: list[dict[str, Any]],
     distance_coordinates: list[dict[str, Any]],
     evaluation_metrics: list[dict[str, Any]],
+    source_universes: dict[str, dict[str, Any]],
 ) -> None:
     """Write the query store used by the compare-networks GUI."""
+    universes = {
+        source_id: ComparisonUniverse.from_dict(payload, label=f"Source {source_id}")
+        for source_id, payload in source_universes.items()
+    }
+    missing_sources = {
+        str(row.get("source_id") or "") for row in network_index
+    } - universes.keys()
+    if missing_sources:
+        raise ValueError(
+            "Missing comparison universe for source(s): " + ", ".join(sorted(missing_sources))
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         path.unlink()
@@ -87,6 +102,17 @@ def write_comparison_store(
         conn.execute("PRAGMA journal_mode=OFF")
         conn.execute("PRAGMA synchronous=OFF")
         _create_tables(conn)
+        _insert_rows(
+            conn,
+            "source_domains",
+            (
+                {
+                    "source_id": source_id,
+                    "comparison_universe": json.dumps(universe.to_dict(), separators=(",", ":")),
+                }
+                for source_id, universe in sorted(universes.items())
+            ),
+        )
         _insert_rows(conn, "network_index", network_index)
         _insert_edge_score_rows(conn, edge_scores)
         _insert_rows(conn, "distances", distances)
@@ -1169,7 +1195,9 @@ def edge_variability(
 
 def _create_tables(conn: sqlite3.Connection) -> None:
     for table, columns in SQLITE_TABLE_COLUMNS.items():
-        if table == "network_index":
+        if table == "source_domains":
+            defs = "source_id TEXT PRIMARY KEY, comparison_universe TEXT NOT NULL"
+        elif table == "network_index":
             defs = "network_pk INTEGER PRIMARY KEY, " + ", ".join(
                 f"{column} TEXT" for column in columns
             )
@@ -1415,21 +1443,26 @@ def _comparable_edge_rows(
     limit: int,
 ) -> dict[str, Any]:
     with _connect(path) as conn:
-        common_nodes = _common_nodes_for_networks(conn, networks=networks)
+        universes = _declared_universes_for_networks(conn, networks=networks)
+        common_nodes = (
+            set.intersection(*(set(domain.gene_ids) for domain in universes))
+            if universes
+            else set()
+        )
         if not common_nodes:
             return {
                 "status": "not_available",
-                "warning": "No common genes across selected networks for this level.",
+                "warning": "No common genes across the declared dataset universes.",
                 "rows": [],
                 "common_genes": 0,
                 "comparable_edges": 0,
                 "limit": limit,
                 "truncated": False,
             }
-        score_maps, row_maps = _score_maps_for_common_nodes(
+        score_maps, row_maps = _score_maps_for_universes(
             conn,
             networks=networks,
-            common_nodes=common_nodes,
+            universes=universes,
             level=level,
         )
     top_rows: list[tuple[float, tuple[int, ...], int, dict[str, Any]]] = []
@@ -1475,39 +1508,30 @@ def _comparable_edge_rows(
     }
 
 
-def _common_nodes_for_networks(
+def _declared_universes_for_networks(
     conn: sqlite3.Connection, *, networks: list[dict[str, Any]]
-) -> set[str]:
-    common: set[str] | None = None
-    for network in networks:
-        network_pk = int(network["network_pk"])
-        nodes: set[str] = set()
-        for row in conn.execute(
-            """
-            SELECT source, target
-            FROM edge_scores
-            WHERE network_pk = ?
-            """,
-            (network_pk,),
-        ):
-            if row["source"]:
-                nodes.add(str(row["source"]))
-            if row["target"]:
-                nodes.add(str(row["target"]))
-        if common is None:
-            common = nodes
-        else:
-            common.intersection_update(nodes)
-        if not common:
-            return set()
-    return common or set()
+) -> list[ComparisonUniverse]:
+    domains = []
+    for source_id in sorted({str(network["source_id"]) for network in networks}):
+        row = conn.execute(
+            "SELECT comparison_universe FROM source_domains WHERE source_id = ?",
+            (source_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"Missing comparison universe for source {source_id}")
+        domains.append(
+            ComparisonUniverse.from_dict(
+                json.loads(row["comparison_universe"]), label=f"Source {source_id}"
+            )
+        )
+    return domains
 
 
-def _score_maps_for_common_nodes(
+def _score_maps_for_universes(
     conn: sqlite3.Connection,
     *,
     networks: list[dict[str, Any]],
-    common_nodes: set[str],
+    universes: list[ComparisonUniverse],
     level: str,
 ) -> tuple[dict[str, dict[str, float]], dict[str, dict[str, dict[str, Any]]]]:
     score_maps: dict[str, dict[str, float]] = {
@@ -1522,22 +1546,16 @@ def _score_maps_for_common_nodes(
     if not pk_to_network_id:
         return score_maps, row_maps
 
-    conn.execute("DROP TABLE IF EXISTS temp_common_nodes")
-    conn.execute("CREATE TEMP TABLE temp_common_nodes(value TEXT PRIMARY KEY)")
-    conn.executemany(
-        "INSERT OR IGNORE INTO temp_common_nodes(value) VALUES (?)",
-        ((node,) for node in sorted(common_nodes)),
-    )
     placeholders = ", ".join("?" for _item in pk_to_network_id)
     query = f"""
         SELECT es.network_pk, es.edge_key, es.source, es.target, es.sign, es.score
         FROM edge_scores es
-        JOIN temp_common_nodes source_node ON source_node.value = es.source
-        JOIN temp_common_nodes target_node ON target_node.value = es.target
         WHERE es.network_pk IN ({placeholders})
         ORDER BY es.network_pk, es.edge_key
     """
     for raw in conn.execute(query, tuple(pk_to_network_id)):
+        if not all(domain.allows(raw["source"], raw["target"], level) for domain in universes):
+            continue
         network_id = pk_to_network_id[int(raw["network_pk"])]
         row = {
             "edge_key": raw["edge_key"],
@@ -1558,57 +1576,11 @@ def _score_maps_for_common_nodes(
         ):
             score_maps[network_id][key] = value
             row_maps[network_id][key] = row
-    conn.execute("DROP TABLE IF EXISTS temp_common_nodes")
     return score_maps, row_maps
 
 
 def _reverse_label_rank(label: str) -> tuple[int, ...]:
     return tuple(-ord(char) for char in label)
-
-
-def _edge_rows_for_network(path: Path, network_id: str) -> list[dict[str, Any]]:
-    with _connect(path) as conn:
-        network = conn.execute(
-            "SELECT network_pk FROM network_index WHERE network_id = ?",
-            (network_id,),
-        ).fetchone()
-        if network is None:
-            return []
-        rows = [
-            dict(row)
-            for row in conn.execute(
-                """
-                SELECT edge_key, source, target, sign, score
-                FROM edge_scores
-                WHERE network_pk = ?
-                """,
-                (network["network_pk"],),
-            )
-        ]
-    for row in rows:
-        row["network_id"] = network_id
-        row["score"] = float(row.get("score") or 0.0)
-    return rows
-
-
-def _nodes_for_rows(rows: Iterable[dict[str, Any]]) -> set[str]:
-    nodes: set[str] = set()
-    for row in rows:
-        if row.get("source"):
-            nodes.add(str(row["source"]))
-        if row.get("target"):
-            nodes.add(str(row["target"]))
-    return nodes
-
-
-def _intersect_sets(sets: list[set[str]]) -> set[str]:
-    if not sets:
-        return set()
-    common = set(sets[0])
-    for item in list(common):
-        if not all(item in candidates for candidates in sets):
-            common.remove(item)
-    return common
 
 
 def _edge_difference_key(row: dict[str, Any], level: str) -> str:

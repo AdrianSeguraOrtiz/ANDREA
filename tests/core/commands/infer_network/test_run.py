@@ -5,9 +5,11 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from andrea.core.commands.infer_network.commons.execution_state import (
+    ExecutionStateWriter,
     execution_state_path,
     read_execution_state,
 )
@@ -873,6 +875,125 @@ class InferNetworkRunTests(InferNetworkCoreTestCase):
             ["[warn_tool] wrapper produced a best-effort result"],
         )
 
+    def test_run_wave_publishes_new_warnings_before_peer_finishes(self) -> None:
+        for exit_code in (0, 1):
+            with self.subTest(exit_code=exit_code):
+                self._assert_run_wave_publishes_warnings_while_peer_runs(exit_code)
+
+    def _assert_run_wave_publishes_warnings_while_peer_runs(self, exit_code: int) -> None:
+        from andrea.core.commands.infer_network.commons import runtime_helpers
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            expression = base / "expression.tsv"
+            expression.write_text("gene\tS1\nG1\t1\n", encoding="utf-8")
+            tool_ios = {
+                tool_id: runtime_helpers._prepare_tool_runtime_io(
+                    run_dir=base, tool_id=tool_id, run_id=tool_id,
+                    output_dir=f"tools/{tool_id}", resolved_params={},
+                    resolved_execution={"mode": "global"},
+                    shared_expression=expression, shared_extras={},
+                    extra_input_keys=set(),
+                )
+                for tool_id in ("quick", "peer")
+            }
+            wave = PlanWave(
+                index=1, threads_used=2, ram_gb_used=2.0, eta_seconds=1.0,
+                tasks=[
+                    ToolPlanItem(
+                        tool_id=tool_id, run_id=tool_id, image=tool_id,
+                        threads=1, ram_gb=1.0, eta_seconds=1.0,
+                        eta_source="test", output_dir=f"tools/{tool_id}",
+                    )
+                    for tool_id in tool_ios
+                ],
+            )
+            writer = ExecutionStateWriter.initialize(
+                run_dir=base, run_id="analysis", waves=[wave]
+            )
+            writer.start_wave(1)
+
+            def write_progress(tool_id, messages, *, completed=False):
+                tool_ios[tool_id].progress_file.write_text(json.dumps({
+                    "status": "completed" if completed else "running",
+                    "phase": "done" if completed else "inference",
+                    "percent": 100 if completed else 25,
+                    "message": "done" if completed else "working",
+                    "warnings": messages,
+                }), encoding="utf-8")
+
+            def start_container(*, image, **_kwargs):
+                (tool_ios[image].out_dir / "network.csv").write_text(
+                    "source,target,score,sign,evidence,context\n"
+                    "G1,G2,1,+,test,global\n", encoding="utf-8",
+                )
+                write_progress(image, ["Peer warning"] if image == "peer" else [])
+                return image
+
+            poll = 0
+            checked_terminal_warning = False
+
+            def inspect_container(tool_id):
+                nonlocal checked_terminal_warning
+                if tool_id == "quick":
+                    return "exited" if poll >= 2 else "running"
+                if poll == 2:
+                    payload = read_execution_state(writer.path)
+                    quick = payload["tools"]["quick"]
+                    self.assertEqual(quick["warnings"], ["New wrapper warning"])
+                    self.assertEqual(
+                        quick["status"],
+                        "completed_with_warnings" if exit_code == 0 else "failed",
+                    )
+                    self.assertEqual(payload["tools"]["peer"]["status"], "running")
+                    self.assertEqual(payload["waves"][0]["status"], "running")
+                    checked_terminal_warning = True
+                return "exited" if poll >= 3 else "running"
+
+            def next_poll(_seconds):
+                nonlocal poll
+                payload = read_execution_state(writer.path)
+                self.assertEqual(payload["tools"]["peer"]["warnings"], ["Peer warning"])
+                if poll == 0:
+                    # A warning alone must trigger publication, even when
+                    # percent, phase, status and message remain unchanged.
+                    write_progress("quick", ["New wrapper warning"] * 2)
+                elif poll == 1:
+                    self.assertEqual(payload["tools"]["quick"]["status"], "running")
+                    self.assertEqual(
+                        payload["tools"]["quick"]["warnings"], ["New wrapper warning"]
+                    )
+                    # Observed diagnostics remain in the result even when a
+                    # later wrapper snapshot no longer carries them.
+                    write_progress("quick", [], completed=True)
+                poll += 1
+
+            sampler = SimpleNamespace(
+                sample=lambda: None,
+                finish=lambda **_kwargs: {"wall_time_seconds": 1.0},
+            )
+            warnings = []
+            with (
+                patch.object(runtime_helpers, "_ensure_docker_image", return_value="local"),
+                patch.object(runtime_helpers, "_docker_run_detached", side_effect=start_container),
+                patch.object(runtime_helpers.ContainerTelemetrySampler, "attach", return_value=sampler),
+                patch.object(runtime_helpers, "_docker_inspect_status", side_effect=inspect_container),
+                patch.object(runtime_helpers, "_docker_wait_exit_code", side_effect=lambda tool_id: exit_code if tool_id == "quick" else 0),
+                patch.object(runtime_helpers, "_docker_logs", return_value=""),
+                patch.object(runtime_helpers, "_docker_rm"),
+                patch.object(runtime_helpers.time, "sleep", side_effect=next_poll),
+            ):
+                results = runtime_helpers._run_wave(
+                    wave=wave, runtime_io_by_tool=tool_ios, pulled_images=set(),
+                    poll_interval_s=0.01, warnings=warnings, state_writer=writer,
+                )
+
+            self.assertTrue(checked_terminal_warning)
+            self.assertEqual(results["quick"].warnings, ("New wrapper warning",))
+            self.assertEqual(
+                warnings, ["[peer] Peer warning", "[quick] New wrapper warning"]
+            )
+
     def test_run_wave_stops_and_reports_timed_out_container(self) -> None:
         from andrea.core.commands.infer_network.commons import runtime_helpers
 
@@ -925,6 +1046,15 @@ class InferNetworkRunTests(InferNetworkCoreTestCase):
                     )
                 ],
             )
+            tool_io.progress_file.write_text(json.dumps({
+                "status": "running", "percent": 25, "phase": "inference",
+                "message": "working", "warnings": ["Partial inference warning"],
+            }), encoding="utf-8")
+            writer = ExecutionStateWriter.initialize(
+                run_dir=base, run_id="analysis", waves=[wave]
+            )
+            writer.start_wave(1)
+            warnings = []
 
             with (
                 patch.object(
@@ -960,14 +1090,20 @@ class InferNetworkRunTests(InferNetworkCoreTestCase):
                     runtime_io_by_tool={"slow_tool": tool_io},
                     pulled_images=set(),
                     poll_interval_s=0.01,
-                    warnings=[],
-                    state_writer=None,
+                    warnings=warnings,
+                    state_writer=writer,
                 )
 
             result = results["slow_tool"]
             self.assertEqual(result.status, "failed")
             self.assertEqual(result.exit_code, 124)
             self.assertEqual(result.error, "Execution timed out after 0.1 seconds.")
+            self.assertEqual(result.warnings, ("Partial inference warning",))
+            self.assertEqual(warnings, ["[slow_tool] Partial inference warning"])
+            persisted_tool = read_execution_state(writer.path)["tools"]["slow_tool"]
+            self.assertEqual(persisted_tool["status"], "failed")
+            self.assertEqual(persisted_tool["phase"], "timed_out")
+            self.assertEqual(persisted_tool["warnings"], ["Partial inference warning"])
             self.assertIn(
                 "partial log", Path(result.logs_path).read_text(encoding="utf-8")
             )
@@ -1972,6 +2108,28 @@ class InferNetworkRunTests(InferNetworkCoreTestCase):
                 ):
                     self.mod.run_infer_network_plan(run_dir=run_dir)
             ensure_docker.assert_not_called()
+
+    def test_run_plan_rejects_missing_or_changed_report_gene_universe(self) -> None:
+        for gene_ids in (None, ["G1"], ["G1", "unobserved_gene"]):
+            with self.subTest(gene_ids=gene_ids), tempfile.TemporaryDirectory() as tmp:
+                run_dir = self._prepare_planned_run(Path(tmp))
+                report_path = run_dir / "run_report.json"
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                if gene_ids is None:
+                    report["dataset"].pop("gene_ids")
+                else:
+                    report["dataset"]["gene_ids"] = gene_ids
+                report_path.write_text(json.dumps(report), encoding="utf-8")
+
+                with patch(
+                    "andrea.core.commands.infer_network.run._ensure_docker_cli"
+                ) as ensure_docker:
+                    with self.assertRaisesRegex(
+                        ValueError,
+                        "dataset.gene_ids does not match the frozen expression matrix",
+                    ):
+                        self.mod.run_infer_network_plan(run_dir=run_dir)
+                ensure_docker.assert_not_called()
 
     def test_run_plan_rejects_report_dataset_id_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -372,6 +372,8 @@ def normalize_custom_tools_payload(
                     "group_emulated or group_aggregated; ANDREA manages groups.tsv "
                     "as an orchestration-only input"
                 )
+            if execution_mode == "series_aggregated" and "column_descriptors" not in extra_inputs:
+                errors.append("series_aggregated requires runtime input column_descriptors")
             if isinstance(execution_mode, str) and execution_mode == "group_native":
                 context_inputs = set(extra_inputs).intersection(
                     {"groups", "column_phenotypes"}
@@ -436,6 +438,14 @@ def normalize_custom_tools_payload(
             "_andrea_run_id": run_id,
             "_andrea_execution_mode": execution_mode,
         }
+        if execution_mode == "series_aggregated":
+            spec["accepts"] = ["timepoints"]
+            spec["temporal_requirements"] = {
+                "required": True,
+                "sampling_designs": ["longitudinal"],
+                "observation_types": ["time_series"],
+                "max_series": 1,
+            }
         specs[tool_id] = spec
 
     return specs, blocked_entries

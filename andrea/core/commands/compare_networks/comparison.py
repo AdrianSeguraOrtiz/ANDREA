@@ -111,10 +111,7 @@ def compare_networks(
         label="Building network tables",
         detail="Building network index and internal edge-score maps.",
     ):
-        capability_warnings: list[str] = []
-        network_index, network_instances = build_network_tables(
-            source_data, warnings=capability_warnings
-        )
+        network_index, network_instances = build_network_tables(source_data)
         edge_score_rows = edge_score_row_count(network_instances)
         evaluation_metrics, evaluation_warnings = build_evaluation_metrics(source_data)
 
@@ -196,6 +193,9 @@ def compare_networks(
     ):
         write_comparison_store(
             sqlite_path,
+            source_universes={
+                data.source.source_id: data.universe.to_dict() for data in source_data
+            },
             network_index=network_index,
             edge_scores=iter_edge_score_rows(network_instances),
             distances=distances,
@@ -203,8 +203,7 @@ def compare_networks(
             evaluation_metrics=evaluation_metric_rows,
         )
     warnings = (
-        capability_warnings
-        + evaluation_warnings
+        evaluation_warnings
         + distance_warnings
         + coordinate_warnings
         + _context_scale_warnings(context_counts_by_family)

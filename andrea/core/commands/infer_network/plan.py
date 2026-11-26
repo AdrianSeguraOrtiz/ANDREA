@@ -36,9 +36,11 @@ from .commons.dataset import (
     _load_groups_by_column,
     _parse_dataset_context,
     _read_column_phenotype_labels,
+    _read_expression_axes,
     _read_expression_columns,
 )
 from .commons.planner import (
+    _allocate_spare_wave_threads,
     _estimate_tool_mode_options,
     _load_tool_cost_profile,
     _optimize_mode_selection,
@@ -490,7 +492,10 @@ def plan_infer_network(
         from .commons.tools import _validate_requested_temporal_inputs
 
         temporal_summary, temporal_errors, _ = _validate_requested_temporal_inputs(
-            toolspec=toolspec, dataset=dataset
+            toolspec=toolspec,
+            dataset=dataset,
+            resolved_execution=resolved_execution_by_tool[run_id],
+            resolved_params=resolved_params_by_tool.get(run_id, {}),
         )
         if temporal_errors:
             raise ValueError(
@@ -565,12 +570,23 @@ def plan_infer_network(
         )
 
         physical_tasks: list[dict[str, Any]] = []
-        if execution_mode == "group_emulated":
-            for idx, group_label in enumerate(group_order, start=1):
+        if execution_mode in {"group_emulated", "series_aggregated"}:
+            series_aggregated = execution_mode == "series_aggregated"
+            partitions = (
+                temporal_summary["series_partitions"]
+                if series_aggregated
+                else [
+                    {"series_id": label, "columns": group_to_columns[label]}
+                    for label in group_order
+                ]
+            )
+            for idx, partition in enumerate(partitions, start=1):
+                group_label = partition["series_id"]
                 group_slug = _slugify_token(group_label)
-                physical_task_id = f"{run_id}__group_{idx:02d}_{group_slug}"
+                partition_kind = "series" if series_aggregated else "group"
+                physical_task_id = f"{run_id}__{partition_kind}_{idx:02d}_{group_slug}"
                 task_output_dir = f"tools/{run_id}/subruns/{idx:02d}_{group_slug}"
-                group_columns = group_to_columns[group_label]
+                group_columns = partition["columns"]
                 group_dataset = DatasetContext(
                     dataset_id=dataset.dataset_id,
                     column_kind=dataset.column_kind,
@@ -592,10 +608,19 @@ def plan_infer_network(
                     extras_present=extras_present,
                     logical_group_count=None,
                     dataset=group_dataset,
+                    temporal_cost_context=(
+                        _temporal_cost_context(
+                            dataset=group_dataset,
+                            temporal_summary=partition["temporal_summary"],
+                            observation_types=["time_series"],
+                        )
+                        if series_aggregated
+                        else None
+                    ),
                     max_cores=max_cores,
                     max_ram_gb=effective_ram,
                     output_dir=task_output_dir,
-                    group_label=group_label,
+                    group_label=None if series_aggregated else group_label,
                     requested_threads=resolved_resources_by_tool[run_id].get("threads"),
                     requested_ram_gb=resolved_resources_by_tool[run_id].get("ram_gb"),
                     requested_cpuset=(
@@ -616,7 +641,8 @@ def plan_infer_network(
                 physical_tasks.append(
                     {
                         "task_id": physical_task_id,
-                        "group_label": group_label,
+                        "group_label": None if series_aggregated else group_label,
+                        **({"series_id": group_label} if series_aggregated else {}),
                         "columns": len(group_columns),
                         "output_dir": task_output_dir,
                     }
@@ -725,6 +751,13 @@ def plan_infer_network(
             warnings.append("[planner=cp_sat] fallback heuristic planner was used.")
 
     _selected_modes, waves, total_eta = planning_result
+    waves = _allocate_spare_wave_threads(
+        waves=waves,
+        toolspec_by_run=catalog_toolspec_by_run,
+        requested_resources_by_run=resolved_resources_by_tool,
+        max_cores=max_cores,
+        max_ram_gb=effective_ram,
+    )
     if planner_mode == "auto":
         print(f"planner: auto -> {planner_used}")
     else:
@@ -789,6 +822,7 @@ def plan_infer_network(
         expression_path=frozen_expression,
         extras=frozen_extras,
     )
+    dataset_gene_ids, _ = _read_expression_axes(frozen_expression)
 
     plan_generated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     plan_waves = []
@@ -831,6 +865,7 @@ def plan_infer_network(
         )
 
     logical_runs_payload: list[dict[str, Any]] = []
+    postprocess_eta_cursor = float(total_eta)
     for run_id in selected_tools:
         logical_spec = logical_run_specs[run_id]
         physical_tasks_payload: list[dict[str, Any]] = []
@@ -871,10 +906,27 @@ def plan_infer_network(
                 task_payload["note"] = note
             if raw_physical.get("postprocess"):
                 task_payload["postprocess"] = str(raw_physical["postprocess"])
+            if "series_id" in raw_physical:
+                task_payload["series_id"] = raw_physical["series_id"]
             physical_tasks_payload.append(task_payload)
 
         logical_eta_start = round(min(logical_starts), 3) if logical_starts else 0.0
         logical_eta_end = round(max(logical_ends), 3) if logical_ends else 0.0
+        postprocess = {}
+        if logical_spec["execution"]["mode"] == "series_aggregated":
+            aggregation_eta = _group_aggregation_eta_seconds(
+                dataset=replace(dataset, columns=len(physical_tasks_payload)),
+                group_count=1,
+            )
+            postprocess = {
+                "postprocess": {
+                    "rule": "mean_signed_effect_by_series",
+                    "eta_seconds": aggregation_eta,
+                    "eta_source": "aggregation_heuristic",
+                }
+            }
+            postprocess_eta_cursor += aggregation_eta
+            logical_eta_end = round(postprocess_eta_cursor, 3)
         logical_resource_decision = planned_logical_resource_decision(
             selected_physical_tasks
         )
@@ -897,8 +949,10 @@ def plan_infer_network(
                 "eta_seconds": round(logical_eta_end - logical_eta_start, 3),
                 "resource_decision": logical_resource_decision,
                 "physical_tasks": physical_tasks_payload,
+                **postprocess,
             }
         )
+    total_eta = round(postprocess_eta_cursor, 3)
 
     planning_warnings = list(dict.fromkeys(warnings))
     plan_payload = {
@@ -972,6 +1026,7 @@ def plan_infer_network(
             "column_kind": dataset.column_kind,
             "expression_profile": dataset.expression_profile,
             "genes": dataset.genes,
+            "gene_ids": dataset_gene_ids,
             "columns": dataset.columns,
             "expression_matrix_path": report_path(frozen_expression, base_dir=run_dir),
         },

@@ -37,7 +37,28 @@ def _run_report(run_id: str) -> str:
             "schema_version": "1.0",
             "run_id": run_id,
             "status": "completed",
-            "dataset": {"id": "dataset_a"},
+            "dataset": {
+                "id": "dataset_a",
+                "gene_ids": ["G1", "G2", "G3"],
+                "fingerprint": {"algorithm": "sha256", "value": "a" * 64},
+            },
+            "tools": {
+                "selected": ["genie3_01"],
+                "catalog_tool_ids": {"genie3_01": "genie3"},
+                "tool_origins": {"genie3_01": "catalog"},
+                "output_capabilities": {
+                    "genie3_01": {
+                        "tool_origin": "catalog",
+                        "catalog_tool_id": "genie3",
+                        "directed": True,
+                        "sign": "none",
+                    }
+                },
+                "completed_contexts": {"genie3_01": ["global"]},
+                "status_by_tool": {"genie3_01": "completed"},
+                "completed": ["genie3_01"],
+                "failed": [],
+            },
             "outputs": {"merged_network_normalized": "merged_network_normalized.csv"},
         }
     )
@@ -97,6 +118,7 @@ def _fake_compare_report(output_dir: Path) -> dict[str, object]:
         distances=[],
         distance_coordinates=[],
         evaluation_metrics=[],
+        source_universes={},
     )
     return report
 
@@ -129,6 +151,17 @@ class CompareNetworksGuiServerTests(unittest.TestCase):
                             "inputs": {
                                 "inference_run_id": "run_001",
                                 "inference_dataset_id": "dataset_a",
+                                "inference_dataset_fingerprint": {
+                                    "algorithm": "sha256", "value": "a" * 64
+                                },
+                            },
+                            "ground_truth": {
+                                "candidate_space": {
+                                    "gene_ids": ["G1", "G2", "G3"],
+                                    "source_ids": ["G1", "G2", "G3"],
+                                    "target_ids": ["G1", "G2", "G3"],
+                                    "allow_self_edges": False,
+                                }
                             },
                             "metrics": [
                                 {
@@ -563,6 +596,15 @@ class CompareNetworksGuiServerTests(unittest.TestCase):
                 distances=distances,
                 distance_coordinates=[],
                 evaluation_metrics=[],
+                source_universes={
+                    "source_1": {
+                        "scope": "dataset",
+                        "gene_ids": ["G1", "G2", "G3"],
+                        "source_ids": ["G1", "G2", "G3"],
+                        "target_ids": ["G1", "G2", "G3"],
+                        "allow_self_edges": False,
+                    }
+                },
             )
             report = {
                 "schema_version": "1.0",
@@ -892,7 +934,7 @@ class CompareNetworksGuiServerTests(unittest.TestCase):
         self.assertNotIn("section-actions", style)
         self.assertNotIn("edge-chart-guide", script)
         self.assertNotIn("Tool selections must use one context.", script)
-        self.assertIn("Comparisons use only genes common to all selected networks.", index)
+        self.assertIn("Comparisons use the declared dataset genes and candidate domains", index)
 
     def test_shared_component_keeps_static_edge_differences_lightweight(self) -> None:
         view_script = (

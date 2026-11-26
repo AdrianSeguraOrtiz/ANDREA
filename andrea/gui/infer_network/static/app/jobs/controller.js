@@ -69,6 +69,7 @@ function resultsExplorerWaitingMessage(job = null, executionState = null, output
       "collecting_results",
       "finalizing_grouped",
       "finalizing_group_aggregated",
+      "finalizing_series_aggregated",
       "merging_raw_networks",
       "normalizing_scores",
     ].includes(phase)

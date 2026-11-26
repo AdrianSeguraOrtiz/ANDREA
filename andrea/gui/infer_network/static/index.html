@@ -417,6 +417,7 @@
                 <label><input name="custom-tool-execution-mode" type="radio" value="group_emulated" /> group emulated</label>
                 <label><input name="custom-tool-execution-mode" type="radio" value="column_native" /> column native</label>
                 <label><input name="custom-tool-execution-mode" type="radio" value="group_aggregated" /> group aggregated</label>
+                <label><input name="custom-tool-execution-mode" type="radio" value="series_aggregated" /> series aggregated</label>
               </div>
               <details class="custom-tool-mode-guide">
                 <summary>
@@ -563,7 +564,7 @@
               </div>
               <input id="custom-tool-needed-extras" type="hidden" value="" />
               <div id="custom-tool-extra-options" class="custom-tool-extra-options"></div>
-              <span class="field-hint">Choose only the standardized inputs read by the image. At execution, <code>/io/extra</code> contains only the intersection between Step 1 extras and this list. <code>group_native</code> requires exactly one context source: <code>groups</code> or <code>column_phenotypes</code>. In <code>group_emulated</code> and <code>group_aggregated</code>, ANDREA manages <code>groups.tsv</code> and does not mount it in the child container.</span>
+              <span class="field-hint">Choose only the standardized inputs read by the image. At execution, <code>/io/extra</code> contains only the intersection between Step 1 extras and this list. <code>group_native</code> requires exactly one context source: <code>groups</code> or <code>column_phenotypes</code>. In <code>group_emulated</code> and <code>group_aggregated</code>, ANDREA manages <code>groups.tsv</code> and does not mount it in the child container. <code>series_aggregated</code> requires <code>column_descriptors</code>: each child receives one complete trajectory and its matching descriptors; all child networks must use comparable scores, with omitted edges representing zero.</span>
             </section>
             <section class="external-tool-form-section">
               <div class="external-tool-section-head">

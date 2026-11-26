@@ -35,7 +35,8 @@
               "group_native",
               "group_emulated",
               "column_native",
-              "group_aggregated"
+              "group_aggregated",
+              "series_aggregated"
             ]
           },
           "extra_inputs": {

@@ -142,7 +142,11 @@ The request uses the normal `runs` array with `run_id`, `tool_id`, `params`,
 `resources.ram_gb` are exact allocations, not scientific parameters. If a
 resource is omitted, the planner selects it from the ToolSpec/cost profile;
 external tools without a cost profile otherwise use the documented conservative
-fallback. An explicit `ram_gb` is applied as the Docker memory limit to every
+fallback. Automatic RAM is proportional to the task's assigned share of the
+CPU budget, with a 4 GiB minimum capped by the total RAM budget. After packing
+independent tasks, spare cores may be shared among tasks with automatic CPU
+allocation and declared threading support, without assuming a runtime speedup.
+An explicit `ram_gb` is applied as the Docker memory limit to every
 physical child of the logical run and must fit the global planning budget.
 Optional `cpuset_cpus` requires an explicit thread count and must be a strictly
 increasing list with at least that many available logical CPUs. It defines the

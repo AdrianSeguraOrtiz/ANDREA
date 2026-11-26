@@ -192,6 +192,15 @@ def evaluate_inference(
             run_report=run_report,
             truth_manifest=manifest,
         )
+        dataset_gene_ids = set(run_report["dataset"]["gene_ids"])
+        if any(
+            truth.candidate_space.gene_universe != dataset_gene_ids
+            for truth in truth_networks.values()
+        ):
+            raise ValueError(
+                "Ground-truth gene universe must match Run report dataset.gene_ids; "
+                "restrict evaluation candidates with candidate_space.sources and targets"
+            )
         evaluation_dir = _create_evaluation_dir(
             output_root=output_root,
             run_report_path=run_report_path,
@@ -501,6 +510,9 @@ def _candidate_space_report(
             "mode": "unknown",
             "sources": None,
             "targets": None,
+            "gene_ids": [],
+            "source_ids": [],
+            "target_ids": [],
             "allow_self_edges": False,
             "n_sources": 0,
             "n_targets": 0,
@@ -555,6 +567,9 @@ def _candidate_space_report(
         "mode": candidate_space.mode,
         "sources": candidate_space.sources_reference,
         "targets": candidate_space.targets_reference,
+        "gene_ids": sorted(candidate_space.gene_universe),
+        "source_ids": sorted(candidate_space.sources),
+        "target_ids": sorted(candidate_space.targets),
         "allow_self_edges": candidate_space.allow_self_edges,
         "n_sources": len(candidate_space.sources),
         "n_targets": len(candidate_space.targets),
@@ -1082,6 +1097,7 @@ def _validated_completed_contexts(
             "group_emulated",
             "column_native",
             "group_aggregated",
+            "series_aggregated",
         }:
             raise ValueError(
                 f"Run report tools.results[{run_id!r}].execution.mode is required "
@@ -1114,7 +1130,7 @@ def _validated_completed_contexts(
         for context in contexts:
             family = network_context_family(context)
             compatible = (
-                (mode == "global" and context == "global")
+                (mode in {"global", "series_aggregated"} and context == "global")
                 or (
                     mode in {"group_native", "group_emulated", "group_aggregated"}
                     and family == "group"

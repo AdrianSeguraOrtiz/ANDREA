@@ -359,7 +359,10 @@ def preflight_infer_network(
             add_run_warnings(run_id, "compatibility_rule", rule_warnings)
 
             temporal_summary, temporal_errors, temporal_warnings = (
-                _validate_requested_temporal_inputs(toolspec=toolspec, dataset=dataset)
+                _validate_requested_temporal_inputs(
+                    toolspec=toolspec, dataset=dataset, resolved_execution=resolved_execution,
+                    resolved_params=resolved_params,
+                )
             )
             add_run_warnings(run_id, "temporal_validation", temporal_warnings)
             if temporal_errors:

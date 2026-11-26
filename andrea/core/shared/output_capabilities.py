@@ -180,7 +180,7 @@ def validate_final_inference_report(
     observed_rows_per_tool: Mapping[str, int] | None = None,
     label: str = "Run report",
 ) -> dict[str, int]:
-    """Validate only the terminal fields consumed by evaluation."""
+    """Validate terminal inference metadata consumed by analysis commands."""
     if not isinstance(run_report, dict):
         raise ValueError(f"{label} must be an object")
     report = run_report
@@ -204,6 +204,29 @@ def validate_final_inference_report(
         dataset.get("fingerprint"),
         label=f"{label} dataset.fingerprint",
     )
+    gene_ids = dataset.get("gene_ids")
+    if (
+        not isinstance(gene_ids, list)
+        or not gene_ids
+        or not all(
+            isinstance(gene_id, str) and bool(gene_id) and gene_id == gene_id.strip()
+            for gene_id in gene_ids
+        )
+        or len(set(gene_ids)) != len(gene_ids)
+    ):
+        raise ValueError(
+            f"{label} dataset.gene_ids must be a non-empty array of unique gene "
+            "identifiers without surrounding whitespace"
+        )
+    gene_count = dataset.get("genes")
+    if (
+        isinstance(gene_count, bool)
+        or not isinstance(gene_count, int)
+        or gene_count != len(gene_ids)
+    ):
+        raise ValueError(
+            f"{label} dataset.genes must be an integer matching dataset.gene_ids length"
+        )
 
     tools = report.get("tools")
     if not isinstance(tools, dict):

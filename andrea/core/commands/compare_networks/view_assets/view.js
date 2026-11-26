@@ -106,6 +106,14 @@
               <dd>${escapeHtml(source.run_id || "N/A")}</dd>
               <dt>Evaluation</dt>
               <dd>${source.evaluation_report ? "available" : "not provided"}</dd>
+              <dt>Comparison scope</dt>
+              <dd>${source.comparison_universe.scope === "evaluated" ? "Evaluated candidates" : "Complete dataset"}</dd>
+              <dt>Dataset genes</dt>
+              <dd>${source.comparison_universe.gene_ids.length}</dd>
+              <dt>Candidate sources / targets</dt>
+              <dd>${source.comparison_universe.source_ids.length} / ${source.comparison_universe.target_ids.length}</dd>
+              <dt>Self-edges</dt>
+              <dd>${source.comparison_universe.allow_self_edges ? "included" : "excluded"}</dd>
             </dl>
           </article>
         `).join("")}

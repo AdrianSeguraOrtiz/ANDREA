@@ -109,22 +109,22 @@ def _build_distance_rows_for_group(
     instances = sorted(instances, key=lambda item: item.network_id)
     if len(instances) < 2:
         return rows, warnings
-    common_nodes = common_nodes_for_instances(instances)
-    if not common_nodes:
-        warnings.append(
-            f"[{source_id}] no common genes for context={context!r}, level={level!r}"
+    universe = instances[0].universe
+    if any(instance.universe != universe for instance in instances[1:]):
+        raise ValueError(
+            f"[{source_id}] inconsistent declared comparison universes for "
+            f"context={context!r}, level={level!r}"
         )
 
     prepared = [
         _prepare_network_for_distance(
             instance=instance,
-            common_nodes=common_nodes,
             truth_count=truth_count,
         )
         for instance in instances
     ]
 
-    n_common_genes = len(common_nodes)
+    n_common_genes = len(universe.gene_ids)
     for left_idx, network_a in enumerate(prepared):
         for network_b in prepared[left_idx + 1 :]:
             rows.append(
@@ -154,10 +154,13 @@ def _build_distance_rows_for_group(
 def _prepare_network_for_distance(
     *,
     instance: NetworkInstance,
-    common_nodes: set[str],
     truth_count: Optional[int],
 ) -> _PreparedNetwork:
-    scores = filter_scores_by_nodes(instance.scores, common_nodes)
+    scores = {
+        key: score
+        for key, score in instance.scores.items()
+        if instance.universe.allows(key[0], key[1], instance.level)
+    }
     keys = set(scores)
     top_edges = top_k_edges(scores, truth_count) if truth_count and truth_count > 0 else None
     return _PreparedNetwork(
@@ -413,67 +416,6 @@ def network_pair_key(network_a: str, network_b: str) -> tuple[str, str]:
     return (network_a, network_b) if network_a <= network_b else (network_b, network_a)
 
 
-def weighted_jaccard_row(
-    *,
-    source_id: str,
-    context: str,
-    level: str,
-    network_a: str,
-    network_b: str,
-    scores_a: dict[tuple[str, ...], float],
-    scores_b: dict[tuple[str, ...], float],
-    n_common_genes: int,
-) -> dict[str, Any]:
-    keys = set(scores_a) | set(scores_b)
-    if not keys:
-        warning = "weighted jaccard is not available because both networks have no comparable edges"
-        return distance_row(
-            source_id=source_id,
-            context=context,
-            level=level,
-            metric="weighted_jaccard_distance",
-            network_a=network_a,
-            network_b=network_b,
-            distance=None,
-            n_common_genes=n_common_genes,
-            n_edges_considered=0,
-            status="not_available",
-            warning=warning,
-        )
-    numerator = sum(min(scores_a.get(key, 0.0), scores_b.get(key, 0.0)) for key in keys)
-    denominator = sum(
-        max(scores_a.get(key, 0.0), scores_b.get(key, 0.0)) for key in keys
-    )
-    if denominator <= 0.0:
-        warning = "weighted jaccard is not available because comparable edge weights sum to zero"
-        return distance_row(
-            source_id=source_id,
-            context=context,
-            level=level,
-            metric="weighted_jaccard_distance",
-            network_a=network_a,
-            network_b=network_b,
-            distance=None,
-            n_common_genes=n_common_genes,
-            n_edges_considered=len(keys),
-            status="not_available",
-            warning=warning,
-        )
-    return distance_row(
-        source_id=source_id,
-        context=context,
-        level=level,
-        metric="weighted_jaccard_distance",
-        network_a=network_a,
-        network_b=network_b,
-        distance=1.0 - (numerator / denominator),
-        n_common_genes=n_common_genes,
-        n_edges_considered=len(keys),
-        status="ok",
-        warning="",
-    )
-
-
 def weighted_jaccard_prepared_row(
     *,
     source_id: str,
@@ -540,83 +482,6 @@ def weighted_jaccard_prepared_row(
         distance=1.0 - (numerator / denominator),
         n_common_genes=n_common_genes,
         n_edges_considered=n_edges_considered,
-        status="ok",
-        warning="",
-    )
-
-
-def rank_overlap_row(
-    *,
-    source_id: str,
-    context: str,
-    level: str,
-    network_a: str,
-    network_b: str,
-    scores_a: dict[tuple[str, ...], float],
-    scores_b: dict[tuple[str, ...], float],
-    n_common_genes: int,
-    truth_count: Optional[int],
-) -> dict[str, Any]:
-    if truth_count is None:
-        warning = "rank overlap is not available because truth_count is unavailable"
-        return distance_row(
-            source_id=source_id,
-            context=context,
-            level=level,
-            metric="rank_overlap_distance_at_truth_count",
-            network_a=network_a,
-            network_b=network_b,
-            distance=None,
-            n_common_genes=n_common_genes,
-            n_edges_considered=0,
-            status="not_available",
-            warning=warning,
-        )
-    if truth_count <= 0:
-        warning = "rank overlap is not available because truth_count is zero"
-        return distance_row(
-            source_id=source_id,
-            context=context,
-            level=level,
-            metric="rank_overlap_distance_at_truth_count",
-            network_a=network_a,
-            network_b=network_b,
-            distance=None,
-            n_common_genes=n_common_genes,
-            n_edges_considered=0,
-            status="not_available",
-            warning=warning,
-        )
-    if not scores_a and not scores_b:
-        warning = (
-            "rank overlap is not available because both networks have no ranked edges"
-        )
-        return distance_row(
-            source_id=source_id,
-            context=context,
-            level=level,
-            metric="rank_overlap_distance_at_truth_count",
-            network_a=network_a,
-            network_b=network_b,
-            distance=None,
-            n_common_genes=n_common_genes,
-            n_edges_considered=0,
-            status="not_available",
-            warning=warning,
-        )
-    top_a = top_k_edges(scores_a, truth_count)
-    top_b = top_k_edges(scores_b, truth_count)
-    overlap = len(top_a & top_b) / truth_count
-    return distance_row(
-        source_id=source_id,
-        context=context,
-        level=level,
-        metric="rank_overlap_distance_at_truth_count",
-        network_a=network_a,
-        network_b=network_b,
-        distance=1.0 - overlap,
-        n_common_genes=n_common_genes,
-        n_edges_considered=truth_count,
         status="ok",
         warning="",
     )
@@ -727,48 +592,9 @@ def distance_row(
     }
 
 
-def common_nodes_for_instances(instances: list[NetworkInstance]) -> set[str]:
-    if not instances:
-        return set()
-    common = set(instances[0].nodes)
-    for instance in instances[1:]:
-        common &= instance.nodes
-    return common
-
-
-def filter_scores_by_nodes(
-    scores: dict[tuple[str, ...], float],
-    nodes: set[str],
-) -> dict[tuple[str, ...], float]:
-    if not nodes:
-        return {}
-    return {
-        key: score
-        for key, score in scores.items()
-        if key[0] in nodes and key[1] in nodes
-    }
-
-
 def top_k_edges(scores: dict[tuple[str, ...], float], k: int) -> set[tuple[str, ...]]:
     ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
     return {key for key, _score in ranked[:k]}
-
-
-def truth_count_for_group(
-    *,
-    source_id: str,
-    context: str,
-    level: str,
-    evaluation_metrics: dict[tuple[str, str, str, str], EvaluationMetric],
-) -> tuple[Optional[int], Optional[str]]:
-    values_by_group, warnings = truth_counts_by_group(evaluation_metrics)
-    value = values_by_group.get((source_id, context, level))
-    warning_prefix = (
-        f"[{source_id}] discordant truth_count values for context={context!r}, "
-        f"level={level!r};"
-    )
-    warning = next((item for item in warnings if item.startswith(warning_prefix)), None)
-    return value, warning
 
 
 def truth_counts_by_group(
