@@ -151,14 +151,14 @@ fits, then export and successful completion. Percentages are milestones, not
 elapsed fractions. A fitting or export failure retains its completed count,
 marks failure and never reports successful completion.
 
-## Full finite executable cost panel; no calibration launched
+## Cost calibration and validation
 
 The executable declarative recipe is
 [`cost_profiles/pfbnet.json`](../../cost_profiles/pfbnet.json). It uses the
-existing profile resolver, generator, coverage validator and common executor;
-no core, generator, provider, KO experiment or custom script is required.
+existing profile resolver, generator, coverage validator and common executor.
+The Osaka calibration campaign started on 26 November 2026.
 
-The entire admitted panel has genes `G=50,100,200`; defaults independently cross
+The baseline panel has genes `G=50,100,200`; defaults independently cross
 `T=21,42,84` timepoints and `S=1,2,4` courses. Every fixture is regular, has zero
 stationary columns and total columns `S*T`. Scientific defaults are `k=2`,
 `alpha=0.45`, `iter_num=1000`, `seed=0`. Every row below additionally crosses all
@@ -167,37 +167,39 @@ three gene sizes; unmentioned parameters stay at defaults.
 | Family | Overrides | T | S | Profiles | Size points |
 | --- | --- | --- | --- | ---: | ---: |
 | defaults | None | 21,42,84 | 1,2,4 | 9 | 27 |
+| default benchmark shapes | None | 11,21 | 3,6 | 4 | 12 |
+| default benchmark shapes with TF restriction | First `max(3,floor(G/5))` genes | 11,21 | 3,6 | 4 | 12 |
+| default benchmark shapes with larger TF restriction | First `max(3,floor(G/2))` genes | 11,21 | 3,6 | 4 | 12 |
 | accumulation order | `k=1,4,8` separately | 21,42,84 | 2 | 9 | 27 |
 | boosting rounds | `iter_num=200,500,2000` separately | 21,42,84 | 2 | 9 | 27 |
 | decay | `alpha=0,0.2,0.8,1` separately | 42 | 2 | 4 | 12 |
 | combined | `k=4,alpha=1,iter_num=2000` | 21,42,84 | 2 | 3 | 9 |
 | optional TF restriction | First `max(3,floor(G/5))` genes | 21,42,84 | 2 | 3 | 9 |
 | TF restriction plus combined | Same TF policy and combined overrides | 21,42,84 | 2 | 3 | 9 |
-| **Total** | | | | **40** | **120** |
+| **Total** | | | | **52** | **156** |
 
-The machine-independent allocation panel is threads `1,2,4` crossed with RAM
-`8,32 GiB`, six strata, three repetitions: **2160 future container attempts**.
-The per-attempt maximum remains **1800 seconds**. Standard `ok/timeout/oom/error`
-outcomes apply. This is a recipe, not `cost.json`, a schedule or a measurement;
-no campaign has been started. Machine capacity affects common-executor
-concurrency, never which scientific profiles constitute the panel.
+The baseline crosses 1, 2 and 4 threads with 8 and 32 GiB and adds selected
+eight-thread allocations. Three repetitions give 2,880 baseline attempts.
+One representative profile adds nine attempts, for 2,889 planned attempts.
+The 1,800-second limit and standard `ok/timeout/oom/error` outcomes apply to
+every attempt. Machine capacity determines how many runs can proceed at once.
+[Representative profile](../../cost_profiles/representative/pfbnet.json)
 
 This is a complete finite panel for its declared domain, not a claim to estimate
 any possible run precisely. All public scientific knobs and optional TF
 presence are represented by selected values. Other TF fractions, explicit
 all-gene TF files, arbitrary parameter interactions, irregular courses,
 stationary fitting, KO fusion, different expression distributions, unmeasured
-hardware and extrapolated sizes are outside the calibrated domain. The common
-generator currently supports only its established 20-percent TF policy; the
-recipe does not pretend to materialize other fractions. Seed is controlled for
-reproducibility rather than fitted as an independent cost axis.
+hardware and extrapolated sizes are outside the planned domain. The generator
+uses the registered 20% and 50% TF subsets for the branches shown above.
+The seed controls reproducibility.
 
-Future timing validation must use independently seeded held-out matrices and
-intermediate gene sizes (for example 75 and 150), separate from calibration or
-reuse sources, with source/image/input identities and estimator/criteria frozen
-before measurement. Complete outcome coverage is separate from prediction
-accuracy. Timeouts are attempted terminal outcomes, not successful numerical
-support, and should never be relabeled as measured finite runtimes.
+The active catalog uses fallback estimates pending a complete cost model.
+Independent validation reserves three cases at 75 or 150 genes, including a
+50% TF subset at eight threads. Freeze the model and forecasts before the
+three timings per case. Timeouts count toward terminal outcomes. Only
+successful measurements contribute to timing percentiles.
+[Validation workload](../../cost_profiles/validation/osaka.json)
 
 ## Verification
 

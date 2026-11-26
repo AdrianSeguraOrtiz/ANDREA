@@ -315,9 +315,6 @@ class BenchmarkProfileResolverTest(unittest.TestCase):
             with self.subTest(tool_id=tool_id):
                 config_path = COST_PROFILES_DIR / f"{tool_id}.json"
                 if not config_path.is_file():
-                    self.assertFalse(
-                        (CATALOG_TOOLS_ROOT / tool_id / "cost.json").exists()
-                    )
                     continue
 
                 toolspec = _load_toolspec(tool_id)

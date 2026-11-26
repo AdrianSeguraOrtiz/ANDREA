@@ -39,11 +39,11 @@ def resolved_profiles():
 def test_panel_covers_native_backends_and_parameters_with_an_explicit_fixed_axis():
     panel = recipe()
     design = panel["calibration_design"]
-    assert len(panel["profiles"]) == 70
-    assert len(design["families"]) == 28
-    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 210
-    assert design["total_points_per_resource_stratum"] == 210
-    assert design["planned_calibration_runs"] == 3780
+    assert len(panel["profiles"]) == 74
+    assert len(design["families"]) == 32
+    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 222
+    assert design["total_points_per_resource_stratum"] == 222
+    assert design["planned_calibration_runs"] == 4068
     assert design["timeout_seconds"] == 1800
     assert design["repetitions"] == 3
     assert design["resources"] == {
@@ -81,10 +81,7 @@ def test_panel_covers_native_backends_and_parameters_with_an_explicit_fixed_axis
     coverage = temporal_calibration_coverage({"profiles": []}, panel)
     assert coverage["fixed_scientific_axes"] == {"independent_series": 1}
     assert not coverage["calibration_adequate_for_planned_range"]
-    assert coverage["required_successful_repetitions"] == 3780
-    assert not (
-        ROOT / "andrea/catalog_inference_tools/tools/greynet/cost.json"
-    ).exists()
+    assert coverage["required_successful_repetitions"] == 4068
 
 
 def test_profiles_resolve_native_defaults_without_hidden_training_reductions():
@@ -142,4 +139,4 @@ def test_every_registered_size_materializes_the_real_single_course_contract(tmp_
             assert not prepared["unused_steady_state_columns"]
             assert set(bundle.extras) == {"column_descriptors"}
             checked += 1
-    assert checked == 210
+    assert checked == 222

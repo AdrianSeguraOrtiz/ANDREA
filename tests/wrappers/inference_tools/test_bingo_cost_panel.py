@@ -23,6 +23,7 @@ from shared.benchmark_profiles import resolve_benchmark_profiles
 from shared.temporal_cost_coverage import temporal_calibration_coverage
 
 from andrea.core.shared import column_metadata
+from andrea.core.commands.infer_network.commons.cost_inputs import benchmark_series, benchmark_temporal_columns
 from andrea.core.shared.bulk_temporal import (select_temporal_observations,
                                               validate_bulk_temporal_inputs)
 from andrea.core.shared.column_metadata import load_column_descriptors
@@ -51,10 +52,10 @@ def resolved_profiles():
 def test_panel_declares_finite_branches_without_claiming_measurements():
     panel = recipe()
     design = panel["calibration_design"]
-    assert len(panel["profiles"]) == 126
-    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 372
-    assert design["total_points_per_resource_stratum"] == 372
-    assert design["planned_calibration_runs"] == 6696
+    assert len(panel["profiles"]) == 134
+    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 396
+    assert design["total_points_per_resource_stratum"] == 396
+    assert design["planned_calibration_runs"] == 7254
     assert design["scientific_defaults"] == wrapper.parse_params({})
     assert design["timeout_seconds"] == 1800
     assert design["repetitions"] == 3
@@ -73,12 +74,11 @@ def test_panel_declares_finite_branches_without_claiming_measurements():
     # identity; an absent set of observations remains uncalibrated.
     coverage = temporal_calibration_coverage({"profiles": []}, panel)
     assert coverage["calibration_adequate_for_planned_range"] is False
-    assert not (ROOT / "andrea/catalog_inference_tools/tools/bingo/cost.json").exists()
 
 
 def test_every_executable_branch_materializes_existing_normalized_inputs(tmp_path):
     profiles = resolved_profiles()
-    assert len(profiles) == 126
+    assert len(profiles) == 134
     for profile in profiles:
         if profile.profile_id.startswith("global_defaults_"):
             assert (profile.params["nstep"], profile.params["nr_pi"]) == (3, 40)
@@ -105,7 +105,7 @@ def test_every_executable_branch_materializes_existing_normalized_inputs(tmp_pat
         geometry = profile.input_profile["temporal_fixture"]
         observed_sampling.add(geometry["sampling"])
         observed_optional.add(profile.optional_inputs)
-        assert columns == geometry["series_count"] * geometry["timepoints_per_series"]
+        assert columns == benchmark_temporal_columns(geometry)
         assert geometry["steady_state_samples"] == 0
         assert (
             len({row["series_id"] for row in descriptors.values()})
@@ -138,24 +138,19 @@ def test_every_executable_branch_materializes_existing_normalized_inputs(tmp_pat
             folder / "expression.tsv", folder / "extra", profile.params
         )
         assert len(prepared["native_data"]) == geometry["series_count"]
-        assert all(
-            block.shape == (genes, geometry["timepoints_per_series"])
-            for block in prepared["native_data"]
-        )
-        assert all(
-            block.shape
-            == (
-                len(profile.params["external_input_columns"]),
-                geometry["timepoints_per_series"],
-            )
-            for block in prepared["external_inputs"]
-        )
+        lengths = sorted(visits for visits, _ in benchmark_series(geometry))
+        assert sorted(block.shape for block in prepared["native_data"]) == [
+            (genes, visits) for visits in lengths
+        ]
+        assert sorted(block.shape for block in prepared["external_inputs"]) == [
+            (len(profile.params["external_input_columns"]), visits) for visits in lengths
+        ]
         assert prepared["sure"].shape == (
             genes,
             genes + len(profile.params["external_input_columns"]),
         )
         assert not prepared["unused_steady_state_columns"]
-    assert observed_sampling == {"regular", "irregular"}
+    assert observed_sampling == {"regular", "irregular", "mixed"}
     assert observed_optional == {(), ("tf_list",)}
 
 

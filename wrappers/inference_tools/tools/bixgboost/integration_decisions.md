@@ -3,8 +3,8 @@
 This integration mirrors the public `mainRun` workflow. Its standard wrapper
 files are `Dockerfile`, `run_tool.py` and this decision log. The supplied
 `papers/` and `repo/` remain read-only scientific evidence and are excluded from
-build contexts. There is no active `cost.json`; calibration and independent
-prediction-accuracy checks remain deferred.
+build contexts. The active catalog uses fallback estimates while calibration
+of the current implementation proceeds.
 
 ## Evidence and implementation identity
 
@@ -237,12 +237,13 @@ against the original source use only the documented API repairs and matched
 seed/resource controls; scores and training-error calculations remain unchanged.
 These functional checks do not establish biological or cost-prediction accuracy.
 
-The registered recipe at
-`wrappers/inference_tools/cost_profiles/bixgboost.json` is a prospective panel:
-27 profiles in11 families,81 registered points per resource stratum, and
-CPU counts1/2/4 crossed with RAM limits8/32GiB and three repetitions, giving
-1,458 planned calibration executions. Defaults independently cross genes
-50/100/200, timepoints4/8/16 and series1/2/4. Additional branches register
+The Osaka calibration campaign started on 26 November 2026. The baseline
+contains 31 profiles in 12 families and 93 size points. Each has three
+repetitions at 1, 2 and 4 threads with 8 or 32 GiB. Selected points also use
+eight threads, giving 1,710 baseline attempts. One representative profile adds
+nine attempts, for 1,719 planned attempts. The default geometry crosses
+50/100/200 genes, 4/8/16 visits and 1/2/4 courses. Additional default profiles cover
+11/21 visits with three and six courses. Other branches register
 lags1/3/5, L2 values0.1/1/10, L1 values0/0.1/2, and the explicit combination
 lambda1/alpha0.1/lag3. The native defaults remain lambda0/alpha1/lag2.
 
@@ -255,13 +256,8 @@ the native L1 threshold10, so that proposal could not produce valid normalized
 split counts. Alpha2 is a selected prospective value, not a claim that all
 expression distributions yield nondegenerate fits.
 
-The existing plan-only command resolves the complete matrix without fitting,
-and the temporal coverage validator correctly rejects zero retained timings.
-Independent prediction validation remains pending. Its prospective reservation
-uses genes75/150 at every profile shape/resource stratum with three repetitions
-(972 runs); source/model/predictions, independent input seeds and acceptance
-criteria must be frozen before collecting those measurements. Registered
-parameter values and temporal coordinates define the intended finite domain;
-they do not establish universal accuracy, arbitrary parameter interpolation or
-coverage of unmeasured combinations. No cost calibration or held-out timing has
-been executed for BiXGBoost.
+The independent Osaka validation workload reserves one case at 75 genes,
+three courses, 11 visits and two threads, and another at 150 genes, six courses,
+21 visits and eight threads. Each requires three repetitions after the cost
+model and forecasts are frozen. Timing accuracy outside these cases remains unverified.
+[Baseline](../../cost_profiles/bixgboost.json), [representative profile](../../cost_profiles/representative/bixgboost.json) and [validation workload](../../cost_profiles/validation/osaka.json)

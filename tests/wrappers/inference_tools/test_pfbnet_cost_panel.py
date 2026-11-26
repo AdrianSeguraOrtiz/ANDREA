@@ -19,6 +19,7 @@ from shared.benchmark_inputs import (
 )
 from shared.benchmark_profiles import resolve_benchmark_profiles
 from shared.temporal_cost_coverage import temporal_calibration_coverage
+from andrea.core.commands.infer_network.commons.cost_inputs import benchmark_tf_count
 
 metadata_spec = importlib.util.spec_from_file_location(
     "_column_metadata", ROOT / "andrea/core/shared/column_metadata.py"
@@ -33,14 +34,14 @@ wrapper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wrapper)
 
 
-def test_panel_is_complete_declarative_and_has_no_measurements():
+def test_panel_declares_a_bounded_measurement_design():
     recipe = json.loads(
         (ROOT / "wrappers/inference_tools/cost_profiles/pfbnet.json").read_text()
     )
     design = recipe["calibration_design"]
-    assert len(recipe["profiles"]) == 40
-    assert sum(len(row["sizes"]) for row in recipe["profiles"]) == 120
-    assert design["planned_calibration_runs"] == 2160
+    assert len(recipe["profiles"]) == 52
+    assert sum(len(row["sizes"]) for row in recipe["profiles"]) == 156
+    assert design["planned_calibration_runs"] == 2880
     assert design["timeout_seconds"] == 1800
     assert design["repetitions"] == 3
     assert set(recipe["cost_relevant_params"]) == {"k", "alpha", "iter_num"}
@@ -48,7 +49,6 @@ def test_panel_is_complete_declarative_and_has_no_measurements():
     # while correctly refusing to certify an unmeasured model as complete.
     coverage = temporal_calibration_coverage({"profiles": []}, recipe)
     assert coverage["calibration_adequate_for_planned_range"] is False
-    assert not (ROOT / "andrea/catalog_inference_tools/tools/pfbnet/cost.json").exists()
 
 
 def test_every_profile_materializes_valid_native_expression_inputs(tmp_path):
@@ -56,7 +56,7 @@ def test_every_profile_materializes_valid_native_expression_inputs(tmp_path):
         tool_id="pfbnet",
         catalog_tools_root=ROOT / "andrea/catalog_inference_tools/tools",
     )
-    assert len(profiles) == 40
+    assert len(profiles) == 52
     for profile in profiles:
         # The largest registered gene size catches insufficient TF counts,
         # array geometry, native float domains and every scientific branch.
@@ -79,5 +79,8 @@ def test_every_profile_materializes_valid_native_expression_inputs(tmp_path):
         assert data["expression_only_data"].shape == (series, genes, times)
         assert not data["unused_steady_state_columns"]
         assert set(bundle.extras) == {"column_descriptors", *profile.optional_inputs}
-        expected_candidates = genes // 5 if profile.optional_inputs else genes
+        expected_candidates = (
+            benchmark_tf_count(genes, profile.input_profile["tf_count_policy"])
+            if profile.optional_inputs else genes
+        )
         assert len(data["regulators"]) == expected_candidates

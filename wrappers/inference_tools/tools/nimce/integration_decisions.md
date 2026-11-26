@@ -216,16 +216,14 @@ not calibrated probabilities, activation/repression signs or demonstrated causal
 effects. Auxiliary matrices are method-specific provenance, not additional
 normalized network types. A valid empty result is allowed.
 
-## Complete finite cost-panel design; no execution
+## Cost calibration and validation
 
 The declarative recipe is
 [`cost_profiles/nimce.json`](../../cost_profiles/nimce.json). It reuses the
 existing profile resolver, temporal synthetic generator, coverage validator and
-common executor. No generator change, special provider or new execution script
-is needed. This is an executable design, not a `cost.json`, submitted campaign,
-measurement or prediction-accuracy result.
+common executor. The Osaka calibration campaign started on 26 November 2026.
 
-Every profile crosses independent genes `G=50,100,200`. All fixtures are regular,
+Every baseline profile crosses independent genes `G=50,100,200`. All fixtures are regular,
 longitudinal and contain zero stationary observations; columns equal `S*T`.
 Scientific defaults are `window_num=3`, `time_lag=2`, `h=0.45`, `lamda2=0.04`,
 `seed=0`. Unmentioned values remain at those defaults.
@@ -233,14 +231,17 @@ Scientific defaults are `window_num=3`, `time_lag=2`, `h=0.45`, `lamda2=0.04`,
 | Family | Overrides | T | S | Profiles | Size points |
 | --- | --- | --- | --- | ---: | ---: |
 | defaults | None | 4,8,16 | 1,2,4 | 9 | 27 |
+| default benchmark shapes | None | 11,21 | 3,6 | 4 | 12 |
 | kernel width | `h=0.2,0.8`, separately | 4,8,16 | 2 | 6 | 18 |
 | filtering threshold | `lamda2=0,0.1`, separately | 4,8,16 | 2 | 6 | 18 |
 | window count | `window_num=4,5`, each with delay 2 | 8,16,32 | 2 | 6 | 18 |
 | nondefault delay pairs | `(window_num,time_lag)=(4,3),(5,4)` | 8,16,32 | 2 | 6 | 18 |
-| **Total** | | | | **33** | **99** |
+| **Total** | | | | **37** | **111** |
 
-The machine-independent resource panel is threads `1,2,4` crossed with RAM
-`8,32 GiB`, six strata and three repetitions: **1782 future container attempts**.
+The baseline crosses 1, 2 and 4 threads with 8 and 32 GiB and adds selected
+eight-thread allocations. Three repetitions give 2,034 baseline attempts.
+One representative profile adds nine attempts, for 2,043 planned attempts.
+[Representative profile](../../cost_profiles/representative/nimce.json)
 Each attempt retains the standard **1800-second** maximum and the existing
 `ok/timeout/oom/error` outcomes. Machine capacity affects executor concurrency,
 not the scientific panel. Seed is controlled for reproducibility, not fitted
@@ -254,14 +255,12 @@ not consume or support them. Other parameter combinations, distributions and
 hardware are outside the measured domain; numeric interpolation or extrapolation
 must retain the common estimator's evidence and uncertainty policy.
 
-Future validation must use independently seeded held-out matrices and
-intermediate gene sizes, separate from calibration and reuse sources. Freeze
-source/image/input identities, generated model, estimator predictions and
-acceptance criteria before collecting validation timings. Assess completed
-finite outcome coverage separately from predictive accuracy; report interpolation
-and extrapolation separately. Timeouts are terminal attempted outcomes, never
-invented successful finite runtimes. No calibration has been launched and no
-cost measurements are created by this integration.
+The active catalog uses fallback estimates pending a complete cost model.
+Independent validation reserves cases at 75 and 150 genes, with three timings
+each. Freeze the model, forecast and source/image identities before timing
+those cases. Each timeout counts as a terminal attempt. Only successful
+measurements contribute to timing percentiles.
+[Validation workload](../../cost_profiles/validation/osaka.json)
 
 ## Verification
 

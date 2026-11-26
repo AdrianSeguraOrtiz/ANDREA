@@ -153,12 +153,13 @@ retain the authors' 1000-round budget alongside 200 and 2000 rounds. Seeds
 control reproducibility rather than adding a fitted cost axis. The fixed
 20-candidate/three-fold tuner is part of each attempt.
 
-No `cost.json` is supplied until the declared panel has complete outcome coverage.
-A designed panel is not a started campaign, and complete terminal outcomes do
-not establish extrapolation accuracy. Arbitrary parameter interactions,
-expression distributions and unmeasured resources remain outside measured
-support. Numerical accuracy of runtime estimates requires independent future
-validation, separate from functional smoke tests.
+The Osaka calibration campaign started on 26 November 2026. Its 57 baseline
+profiles cover 171 size points and 3,150 planned attempts including selected
+eight-thread allocations. One representative profile adds nine attempts, for
+3,159 planned attempts. The active catalog uses fallback estimates pending a
+complete cost model. Independent validation reserves three cases, including
+a 50% TF list at eight threads, with three timings each after forecast freeze.
+[Representative profile](../../cost_profiles/representative/hstxgb.json) and [validation workload](../../cost_profiles/validation/osaka.json)
 
 Dedicated wrapper tests cover source guards, parameter domains, exact ID joins,
 roles, strict positive intervals including tiny units, TF mapping, original

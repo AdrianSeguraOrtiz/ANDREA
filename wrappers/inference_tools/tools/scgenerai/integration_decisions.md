@@ -59,8 +59,8 @@ interleaving, so the PDF remains the primary paper evidence.
   worker count or device selection. `batch_size` remains a method/training
   hyperparameter because it changes optimization behavior, not only resource
   allocation.
-- No `cost.json` exists yet for scGeneRAI, so planner fallback currently uses
-  `default_threads=1` until cost benchmarking adds compatible runtime points.
+- The active Osaka image uses the planner's ordinary fallback pending a
+  current-image cost model.
 
 ## Upstream Entrypoint Audit
 
@@ -105,8 +105,8 @@ interleaving, so the PDF remains the primary paper evidence.
 
 The descriptor-unification change modifies the wrapper and its immutable image.
 The previous cost model was archived outside the active catalog with its original
-bytes and provenance, and withdrawn from planning. A new complete calibration
-is deferred; no historical timing was relabelled as a measurement of this image.
+bytes and provenance, and withdrawn from planning. The Osaka campaign uses
+fresh measurements for this image.
 
 ## Parameters
 
@@ -262,5 +262,26 @@ The generated container entrypoint now sets BLAS/OpenMP/NumExpr limits to the as
 ## Osaka image isolation (1.1.3)
 
 The active wrapper uses `adriansegura99/inference-tools_scgenerai:1.1.3`. This image contains the wrapper correction for optional normalized descriptors: incomplete inapplicable fields are omitted from categorical conditioning and the selected descriptors are recorded. The upstream algorithm and dependency versions are unchanged.
+
+### Cost calibration design
+
+The Osaka calibration campaign started on 26 November 2026. Its synthetic
+baseline covers the one-epoch configuration and the actual ToolSpec defaults,
+including 1,500 maximum epochs with early stopping. Both configurations run
+with and without categorical column descriptors at
+50, 100 and 200 genes and 20, 40 and 80 cells. Each point has three repeats per
+combination of 1, 2, 4 or 8 threads and 8 or 32 GiB. The four baseline
+profiles cover 36 size points and 864 planned attempts.
+
+One representative profile uses the nine checksum-pinned scMultiSim matrices
+with default training and no descriptors at two threads and 8 GiB. Its 27
+attempts bring the calibration total to 891. Each attempt has the same
+1,800-second timeout as the synthetic panel. At larger
+sizes, a verified timeout provides evidence about the execution limit. Timing
+percentiles use successful executions and require new observations of the
+current image. Measurements of the historical image keep their own provenance.
+Independent validation reserves three further inputs and three timings per
+input after the model and forecasts are frozen.
+[Baseline](../../cost_profiles/scgenerai.json), [representative profile](../../cost_profiles/representative/scgenerai.json) and [validation workload](../../cost_profiles/validation/osaka.json)
 
 The published `1.1.2` image belongs to the `main`/paper release and must remain unchanged in the registry and in the local Docker cache. Historical validation records above retain their original image identities. The active version has no current cost model; prior measurements are not relabelled.

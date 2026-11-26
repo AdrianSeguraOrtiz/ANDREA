@@ -122,14 +122,14 @@ def test_swing_baseline_panel_uses_all_six_resources_without_docker():
             1800,
             include_representative=False,
         )
-    assert len(plan["profiles"]) == 77
-    assert plan["total_runs"] == 4158
+    assert len(plan["profiles"]) == 92
+    assert plan["total_runs"] == 5040
     assert {row["phase"] for row in plan["profiles"]} == {"baseline"}
     assert all(
-        row["threads"] == [1, 2, 4] and row["ram_gb"] == [8, 32]
+        row["threads"] in ([1, 2, 4], [1, 2, 4, 8]) and row["ram_gb"] == [8, 32]
         for row in plan["profiles"]
     )
-    assert plan["timeout_budget_seconds"] == 4158 * 1800
+    assert plan["timeout_budget_seconds"] == 5040 * 1800
 
 
 def test_declarative_panel_is_independent_of_host_and_debug_selection():
@@ -142,11 +142,11 @@ def test_declarative_panel_is_independent_of_host_and_debug_selection():
             ram_gb=[8],
             include_representative=False,
         )
-    assert plan["total_runs"] == 4158
+    assert plan["total_runs"] == 5040
     assert plan["debug_subset"]
-    assert sum(row["selected_runs"] for row in plan["profiles"]) == 693
+    assert sum(row["selected_runs"] for row in plan["profiles"]) == 828
     assert all(
-        row["threads"] == [1, 2, 4] and row["selected_threads"] == [1]
+        row["threads"] in ([1, 2, 4], [1, 2, 4, 8]) and row["selected_threads"] == [1]
         for row in plan["profiles"]
     )
 

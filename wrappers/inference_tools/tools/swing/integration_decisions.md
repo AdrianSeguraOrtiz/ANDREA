@@ -286,6 +286,13 @@ nonpositive, missing, self and TF-restricted edges, ordering, indices and ties.
 Timings from the earlier aggregation implementation do not describe this
 runtime and are not reused as current calibration.
 
-SWING has no active `cost.json`. Its full executable panel contains 77 profiles
-and 4,158 attempts, using the common executor and the 1,800-second per-attempt
-timeout. Calibration and independent prediction validation remain deferred.
+The Osaka calibration campaign started on 26 November 2026. The baseline
+contains 92 profiles, 276 size points and 5,040 planned attempts, including
+selected eight-thread allocations. It includes the default Random Forest
+settings with a TF list and additional shapes of 11 and 21 visits with three
+and six courses, with and without a TF list. One representative profile adds
+nine attempts, for 5,049 planned attempts under the common 1,800-second limit.
+The active catalog uses fallback estimates pending a complete cost model.
+Three independent cases reserve three timings each after forecast freeze,
+including a 50% TF list at eight threads.
+[Representative profile](../../cost_profiles/representative/swing.json) and [validation workload](../../cost_profiles/validation/osaka.json)

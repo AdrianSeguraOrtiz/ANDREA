@@ -84,10 +84,16 @@ The normal `infer-network` executor and planner are outside this mechanism.
 The common coordinator runs one measurement driver at a time. Within each
 profile, the driver admits independent fits concurrently through
 `shared/cost_resources.py`. The coordinator defaults to `--concurrency 0`
-(automatic); a positive value limits concurrent fits. Standalone
+(automatic). A positive value limits concurrent fits in that driver. Standalone
 `benchmark_costs.py` defaults to one fit; pass `--concurrency 0` for automatic
 admission. Profiles remain sequential, so unused capacity need not always be
 filled from a different profile.
+
+To cap simultaneous measurements across inference and simulation, give every
+coordinator the same `--resource-state-dir` and `--max-concurrent-jobs`. For
+example, `--max-concurrent-jobs 4 --max-cpu 32 --max-ram-gb 128` admits up to
+four measurements in total, using the threads and RAM declared for each fit.
+Waiting for a slot takes place before the timer starts.
 
 The broker discovers effective affinity, inherited cgroup CPU/RAM limits,
 visible SMT siblings and live available memory. It atomically reserves the
@@ -180,11 +186,10 @@ assignments are not pooled.
 
 dynGENIE3 and SWING have observed-time recipes for the unified input contract.
 dynGENIE3 registers 68 profiles in 20 families and 186 size points per resource
-assignment; SWING registers 77 profiles in 29 families and 231 points. Each uses
-CPU allocations 1, 2 and 4 with RAM limits 8 and 32 GiB, and three repetitions:
-3,348 and 4,158 calibration executions respectively. The six assignments are
-measured separately. This exceeds the resource coverage of a typical catalog
-profile; it does not establish universal prediction accuracy.
+assignment. SWING registers 92 profiles in 33 families and 276 size points.
+Both use CPU allocations 1, 2 and 4 with RAM limits 8 and 32 GiB and three
+repetitions. SWING adds selected eight-thread points at both RAM limits.
+Their baseline plans contain 3,348 and 5,040 attempts, respectively.
 
 The default panels vary genes, visits and independent courses separately.
 Other families cover expensive parameter branches, TF inputs, dynGENIE3
@@ -194,11 +199,10 @@ ten folds; a separately labelled reduced-stability branch covers 50/100/200
 genes. Vector alpha fixes its gene axis. Functional checks and timing coverage
 remain separate.
 
-The independent validation design reserves 2,124 dynGENIE3 and 2,772 SWING
-held-out timings: two intermediate gene counts and three repeats per
-interpolatable profile/resource stratum. Execution of that validation is
-deferred; it is separate from calibration. Costs and estimator sources are
-frozen before those measurements.
+The measured dynGENIE3 cost retains its registered six resource strata.
+The independent validation design for that existing measurement reserves
+2,124 held-out timings across interpolatable strata. The Osaka cases
+below use a separate checksum-pinned validation plan.
 Predefined criteria are relative median error at most 30% and all three held-out
 times within the planning ETA. These are tests to pass, not precision claims or
 statistical guarantees. The existing planner exposes one scheduling ETA, so that
@@ -479,37 +483,45 @@ policies do not change calibration receipts or establish prediction accuracy.
 
 ## Temporal calibration recipes
 
-| Recipe | Profiles | Planned executions |
+| Recipe | Baseline profiles | Baseline executions |
 | --- | ---: | ---: |
 | [dynGENIE3](dyngenie3.json) | 68 | 3,348 |
-| [SWING](swing.json) | 77 | 4,158 |
-| [BiXGBoost](bixgboost.json) | 27 | 1,458 |
-| [PFBNet](pfbnet.json) | 40 | 2,160 |
-| [NIMCE](nimce.json) | 33 | 1,782 |
-| [BINGO](bingo.json) | 126 | 6,696 |
-| [HSTXGB](hstxgb.json) | 45 | 2,430 |
-| [GreyNet](greynet.json) | 70 | 3,780 |
+| [SWING](swing.json) | 92 | 5,040 |
+| [BiXGBoost](bixgboost.json) | 31 | 1,710 |
+| [PFBNet](pfbnet.json) | 52 | 2,880 |
+| [NIMCE](nimce.json) | 37 | 2,034 |
+| [BINGO](bingo.json) | 134 | 7,254 |
+| [HSTXGB](hstxgb.json) | 57 | 3,150 |
+| [GreyNet](greynet.json) | 74 | 4,068 |
 
-Each panel crosses CPU allocations 1/2/4 with RAM limits 8/32 GiB and uses three
-repetitions. Resolve the recipe with `--plan-only` before launching a campaign;
+Each baseline panel crosses CPU allocations 1/2/4 with RAM limits 8/32 GiB
+and uses three repetitions. A per-profile resource declaration extends that
+matrix to eight CPUs at both RAM limits for selected parallel workloads.
+Resolve the recipe with `--plan-only` before launching a campaign;
 planned execution counts do not establish completed calibration or independent
 prediction accuracy.
+
+BiXGBoost, NIMCE, PFBNet, HSTXGB and SWING have additional default profiles for
+11 and 21 visits with three and six independent courses. PFBNet, HSTXGB and
+SWING include TF-restricted profiles at those shapes. SWING additionally covers
+default Random Forest with a TF list at 8, 16 and 32 visits across two courses.
 
 PFBNet's [executable design](pfbnet.json) covers expression-only inference with
 50/100/200 genes, 21/42/84 regular visits and 1/2/4 independent courses, plus
 accumulation, decay, boosting-round and regulator-subset families. The finite
-TF domain is all genes without a list or `max(3, genes/5)` with a list; other
-fractions remain unvalidated. The 40 profiles contain 120 size points per
-resource stratum and require 2,160 future executions at the same resource matrix,
-three repetitions and 1,800-second cap. KO inference is deliberately outside
+TF domain includes all genes without a list and registered subsets near 20%
+and 50% of the genes. The 52 profiles contain 156 size points and require 2,880
+planned executions across the base and sparse eight-thread allocations, with
+three repetitions and a 1,800-second cap. KO inference is deliberately outside
 PFBNet's catalog scope. Materialization and validation of synthetic inputs are
 preparation, not timing measurements.
 
 BINGO's [finite design](bingo.json) crosses gene, observed-visit and course
 counts, regular/irregular sampling, TF restrictions, native proposal parameters,
 iterations, pseudoinputs, trajectory subdivisions, fixed chain counts and selected
-prior/covariate branches. These 126 profiles contain 372 size points per resource
-stratum. The catalog default uses the authors' lighter `nstep=3`, `nr_pi=40`
+prior/covariate branches. The 134 profiles contain 396 size points. They include
+the 11/21-visit benchmark cases and two heterogeneous 8/11-visit course shapes
+with uniform or mixed regularity. The catalog default uses the authors' lighter `nstep=3`, `nr_pi=40`
 approximation; an explicit branch also covers the upstream `4/50` settings.
 KO/KD handling is deliberately outside the catalog scope, with no
 pending generator extension or additional calibration branch. Stationary
@@ -521,8 +533,8 @@ calibration measurements or independent prediction checks.
 HSTXGB's [finite design](hstxgb.json) crosses independent gene, visit and course
 counts, accumulation order, temporal decay, boosting rounds and optional TF
 restriction, including selected interactions. Each run retains the native
-20-candidate, three-fold hyperparameter search. The 45 profiles contain 135
-size points per resource stratum. KO handling is excluded, with no pending
+20-candidate, three-fold hyperparameter search. The 57 profiles contain 171
+size points. KO handling is excluded, with no pending
 generator extension. The recipe is executable with existing common components;
 planning and input materialization do not constitute calibration.
 
@@ -530,8 +542,40 @@ GreyNet's [finite design](greynet.json) covers RF, Xgboost, Lasso and Ridge on
 independent gene/timepoint grids, with lag, adaptive-window, grey-threshold,
 distinguishing-coefficient and selected combined branches. Every run contains
 exactly one independent course, as required by the admitted implementation.
-The 70 profiles contain 210 size points per resource stratum. The same standard
-resources, repetitions and attempt limit apply; no measurements are supplied.
+The 74 profiles contain 222 size points at each of the six base resource
+assignments, including an 11-visit shape for each backend. At eight threads,
+the panel covers 12 of those points at each RAM limit across the Random Forest
+and Xgboost profiles.
+
+## Osaka representative fixtures and reserved validation
+
+The seven temporal inferencers in the Osaka campaign have eight supplementary
+[representative recipes](representative/) using archived normalized
+GeneNetWeaver, GeneSPIDER2 and GeneSNAKE expression. The archive is staged at
+`release-logs/osaka-cost-fixtures-v1` and includes the nine retained scGeneRAI
+calibration fixtures. Preserve or transfer the directory before running on
+another host. Fixture hashes in each recipe fix the exact byte payload. The
+coordinator checks these hashes before starting a campaign that includes
+representative calibration.
+
+The [reserved validation workload](validation/osaka.json) fixes 22 separate
+cases from simulator datasets excluded from the representative calibration
+inputs. They cover intermediate gene counts, selected eight-thread strata,
+50% TF lists, mixed temporal courses in BINGO and three scGeneRAI cases.
+Each case names its supporting calibration profiles, resource assignment,
+three repetitions, input hashes and the 1,800-second cap. The acceptance
+criteria are at most 30% relative median timing error and planning coverage
+for all three validation repetitions. Use these cases to test the stated
+local interpolation scope.
+
+After calibration, freeze the measured cost, estimator and forecasts before
+timing these cases. The staged fixture directories contain the checksum-pinned
+`dataset-manifest.json` and `tools-params.json` for the normal
+`andrea infer-network plan` and `andrea infer-network run` commands. Preserve
+the frozen plan and the physical timing receipts from three distinct runs
+for `validate_cost_predictions.py` using the evidence contract above.
+GreyNet uses `series_aggregated` in the CLI with a single recorded course.
+Compare its physical child forecast and runtime against physical calibration.
 
 Temporal designs can declare scientifically fixed growth coordinates through
 `calibration_design.fixed_axes`, using `genes`, `timepoints_per_series` or

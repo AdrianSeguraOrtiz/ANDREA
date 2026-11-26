@@ -155,10 +155,16 @@ outputs, not new normalized file types.
 The executable [cost panel](../../cost_profiles/greynet.json) uses existing
 generation and execution components. It covers one-course inputs, independent
 gene and timepoint sizes, all four regressors, the public cost-sensitive
-parameters and standard CPU/RAM strata, with three repetitions and the
-1800-second attempt limit. Measurements describe the single-course physical
-wrapper operation. The ordinary planner estimates a multi-course request from
-its individual trajectory tasks and resource schedule; it must not treat the
-concatenated matrix as one native fit. No calibration is started
-by integration and no partial `cost.json` is supplied. Functional examples and
-smoke runs are not calibration or biological-accuracy evidence.
+parameters and selected eight-thread allocations in addition to the standard
+CPU/RAM strata. The Osaka campaign started on 26 November 2026. It schedules
+4,068 baseline attempts across 74 profiles and 222 size points, plus nine
+attempts on one representative profile. These 4,077 planned attempts use
+three repetitions and a 1,800-second limit per attempt.
+[Representative profile](../../cost_profiles/representative/greynet.json)
+
+Timing covers the single-course physical wrapper operation. The ordinary
+planner estimates a multi-course request from its individual trajectory tasks
+and resource schedule. The active catalog uses fallback estimates pending a
+complete cost model. Two independent validation cases reserve three timings
+each for the single-course child, after its forecasts are frozen.
+[Validation workload](../../cost_profiles/validation/osaka.json)

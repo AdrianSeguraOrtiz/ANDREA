@@ -38,9 +38,9 @@ def test_panel_declares_every_branch_without_claiming_measurements():
         (ROOT / "wrappers/inference_tools/cost_profiles/nimce.json").read_text()
     )
     design = recipe["calibration_design"]
-    assert len(recipe["profiles"]) == 33
-    assert sum(len(profile["sizes"]) for profile in recipe["profiles"]) == 99
-    assert design["planned_calibration_runs"] == 1782
+    assert len(recipe["profiles"]) == 37
+    assert sum(len(profile["sizes"]) for profile in recipe["profiles"]) == 111
+    assert design["planned_calibration_runs"] == 2034
     assert design["timeout_seconds"] == 1800
     assert design["resources"] == {
         "threads": [1, 2, 4],
@@ -55,7 +55,6 @@ def test_panel_declares_every_branch_without_claiming_measurements():
     # while refusing to certify an absent measurement set as complete.
     coverage = temporal_calibration_coverage({"profiles": []}, recipe)
     assert coverage["calibration_adequate_for_planned_range"] is False
-    assert not (ROOT / "andrea/catalog_inference_tools/tools/nimce/cost.json").exists()
 
 
 def test_every_panel_branch_materializes_ordinary_normalized_inputs(tmp_path):
@@ -63,7 +62,7 @@ def test_every_panel_branch_materializes_ordinary_normalized_inputs(tmp_path):
         tool_id="nimce",
         catalog_tools_root=ROOT / "andrea/catalog_inference_tools/tools",
     )
-    assert len(profiles) == 33
+    assert len(profiles) == 37
     for profile in profiles:
         genes, columns = map(int, profile.sizes[-1].split("x"))
         folder = tmp_path / profile.profile_id

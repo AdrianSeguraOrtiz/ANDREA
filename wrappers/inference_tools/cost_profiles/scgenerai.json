@@ -42,6 +42,24 @@
       "param_overrides": {
         "nepochs": 1
       }
+    },
+    {
+      "id": "column_native_spec_defaults",
+      "execution": {
+        "mode": "column_native"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": []
+    },
+    {
+      "id": "column_native_column_descriptors_spec_defaults",
+      "execution": {
+        "mode": "column_native"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "column_descriptors"
+      ]
     }
   ],
   "calibration_design": {
@@ -57,7 +75,13 @@
       40,
       80
     ],
-    "scope": "Synthetic fixture family, registered parameters and separately measured thread/RAM strata. Unmeasured parameters and sizes outside the grid remain unvalidated.",
+    "resources": {
+      "threads": [1, 2, 4, 8],
+      "ram_gb": [8, 32]
+    },
+    "repetitions": 3,
+    "timeout_seconds": 1800,
+    "scope": "Synthetic fixture family with one-epoch and actual ToolSpec-default training, with and without categorical descriptors. Thread/RAM strata are measured separately. Other descriptor cardinalities, unmeasured parameters and sizes outside the grid remain unvalidated.",
     "validation_policy": "Reserve intermediate sizes separately; calibration timings are never held-out validation."
   }
 }

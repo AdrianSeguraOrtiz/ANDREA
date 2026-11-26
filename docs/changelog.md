@@ -51,17 +51,18 @@ Osaka.
 - Integrate GreyNet's pinned grey-association and RF/Xgboost/Lasso/Ridge
   implementations through the standard wrapper and normalized temporal inputs.
   Preserve native formulas and effective learner settings; admit one independent
-  course per physical task because upstream supplies no valid replicate fusion. Add a
-  single-course subset of the shared functional example and an unexecuted cost
-  panel. Allow explicitly justified fixed scientific axes in the common temporal
-  cost-coverage validator while retaining three levels on every free axis.
+  course per physical task because upstream supplies no valid replicate fusion.
+  Add a single-course subset of the shared functional example and a cost panel
+  for physical single-course fits. Allow explicitly justified fixed scientific
+  axes in the common temporal cost-coverage validator while retaining three
+  levels on every free axis.
 
 - Integrate HSTXGB's pinned official expression-only implementation with native
   randomized XGBoost search, independent course accumulation, optional TF
   candidates and canonical network output. Reuse existing inputs, catalog,
   GUI and resource paths; exclude the distinct DREAM4 knockout workflow.
-  Extend the shared functional example and design the complete finite cost
-  panel without launching calibration or supplying a partial cost model.
+  Extend the shared functional example and define the cost panel for the
+  expression-only workflow.
 
 - Integrate BINGO's pinned Gaussian-process MCMC implementation under Octave
   through existing expression/descriptor inputs and catalog paths. Use the
@@ -69,8 +70,8 @@ Osaka.
   retaining other native defaults, observed irregular independent courses and fixed scientific
   chain work; expose optional regulator and numeric covariate branches with
   runtime validation. Deliberately exclude optional native KO/KD handling,
-  consistent with PFBNet. Reuse common examples and cost execution;
-  design calibration without measuring or publishing a cost model.
+  consistent with PFBNet. Use the common examples and cost executor for the
+  admitted inference modes.
 
 - Correct GeneSPIDER2 time-series stepping on singular networks, export actual
   MATLAB coordinates and make automatic perturbation selection explicit.
@@ -81,8 +82,8 @@ Osaka.
 - Integrate NIMCE's pinned native MATLAB functions under Octave with the existing
   expression/descriptor inputs, temporal-only observation selection, native
   parameter warnings, observed progress and canonical directed confidence.
-  Reuse the shared temporal example and design its complete cost panel without
-  starting calibration. Keep the unpublished image at `1.0.0`.
+  Reuse the shared temporal example and define its cost panel. Keep the
+  unpublished image at `1.0.0`.
 - Remove the bulk/timepoints-specific GUI banner and automatic descriptor-input
   insertion. Use the existing Add Input picker and ToolSpec-derived requirements.
 - Integrate pinned dynGENIE3, SWING and BiXGBoost implementations through the
@@ -132,16 +133,23 @@ Osaka.
   reviewed executor transitions before reuse. Reconcile dynGENIE3 through the
   existing shared driver: its full 68-profile panel retains 3,348 successful
   measurements and passes strict provenance, attempt and coverage validation.
-- Leave SWING and BiXGBoost without `cost.json`, with complete declarative panels
-  of 77/4,158 and 27/1,458 profiles/executions respectively. Their calibration and
-  all independent prediction-accuracy checks are deferred. Withdraw timings
-  invalidated by native implementation changes; diagnostic pilots do not
-  replace a complete agreed panel.
-- Define PFBNet's executable complete finite expression-only panel: 40 profiles,
-  120 size points per resource stratum and 2,160 future executions. Reuse the
-  shared generator/validator; no calibration is launched or partial cost fitted.
+- Start Osaka calibration on 26 November 2026 for BINGO, BiXGBoost, GreyNet,
+  HSTXGB, NIMCE, PFBNet, scGeneRAI and SWING. The frozen inference plan
+  contains 27,000 baseline attempts across 481 profiles and 93 representative
+  attempts across nine profiles, for 27,093 planned attempts. Reserve 22
+  independent prediction-validation cases (66 timings) for after calibration
+  and the forecast freeze. The active catalog still uses fallback estimates for
+  all eight tools.
+- Use measurements of the current SWING and BiXGBoost implementations for
+  their Osaka cost models. Include expression-only PFBNet with both 20% and 50%
+  TF subsets at the additional default benchmark shapes.
+- Include 11 and 21 visits with three and six courses as additional default
+  temporal shapes for BiXGBoost, NIMCE, PFBNet, HSTXGB and SWING. Cover restricted
+  TF lists at the same shapes where supported and include 11 visits for GreyNet's
+  single-course fits.
 - Withdraw the six old costs affected by the simulator/scGeneRAI wrapper changes,
-  preserving original files outside the active catalog pending recalibration.
+  preserving the original files outside the active catalog while the Osaka
+  campaign measures the revised images.
   Retain dynGENIE3 after exhaustive offline input-byte/timing-kernel verification;
   update only derived profile fingerprints, keeping all observations, times and
   provenance intact.

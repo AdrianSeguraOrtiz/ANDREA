@@ -34,6 +34,21 @@
         "timepoints_per_series": 21,
         "steady_state_samples": 0,
         "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
       }
     },
     {
@@ -96,6 +111,21 @@
         "timepoints_per_series": 21,
         "steady_state_samples": 0,
         "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
       }
     },
     {
@@ -1633,6 +1663,122 @@
         "steady_state_samples": 0,
         "sampling": "regular"
       }
+    },
+    {
+      "id": "global_rf_short_course_t11_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x11",
+        "100x11",
+        "200x11"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
+      }
+    },
+    {
+      "id": "global_xgboost_short_course_t11_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Xgboost"
+      },
+      "sizes": [
+        "50x11",
+        "100x11",
+        "200x11"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
+      }
+    },
+    {
+      "id": "global_lasso_short_course_t11_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Lasso"
+      },
+      "sizes": [
+        "50x11",
+        "100x11",
+        "200x11"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_ridge_short_course_t11_s1",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {
+        "regressor": "Ridge"
+      },
+      "sizes": [
+        "50x11",
+        "100x11",
+        "200x11"
+      ],
+      "temporal_fixture": {
+        "series_count": 1,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
     }
   ],
   "calibration_design": {
@@ -1682,8 +1828,8 @@
     },
     "repetitions": 3,
     "timeout_seconds": 1800,
-    "total_points_per_resource_stratum": 210,
-    "planned_calibration_runs": 3780,
+    "total_points_per_resource_stratum": 222,
+    "planned_calibration_runs": 4068,
     "families": [
       {
         "id": "rf_defaults",
@@ -2776,6 +2922,150 @@
           ]
         },
         "scope": "Independent gene and timepoint growth in the admitted single-course domain; this branch does not establish growth in the number of series."
+      },
+      {
+        "id": "rf_short_course",
+        "profile_ids": [
+          "global_rf_short_course_t11_s1"
+        ],
+        "expected_params": {
+          "regressor": "RF",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Short-course benchmark anchor for one physical task. Logical aggregation uses the corresponding single-course cost per task."
+      },
+      {
+        "id": "xgboost_short_course",
+        "profile_ids": [
+          "global_xgboost_short_course_t11_s1"
+        ],
+        "expected_params": {
+          "regressor": "Xgboost",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Short-course benchmark anchor for one physical task. Logical aggregation uses the corresponding single-course cost per task."
+      },
+      {
+        "id": "lasso_short_course",
+        "profile_ids": [
+          "global_lasso_short_course_t11_s1"
+        ],
+        "expected_params": {
+          "regressor": "Lasso",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Short-course benchmark anchor for one physical task. Logical aggregation uses the corresponding single-course cost per task."
+      },
+      {
+        "id": "ridge_short_course",
+        "profile_ids": [
+          "global_ridge_short_course_t11_s1"
+        ],
+        "expected_params": {
+          "regressor": "Ridge",
+          "grey_threshold": 0.4,
+          "max_win": 15,
+          "win_len": 0,
+          "lag": 1,
+          "rho": 0.5,
+          "seed": 0
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11
+          ],
+          "independent_series": [
+            1
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Short-course benchmark anchor for one physical task. Logical aggregation uses the corresponding single-course cost per task."
       }
     ],
     "fixed_model_parameters": {
@@ -2819,7 +3109,7 @@
       "regulator_normalization": "scipy.stats.zscore with ddof=0 after lag selection",
       "self_regulation": false
     },
-    "scope": "Executable finite design, not measured costs. Every native backend has independent G=50/100/200 by T=21/42/84 coverage for one regular longitudinal time course, with lag growth across all backends. Shared window, coefficient and mask branches use RF plus a combined branch in each backend. CPU and RAM strata are separately measured; three repeats and the ordinary 1800-second terminal timeout remain mandatory. No calibration has been launched.",
+    "scope": "Executable finite design, not measured costs. Every native backend has independent G=50/100/200 by T=21/42/84 coverage for one regular longitudinal time course, with lag growth across all backends. Shared window, coefficient and mask branches use RF plus a combined branch in each backend. CPU and RAM strata are separately measured; three repeats and the ordinary 1800-second terminal timeout remain mandatory. No calibration has been launched. Each backend also measures an 11-visit course for the shorter benchmark grids. Selected workload anchors extend the measured CPU strata to eight threads at both registered RAM limits.",
     "limits": "Only the admitted single-course workflow is represented. Multiple courses, irregular sampling, stationary fitting, candidate-TF restrictions and knockout inputs are unsupported. Shared-window and coefficient effects are represented by bounded branches, not every continuous value or Cartesian interaction. Estimation beyond measured sizes, branches, input distributions or hardware requires the normal extrapolation/fallback policy; a finite panel does not guarantee prediction accuracy. The seed is fixed at zero for calibration and excluded from cost matching.",
     "validation_policy": "Reserve independently seeded matrices and intermediate gene/timepoint sizes separately from calibration. Freeze input, source, image, cost model and predictions before held-out timing validation. Terminal-attempt coverage is distinct from finite successful timing support or prediction accuracy; timeouts are terminal outcomes and are never converted to invented runtimes."
   }

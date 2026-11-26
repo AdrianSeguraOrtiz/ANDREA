@@ -270,18 +270,21 @@ proposal-step default, increasing heuristic temperature or claiming that a longe
 converge. The runtime diagnostic exposes this limitation while preserving native
 results and parameters.
 
-The declarative future cost panel belongs in the existing `cost_profiles/`
-directory and the common executor. Its executable design contains 126 profiles
-and 372 size points per resource stratum, corresponding to 6696 prospective
-attempts across six CPU/RAM strata and three repetitions. Iterations, chain
-count, pseudoinput count, latent subdivisions and optional native input branches
-affect runtime; shape axes include gene, course and observed-visit counts.
+The Osaka calibration campaign started on 26 November 2026. BINGO's baseline
+has 134 profiles and 396 size points, giving 7,254 planned attempts across the
+base and selected eight-thread allocations with three repetitions. Two
+representative profiles add 12 attempts on uniform and mixed-course fixtures,
+for 7,266 planned attempts. The common executor applies a 1,800-second limit
+to each attempt. The baseline varies iterations, chain count, pseudoinput
+count, latent subdivisions, optional inputs, genes, courses and observed visits.
+[Baseline](../../cost_profiles/bingo.json) and [representative profiles](../../cost_profiles/representative/bingo.json)
 
 This is the full finite panel for the admitted scope. KO/KD inference is an
 intentional exclusion, not a pending calibration branch or a planned extension
 to the shared synthetic generator.
 
-No calibration campaign or partial `cost.json` is generated during functional
-integration. Missing measured costs use the catalog's ordinary fallback. Future
-attempts retain the standard 1800-second ceiling and resource-independent panel
-design.
+The active catalog uses the ordinary fallback pending a complete cost model.
+The frozen validation workload reserves four cases, including a mixed-course
+fixture and an eight-thread fit with a 50% TF list. Each has three timed
+repetitions after the cost model and forecasts are frozen.
+[Validation workload](../../cost_profiles/validation/osaka.json)

@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "profiles": [
+    {
+      "profile_id": "representative_temporal_defaults_t11_s3",
+      "benchmark_config": {
+        "sizes": [
+          {
+            "genes": 50,
+            "columns": 33
+          },
+          {
+            "genes": 100,
+            "columns": 33
+          },
+          {
+            "genes": 200,
+            "columns": 33
+          }
+        ],
+        "threads_tested": [
+          2
+        ],
+        "ram_gb_tested": [
+          8.0
+        ],
+        "repeats": 3,
+        "timeout_seconds": 1800,
+        "execution_profile": {
+          "mode": "global",
+          "physical_task_policy": "single",
+          "group_count": 0,
+          "aggregation_step": "none"
+        },
+        "input_profile": {
+          "column_kind": "timepoints",
+          "expression_profile": "bulk",
+          "gene_id_source": "native_simulator",
+          "extras_provided": [
+            "column_descriptors"
+          ],
+          "required_inputs_satisfied": [
+            "column_descriptors"
+          ],
+          "optional_inputs_provided": [],
+          "conditional_inputs_satisfied": [],
+          "tf_count_policy": null,
+          "prior_density": null,
+          "group_count": 0,
+          "has_tf_list": false,
+          "output_density_class": "sparse",
+          "aggregation_step": "none",
+          "temporal": {
+            "schema_version": "bulk-temporal/1",
+            "time_basis": "observed",
+            "time_unit": "model_time",
+            "sampling_design": "longitudinal"
+          },
+          "temporal_fixture": {
+            "series_count": 3,
+            "timepoints_per_series": 11,
+            "steady_state_samples": 0,
+            "sampling": "regular"
+          },
+          "notes": [
+            "Frozen normalized simulator inputs preserve the original observed values and sample metadata."
+          ],
+          "observation_types": [
+            "time_series"
+          ]
+        },
+        "params_profile": {
+          "source": "toolspec_defaults",
+          "resolved_params": {
+            "window_type": "RandomForest",
+            "window_width": 3,
+            "min_lag": 0,
+            "max_lag": 0,
+            "step_size": 1,
+            "zscore": true,
+            "n_trees": 100,
+            "alpha": null,
+            "pcs": null,
+            "n_bootstraps": 10,
+            "n_alphas": 20,
+            "noise": 0.2,
+            "null_alpha": null,
+            "null_alpha_max": 10000.0,
+            "null_alpha_min_step": 1e-09,
+            "alpha_cv_folds": 10,
+            "alpha_cv_method": "modelQ2",
+            "alpha_grid": null,
+            "n_permutations": 0,
+            "lag_method": "mean_mean",
+            "sort_by": "mean",
+            "seed": 0,
+            "maxcount": "all"
+          },
+          "cost_relevant_params": [
+            "window_type",
+            "window_width",
+            "min_lag",
+            "max_lag",
+            "zscore",
+            "n_trees",
+            "alpha",
+            "pcs",
+            "n_bootstraps",
+            "n_alphas",
+            "noise",
+            "null_alpha",
+            "null_alpha_max",
+            "null_alpha_min_step",
+            "alpha_cv_folds",
+            "alpha_cv_method",
+            "alpha_grid",
+            "n_permutations",
+            "lag_method",
+            "sort_by",
+            "maxcount"
+          ],
+          "cost_relevant_values": {
+            "window_type": "RandomForest",
+            "window_width": 3,
+            "min_lag": 0,
+            "max_lag": 0,
+            "zscore": true,
+            "n_trees": 100,
+            "alpha": null,
+            "pcs": null,
+            "n_bootstraps": 10,
+            "n_alphas": 20,
+            "noise": 0.2,
+            "null_alpha": null,
+            "null_alpha_max": 10000.0,
+            "null_alpha_min_step": 1e-09,
+            "alpha_cv_folds": 10,
+            "alpha_cv_method": "modelQ2",
+            "alpha_grid": null,
+            "n_permutations": 0,
+            "lag_method": "mean_mean",
+            "sort_by": "mean",
+            "maxcount": "all"
+          },
+          "override_file": null
+        }
+      },
+      "fixtures": [
+        {
+          "fixture_key": "osaka_swing_rep_g50_s3_t11",
+          "genes": 50,
+          "columns": 33,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "03088faf26ae88f23b9b3ed9c9b495c293d0fec9bd1c4c3cb3cc535402f30352",
+            "extra/column_descriptors.tsv": "aba804cf2546f6cedb464db8c5362a9ff02beb470406449543e0c3c798cde22d",
+            "params.json": "3648d09ac126418980f4951483638cf7e8b7f4bcc54f7a979e328484c9101df6"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124/views/pb_ecoli_100_d1__genenetweaver__core6x1__low__s3_t11/input",
+            "source_input_sha256": {
+              "expression.tsv": "c583ac8f2d132c7a469b760a7c0dc945d0bd48c6063111df09e3626672913fb9",
+              "extras/column_descriptors.tsv": "aba804cf2546f6cedb464db8c5362a9ff02beb470406449543e0c3c798cde22d"
+            },
+            "selection": {
+              "genes": 50,
+              "columns": [
+                "dream4_timeseries_series_001_t_0",
+                "dream4_timeseries_series_001_t_100",
+                "dream4_timeseries_series_001_t_200",
+                "dream4_timeseries_series_001_t_300",
+                "dream4_timeseries_series_001_t_400",
+                "dream4_timeseries_series_001_t_500",
+                "dream4_timeseries_series_001_t_600",
+                "dream4_timeseries_series_001_t_700",
+                "dream4_timeseries_series_001_t_800",
+                "dream4_timeseries_series_001_t_900",
+                "dream4_timeseries_series_001_t_1000",
+                "dream4_timeseries_series_002_t_0",
+                "dream4_timeseries_series_002_t_100",
+                "dream4_timeseries_series_002_t_200",
+                "dream4_timeseries_series_002_t_300",
+                "dream4_timeseries_series_002_t_400",
+                "dream4_timeseries_series_002_t_500",
+                "dream4_timeseries_series_002_t_600",
+                "dream4_timeseries_series_002_t_700",
+                "dream4_timeseries_series_002_t_800",
+                "dream4_timeseries_series_002_t_900",
+                "dream4_timeseries_series_002_t_1000",
+                "dream4_timeseries_series_003_t_0",
+                "dream4_timeseries_series_003_t_100",
+                "dream4_timeseries_series_003_t_200",
+                "dream4_timeseries_series_003_t_300",
+                "dream4_timeseries_series_003_t_400",
+                "dream4_timeseries_series_003_t_500",
+                "dream4_timeseries_series_003_t_600",
+                "dream4_timeseries_series_003_t_700",
+                "dream4_timeseries_series_003_t_800",
+                "dream4_timeseries_series_003_t_900",
+                "dream4_timeseries_series_003_t_1000"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        },
+        {
+          "fixture_key": "osaka_swing_rep_g100_s3_t11",
+          "genes": 100,
+          "columns": 33,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "ebc2b2a3fead98459cddaac6a2831aa3859e34ced8fe23761b2be7cfebab8306",
+            "extra/column_descriptors.tsv": "f3dc565bead7ed4c6afa84fff49d057cd9841506a78d7e53e6da20d6c7b274d5",
+            "params.json": "3648d09ac126418980f4951483638cf7e8b7f4bcc54f7a979e328484c9101df6"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124/views/pb_yeast_100_d1__genespider2__core6x1__low__s3_t11/input",
+            "source_input_sha256": {
+              "expression.tsv": "ebc2b2a3fead98459cddaac6a2831aa3859e34ced8fe23761b2be7cfebab8306",
+              "extras/column_descriptors.tsv": "f3dc565bead7ed4c6afa84fff49d057cd9841506a78d7e53e6da20d6c7b274d5"
+            },
+            "selection": {
+              "genes": 100,
+              "columns": [
+                "c001_r001_t000",
+                "c001_r001_t006",
+                "c001_r001_t012",
+                "c001_r001_t018",
+                "c001_r001_t024",
+                "c001_r001_t030",
+                "c001_r001_t036",
+                "c001_r001_t042",
+                "c001_r001_t048",
+                "c001_r001_t054",
+                "c001_r001_t060",
+                "c002_r001_t000",
+                "c002_r001_t006",
+                "c002_r001_t012",
+                "c002_r001_t018",
+                "c002_r001_t024",
+                "c002_r001_t030",
+                "c002_r001_t036",
+                "c002_r001_t042",
+                "c002_r001_t048",
+                "c002_r001_t054",
+                "c002_r001_t060",
+                "c003_r001_t000",
+                "c003_r001_t006",
+                "c003_r001_t012",
+                "c003_r001_t018",
+                "c003_r001_t024",
+                "c003_r001_t030",
+                "c003_r001_t036",
+                "c003_r001_t042",
+                "c003_r001_t048",
+                "c003_r001_t054",
+                "c003_r001_t060"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        },
+        {
+          "fixture_key": "osaka_swing_rep_g200_s3_t11",
+          "genes": 200,
+          "columns": 33,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "be1dc1757285ee20f48b919bb2a8835205bc3f687a4630aaf8b0a46d3292efc7",
+            "extra/column_descriptors.tsv": "5adef243d4833800c8a67ea4c4f4140fb146b0932532df05217f91e71e170796",
+            "params.json": "3648d09ac126418980f4951483638cf7e8b7f4bcc54f7a979e328484c9101df6"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124_r2/views/pb_ecoli_200_d1__genesnake__core6x1__high__s3_t11/input",
+            "source_input_sha256": {
+              "expression.tsv": "be1dc1757285ee20f48b919bb2a8835205bc3f687a4630aaf8b0a46d3292efc7",
+              "extras/column_descriptors.tsv": "5adef243d4833800c8a67ea4c4f4140fb146b0932532df05217f91e71e170796"
+            },
+            "selection": {
+              "genes": 200,
+              "columns": [
+                "c1_r1_t1",
+                "c1_r1_t11",
+                "c1_r1_t21",
+                "c1_r1_t31",
+                "c1_r1_t41",
+                "c1_r1_t51",
+                "c1_r1_t61",
+                "c1_r1_t71",
+                "c1_r1_t81",
+                "c1_r1_t91",
+                "c1_r1_t101",
+                "c2_r1_t1",
+                "c2_r1_t11",
+                "c2_r1_t21",
+                "c2_r1_t31",
+                "c2_r1_t41",
+                "c2_r1_t51",
+                "c2_r1_t61",
+                "c2_r1_t71",
+                "c2_r1_t81",
+                "c2_r1_t91",
+                "c2_r1_t101",
+                "c3_r1_t1",
+                "c3_r1_t11",
+                "c3_r1_t21",
+                "c3_r1_t31",
+                "c3_r1_t41",
+                "c3_r1_t51",
+                "c3_r1_t61",
+                "c3_r1_t71",
+                "c3_r1_t81",
+                "c3_r1_t91",
+                "c3_r1_t101"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        }
+      ]
+    }
+  ]
+}

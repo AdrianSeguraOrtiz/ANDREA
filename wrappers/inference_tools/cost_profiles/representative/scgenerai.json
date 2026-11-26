@@ -49,7 +49,7 @@
           8.0
         ],
         "repeats": 3,
-        "timeout_seconds": 7200,
+        "timeout_seconds": 1800,
         "execution_profile": {
           "mode": "column_native",
           "physical_task_policy": "column_native",
@@ -73,7 +73,7 @@
           "notes": [
             "Supplementary full-parameter measurements with seeded CPU inference; calibration observations are separate from held-out validation.",
             "Scope is the registered input distribution, method parameters, dimensions and resource assignment.",
-            "Container wall time excludes ANDREA host postprocessing. One first group child per repeat represents an emulated global task."
+            "Container wall time excludes ANDREA host postprocessing. Each repeat measures one column-native execution."
           ]
         },
         "params_profile": {

@@ -1810,6 +1810,392 @@
         "steady_state_samples": 0,
         "sampling": "regular"
       }
+    },
+    {
+      "id": "global_defaults_benchmark_geometry_t11_s3",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x33",
+        "100x33",
+        "200x33"
+      ],
+      "temporal_fixture": {
+        "series_count": 3,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
+      }
+    },
+    {
+      "id": "global_defaults_benchmark_geometry_t11_s6",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x66",
+        "100x66",
+        "200x66"
+      ],
+      "temporal_fixture": {
+        "series_count": 6,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_benchmark_geometry_t21_s3",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x63",
+        "100x63",
+        "200x63"
+      ],
+      "temporal_fixture": {
+        "series_count": 3,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_benchmark_geometry_t21_s6",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [],
+      "param_overrides": {},
+      "sizes": [
+        "50x126",
+        "100x126",
+        "200x126"
+      ],
+      "temporal_fixture": {
+        "series_count": 6,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
+      }
+    },
+    {
+      "id": "global_defaults_tf_benchmark_geometry_t11_s3",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x33",
+        "100x33",
+        "200x33"
+      ],
+      "temporal_fixture": {
+        "series_count": 3,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
+      }
+    },
+    {
+      "id": "global_defaults_tf_benchmark_geometry_t11_s6",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x66",
+        "100x66",
+        "200x66"
+      ],
+      "temporal_fixture": {
+        "series_count": 6,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_tf_benchmark_geometry_t21_s3",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x63",
+        "100x63",
+        "200x63"
+      ],
+      "temporal_fixture": {
+        "series_count": 3,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_tf_benchmark_geometry_t21_s6",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x126",
+        "100x126",
+        "200x126"
+      ],
+      "temporal_fixture": {
+        "series_count": 6,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_defaults_tf_t8_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x16",
+        "100x16",
+        "200x16"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 8,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_defaults_tf_t16_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x32",
+        "100x32",
+        "200x32"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 16,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_rf_defaults_tf_t32_s2",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x64",
+        "100x64",
+        "200x64"
+      ],
+      "temporal_fixture": {
+        "series_count": 2,
+        "timepoints_per_series": 32,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      }
+    },
+    {
+      "id": "global_defaults_tf_50pct_t11_s3",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x33",
+        "100x33",
+        "200x33"
+      ],
+      "temporal_fixture": {
+        "series_count": 3,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "tf_count_policy": "max(3, genes/2)"
+    },
+    {
+      "id": "global_defaults_tf_50pct_t11_s6",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x66",
+        "100x66",
+        "200x66"
+      ],
+      "temporal_fixture": {
+        "series_count": 6,
+        "timepoints_per_series": 11,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "tf_count_policy": "max(3, genes/2)"
+    },
+    {
+      "id": "global_defaults_tf_50pct_t21_s3",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x63",
+        "100x63",
+        "200x63"
+      ],
+      "temporal_fixture": {
+        "series_count": 3,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "tf_count_policy": "max(3, genes/2)"
+    },
+    {
+      "id": "global_defaults_tf_50pct_t21_s6",
+      "execution": {
+        "mode": "global"
+      },
+      "parameter_base": "spec_defaults",
+      "optional_inputs": [
+        "tf_list"
+      ],
+      "param_overrides": {},
+      "sizes": [
+        "50x126",
+        "100x126",
+        "200x126"
+      ],
+      "temporal_fixture": {
+        "series_count": 6,
+        "timepoints_per_series": 21,
+        "steady_state_samples": 0,
+        "sampling": "regular"
+      },
+      "tf_count_policy": "max(3, genes/2)",
+      "calibration_design": {
+        "resources": {
+          "threads": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "ram_gb": [
+            8,
+            32
+          ],
+          "strata_count": 8
+        }
+      }
     }
   ],
   "calibration_design": {
@@ -1872,8 +2258,8 @@
       "strata_count": 6
     },
     "repetitions": 3,
-    "total_points_per_resource_stratum": 231,
-    "planned_calibration_runs": 4158,
+    "total_points_per_resource_stratum": 276,
+    "planned_calibration_runs": 5040,
     "families": [
       {
         "id": "rf_defaults",
@@ -3472,9 +3858,242 @@
         },
         "optional_inputs": [],
         "scope": "Only the declared parameters, input policy and finite temporal coordinates; no arbitrary parameter or temporal interpolation claim."
+      },
+      {
+        "id": "defaults_benchmark_geometry",
+        "profile_ids": [
+          "global_defaults_benchmark_geometry_t11_s3",
+          "global_defaults_benchmark_geometry_t11_s6",
+          "global_defaults_benchmark_geometry_t21_s3",
+          "global_defaults_benchmark_geometry_t21_s6"
+        ],
+        "expected_params": {
+          "window_type": "RandomForest",
+          "window_width": 3,
+          "min_lag": 0,
+          "max_lag": 0,
+          "step_size": 1,
+          "zscore": true,
+          "n_trees": 100,
+          "alpha": null,
+          "pcs": null,
+          "n_bootstraps": 10,
+          "n_alphas": 20,
+          "noise": 0.2,
+          "null_alpha": null,
+          "null_alpha_max": 10000.0,
+          "null_alpha_min_step": 1e-09,
+          "alpha_cv_folds": 10,
+          "alpha_cv_method": "modelQ2",
+          "alpha_grid": null,
+          "n_permutations": 0,
+          "lag_method": "mean_mean",
+          "sort_by": "mean",
+          "seed": 0,
+          "maxcount": "all"
+        },
+        "optional_inputs": [],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11,
+            21
+          ],
+          "independent_series": [
+            3,
+            6
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Registered temporal benchmark shapes with the public scientific defaults. Only these additional visit and course combinations are measured."
+      },
+      {
+        "id": "defaults_tf_benchmark_geometry",
+        "profile_ids": [
+          "global_defaults_tf_benchmark_geometry_t11_s3",
+          "global_defaults_tf_benchmark_geometry_t11_s6",
+          "global_defaults_tf_benchmark_geometry_t21_s3",
+          "global_defaults_tf_benchmark_geometry_t21_s6"
+        ],
+        "expected_params": {
+          "window_type": "RandomForest",
+          "window_width": 3,
+          "min_lag": 0,
+          "max_lag": 0,
+          "step_size": 1,
+          "zscore": true,
+          "n_trees": 100,
+          "alpha": null,
+          "pcs": null,
+          "n_bootstraps": 10,
+          "n_alphas": 20,
+          "noise": 0.2,
+          "null_alpha": null,
+          "null_alpha_max": 10000.0,
+          "null_alpha_min_step": 1e-09,
+          "alpha_cv_folds": 10,
+          "alpha_cv_method": "modelQ2",
+          "alpha_grid": null,
+          "n_permutations": 0,
+          "lag_method": "mean_mean",
+          "sort_by": "mean",
+          "seed": 0,
+          "maxcount": "all"
+        },
+        "optional_inputs": [
+          "tf_list"
+        ],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11,
+            21
+          ],
+          "independent_series": [
+            3,
+            6
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Registered temporal benchmark shapes with the public scientific defaults and the generated TF subset. Other TF fractions are outside this branch."
+      },
+      {
+        "id": "rf_defaults_tf",
+        "profile_ids": [
+          "global_rf_defaults_tf_t8_s2",
+          "global_rf_defaults_tf_t16_s2",
+          "global_rf_defaults_tf_t32_s2"
+        ],
+        "expected_params": {
+          "window_type": "RandomForest",
+          "window_width": 3,
+          "min_lag": 0,
+          "max_lag": 0,
+          "step_size": 1,
+          "zscore": true,
+          "n_trees": 100,
+          "alpha": null,
+          "pcs": null,
+          "n_bootstraps": 10,
+          "n_alphas": 20,
+          "noise": 0.2,
+          "null_alpha": null,
+          "null_alpha_max": 10000.0,
+          "null_alpha_min_step": 1e-09,
+          "alpha_cv_folds": 10,
+          "alpha_cv_method": "modelQ2",
+          "alpha_grid": null,
+          "n_permutations": 0,
+          "lag_method": "mean_mean",
+          "sort_by": "mean",
+          "seed": 0,
+          "maxcount": "all"
+        },
+        "optional_inputs": [
+          "tf_list"
+        ],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            8,
+            16,
+            32
+          ],
+          "independent_series": [
+            2
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Default Random Forest with its unlagged windows and the generated TF subset. Other TF fractions are outside this branch."
+      },
+      {
+        "id": "expanded_tf_subset",
+        "profile_ids": [
+          "global_defaults_tf_50pct_t11_s3",
+          "global_defaults_tf_50pct_t11_s6",
+          "global_defaults_tf_50pct_t21_s3",
+          "global_defaults_tf_50pct_t21_s6"
+        ],
+        "expected_params": {
+          "window_type": "RandomForest",
+          "window_width": 3,
+          "min_lag": 0,
+          "max_lag": 0,
+          "step_size": 1,
+          "zscore": true,
+          "n_trees": 100,
+          "alpha": null,
+          "pcs": null,
+          "n_bootstraps": 10,
+          "n_alphas": 20,
+          "noise": 0.2,
+          "null_alpha": null,
+          "null_alpha_max": 10000.0,
+          "null_alpha_min_step": 1e-09,
+          "alpha_cv_folds": 10,
+          "alpha_cv_method": "modelQ2",
+          "alpha_grid": null,
+          "n_permutations": 0,
+          "lag_method": "mean_mean",
+          "sort_by": "mean",
+          "seed": 0,
+          "maxcount": "all"
+        },
+        "optional_inputs": [
+          "tf_list"
+        ],
+        "coordinate_axes": {
+          "genes": [
+            50,
+            100,
+            200
+          ],
+          "timepoints_per_series": [
+            11,
+            21
+          ],
+          "independent_series": [
+            3,
+            6
+          ],
+          "steady_state_samples": [
+            0
+          ],
+          "sampling": [
+            "regular"
+          ]
+        },
+        "scope": "Default-parameter benchmark geometry with a 50 percent TF subset; larger sets require different support."
       }
     ],
-    "scope": "Synthetic longitudinal, aligned regular time courses. Lasso native CV/default stability panels use 10,25,50 genes and sufficient biological series; the separately labelled reduced-stability branch covers 50,100,200 genes. Finite registered shapes, named parameters and TF policy only; other values and interactions remain unvalidated. Assigned RAM is a limit, not a measured memory-use model. Serial backends do not gain CPU scaling from extra assigned cores.",
+    "scope": "Synthetic longitudinal, aligned regular time courses. Lasso native CV/default stability panels use 10,25,50 genes and sufficient biological series; the separately labelled reduced-stability branch covers 50,100,200 genes. Finite registered shapes, named parameters and TF policy only; other values and interactions remain unvalidated. Assigned RAM is a limit, not a measured memory-use model. Serial backends do not gain CPU scaling from extra assigned cores. Additional default-parameter families cover 11 and 21 regular visits with three and six courses. Those additional shapes cover both unrestricted and generated TF candidates. Selected workload anchors extend the measured CPU strata to eight threads at both registered RAM limits.",
     "validation_policy": {
       "kind": "independent_gene_interpolation",
       "seed": 7649321,
@@ -3483,6 +4102,7 @@
       "max_relative_error": 0.3,
       "min_planning_coverage": 1.0,
       "fixed_gene_profiles": "Timing points only; no independent interpolation claim."
-    }
+    },
+    "timeout_seconds": 1800
   }
 }

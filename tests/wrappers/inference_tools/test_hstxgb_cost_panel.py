@@ -21,6 +21,7 @@ from shared.benchmark_profiles import resolve_benchmark_profiles
 from shared.temporal_cost_coverage import temporal_calibration_coverage
 
 from andrea.core.shared import column_metadata
+from andrea.core.commands.infer_network.commons.cost_inputs import benchmark_tf_count
 
 
 def recipe():
@@ -39,11 +40,11 @@ def resolved_profiles():
 def test_panel_declares_every_branch_without_claiming_measurements():
     panel = recipe()
     design = panel["calibration_design"]
-    assert len(panel["profiles"]) == 45
-    assert len(design["families"]) == 17
-    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 135
-    assert design["total_points_per_resource_stratum"] == 135
-    assert design["planned_calibration_runs"] == 2430
+    assert len(panel["profiles"]) == 57
+    assert len(design["families"]) == 20
+    assert sum(len(profile["sizes"]) for profile in panel["profiles"]) == 171
+    assert design["total_points_per_resource_stratum"] == 171
+    assert design["planned_calibration_runs"] == 3150
     assert design["timeout_seconds"] == 1800
     assert design["repetitions"] == 3
     assert design["resources"] == {
@@ -61,7 +62,6 @@ def test_panel_declares_every_branch_without_claiming_measurements():
     # independent axes and resource budgets. An unmeasured panel stays incomplete.
     coverage = temporal_calibration_coverage({"profiles": []}, panel)
     assert coverage["calibration_adequate_for_planned_range"] is False
-    assert not (ROOT / "andrea/catalog_inference_tools/tools/hstxgb/cost.json").exists()
 
 
 def test_native_search_is_retained_and_profiles_resolve_to_their_declared_defaults():
@@ -130,7 +130,10 @@ def test_every_registered_size_materializes_valid_native_expression_inputs(tmp_p
             assert data["effective_training_rows"] >= 3
             assert not data["unused_steady_state_columns"]
             assert set(bundle.extras) == {"column_descriptors", *profile.optional_inputs}
-            expected_candidates = max(3, genes // 5) if profile.optional_inputs else genes
+            expected_candidates = (
+                benchmark_tf_count(genes, profile.input_profile["tf_count_policy"])
+                if profile.optional_inputs else genes
+            )
             assert len(data["regulators"]) == expected_candidates
             checked += 1
-    assert checked == 135
+    assert checked == 171

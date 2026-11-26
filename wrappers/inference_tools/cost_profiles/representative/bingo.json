@@ -1,0 +1,469 @@
+{
+  "schema_version": "1.0",
+  "profiles": [
+    {
+      "profile_id": "representative_temporal_defaults_t11_s3",
+      "benchmark_config": {
+        "sizes": [
+          {
+            "genes": 50,
+            "columns": 33
+          },
+          {
+            "genes": 100,
+            "columns": 33
+          }
+        ],
+        "threads_tested": [
+          2
+        ],
+        "ram_gb_tested": [
+          8.0
+        ],
+        "repeats": 3,
+        "timeout_seconds": 1800,
+        "execution_profile": {
+          "mode": "global",
+          "physical_task_policy": "single",
+          "group_count": 0,
+          "aggregation_step": "none"
+        },
+        "input_profile": {
+          "column_kind": "timepoints",
+          "expression_profile": "bulk",
+          "gene_id_source": "native_simulator",
+          "extras_provided": [
+            "column_descriptors"
+          ],
+          "required_inputs_satisfied": [
+            "column_descriptors"
+          ],
+          "optional_inputs_provided": [],
+          "conditional_inputs_satisfied": [],
+          "tf_count_policy": null,
+          "prior_density": null,
+          "group_count": 0,
+          "has_tf_list": false,
+          "output_density_class": "sparse",
+          "aggregation_step": "none",
+          "temporal": {
+            "schema_version": "bulk-temporal/1",
+            "time_basis": "observed",
+            "time_unit": "model_time",
+            "sampling_design": "longitudinal"
+          },
+          "temporal_fixture": {
+            "series_count": 3,
+            "timepoints_per_series": 11,
+            "steady_state_samples": 0,
+            "sampling": "regular"
+          },
+          "notes": [
+            "Frozen normalized simulator inputs preserve the original observed values and sample metadata."
+          ],
+          "observation_types": [
+            "time_series"
+          ]
+        },
+        "params_profile": {
+          "source": "toolspec_defaults",
+          "resolved_params": {
+            "burn_in": 3000,
+            "its": 10000,
+            "nstep": 3,
+            "nr_pi": 40,
+            "Theur": 1,
+            "link_pr": null,
+            "etraj": 0.1,
+            "egamma": 0.1,
+            "ea": 0.005,
+            "eb": 0.005,
+            "ebeta": 0.125,
+            "er": 0.0001,
+            "eq": 0.0002,
+            "seed": 0,
+            "chains": 1,
+            "external_input_columns": []
+          },
+          "cost_relevant_params": [
+            "burn_in",
+            "its",
+            "nstep",
+            "nr_pi",
+            "Theur",
+            "link_pr",
+            "etraj",
+            "egamma",
+            "ea",
+            "eb",
+            "ebeta",
+            "er",
+            "eq",
+            "chains",
+            "external_input_columns"
+          ],
+          "cost_relevant_values": {
+            "burn_in": 3000,
+            "its": 10000,
+            "nstep": 3,
+            "nr_pi": 40,
+            "Theur": 1,
+            "link_pr": null,
+            "etraj": 0.1,
+            "egamma": 0.1,
+            "ea": 0.005,
+            "eb": 0.005,
+            "ebeta": 0.125,
+            "er": 0.0001,
+            "eq": 0.0002,
+            "chains": 1,
+            "external_input_columns": []
+          },
+          "override_file": null
+        }
+      },
+      "fixtures": [
+        {
+          "fixture_key": "osaka_bingo_rep_g50_s3_t11",
+          "genes": 50,
+          "columns": 33,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "03088faf26ae88f23b9b3ed9c9b495c293d0fec9bd1c4c3cb3cc535402f30352",
+            "extra/column_descriptors.tsv": "aba804cf2546f6cedb464db8c5362a9ff02beb470406449543e0c3c798cde22d",
+            "params.json": "9f89877ff2ec407dcca450e2c5401259046550f9d00c559e3eb469554ddc5050"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124/views/pb_ecoli_100_d1__genenetweaver__core6x1__low__s3_t11/input",
+            "source_input_sha256": {
+              "expression.tsv": "c583ac8f2d132c7a469b760a7c0dc945d0bd48c6063111df09e3626672913fb9",
+              "extras/column_descriptors.tsv": "aba804cf2546f6cedb464db8c5362a9ff02beb470406449543e0c3c798cde22d"
+            },
+            "selection": {
+              "genes": 50,
+              "columns": [
+                "dream4_timeseries_series_001_t_0",
+                "dream4_timeseries_series_001_t_100",
+                "dream4_timeseries_series_001_t_200",
+                "dream4_timeseries_series_001_t_300",
+                "dream4_timeseries_series_001_t_400",
+                "dream4_timeseries_series_001_t_500",
+                "dream4_timeseries_series_001_t_600",
+                "dream4_timeseries_series_001_t_700",
+                "dream4_timeseries_series_001_t_800",
+                "dream4_timeseries_series_001_t_900",
+                "dream4_timeseries_series_001_t_1000",
+                "dream4_timeseries_series_002_t_0",
+                "dream4_timeseries_series_002_t_100",
+                "dream4_timeseries_series_002_t_200",
+                "dream4_timeseries_series_002_t_300",
+                "dream4_timeseries_series_002_t_400",
+                "dream4_timeseries_series_002_t_500",
+                "dream4_timeseries_series_002_t_600",
+                "dream4_timeseries_series_002_t_700",
+                "dream4_timeseries_series_002_t_800",
+                "dream4_timeseries_series_002_t_900",
+                "dream4_timeseries_series_002_t_1000",
+                "dream4_timeseries_series_003_t_0",
+                "dream4_timeseries_series_003_t_100",
+                "dream4_timeseries_series_003_t_200",
+                "dream4_timeseries_series_003_t_300",
+                "dream4_timeseries_series_003_t_400",
+                "dream4_timeseries_series_003_t_500",
+                "dream4_timeseries_series_003_t_600",
+                "dream4_timeseries_series_003_t_700",
+                "dream4_timeseries_series_003_t_800",
+                "dream4_timeseries_series_003_t_900",
+                "dream4_timeseries_series_003_t_1000"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        },
+        {
+          "fixture_key": "osaka_bingo_rep_g100_s3_t11",
+          "genes": 100,
+          "columns": 33,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "ebc2b2a3fead98459cddaac6a2831aa3859e34ced8fe23761b2be7cfebab8306",
+            "extra/column_descriptors.tsv": "f3dc565bead7ed4c6afa84fff49d057cd9841506a78d7e53e6da20d6c7b274d5",
+            "params.json": "9f89877ff2ec407dcca450e2c5401259046550f9d00c559e3eb469554ddc5050"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124/views/pb_yeast_100_d1__genespider2__core6x1__low__s3_t11/input",
+            "source_input_sha256": {
+              "expression.tsv": "ebc2b2a3fead98459cddaac6a2831aa3859e34ced8fe23761b2be7cfebab8306",
+              "extras/column_descriptors.tsv": "f3dc565bead7ed4c6afa84fff49d057cd9841506a78d7e53e6da20d6c7b274d5"
+            },
+            "selection": {
+              "genes": 100,
+              "columns": [
+                "c001_r001_t000",
+                "c001_r001_t006",
+                "c001_r001_t012",
+                "c001_r001_t018",
+                "c001_r001_t024",
+                "c001_r001_t030",
+                "c001_r001_t036",
+                "c001_r001_t042",
+                "c001_r001_t048",
+                "c001_r001_t054",
+                "c001_r001_t060",
+                "c002_r001_t000",
+                "c002_r001_t006",
+                "c002_r001_t012",
+                "c002_r001_t018",
+                "c002_r001_t024",
+                "c002_r001_t030",
+                "c002_r001_t036",
+                "c002_r001_t042",
+                "c002_r001_t048",
+                "c002_r001_t054",
+                "c002_r001_t060",
+                "c003_r001_t000",
+                "c003_r001_t006",
+                "c003_r001_t012",
+                "c003_r001_t018",
+                "c003_r001_t024",
+                "c003_r001_t030",
+                "c003_r001_t036",
+                "c003_r001_t042",
+                "c003_r001_t048",
+                "c003_r001_t054",
+                "c003_r001_t060"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        }
+      ]
+    },
+    {
+      "profile_id": "representative_temporal_mixed_t8_11_s2",
+      "benchmark_config": {
+        "sizes": [
+          {
+            "genes": 50,
+            "columns": 19
+          },
+          {
+            "genes": 100,
+            "columns": 19
+          }
+        ],
+        "threads_tested": [
+          2
+        ],
+        "ram_gb_tested": [
+          8.0
+        ],
+        "repeats": 3,
+        "timeout_seconds": 1800,
+        "execution_profile": {
+          "mode": "global",
+          "physical_task_policy": "single",
+          "group_count": 0,
+          "aggregation_step": "none"
+        },
+        "input_profile": {
+          "column_kind": "timepoints",
+          "expression_profile": "bulk",
+          "gene_id_source": "native_simulator",
+          "extras_provided": [
+            "column_descriptors"
+          ],
+          "required_inputs_satisfied": [
+            "column_descriptors"
+          ],
+          "optional_inputs_provided": [],
+          "conditional_inputs_satisfied": [],
+          "tf_count_policy": null,
+          "prior_density": null,
+          "group_count": 0,
+          "has_tf_list": false,
+          "output_density_class": "sparse",
+          "aggregation_step": "none",
+          "temporal": {
+            "schema_version": "bulk-temporal/1",
+            "time_basis": "observed",
+            "time_unit": "model_time",
+            "sampling_design": "longitudinal"
+          },
+          "temporal_fixture": {
+            "series_count": 2,
+            "timepoints_per_series": 11,
+            "steady_state_samples": 0,
+            "sampling": "mixed",
+            "series_lengths": [
+              8,
+              11
+            ],
+            "series_sampling": [
+              "regular",
+              "irregular"
+            ]
+          },
+          "notes": [
+            "Frozen normalized simulator inputs preserve the original observed values and sample metadata."
+          ],
+          "observation_types": [
+            "time_series"
+          ]
+        },
+        "params_profile": {
+          "source": "toolspec_defaults",
+          "resolved_params": {
+            "burn_in": 3000,
+            "its": 10000,
+            "nstep": 3,
+            "nr_pi": 40,
+            "Theur": 1,
+            "link_pr": null,
+            "etraj": 0.1,
+            "egamma": 0.1,
+            "ea": 0.005,
+            "eb": 0.005,
+            "ebeta": 0.125,
+            "er": 0.0001,
+            "eq": 0.0002,
+            "seed": 0,
+            "chains": 1,
+            "external_input_columns": []
+          },
+          "cost_relevant_params": [
+            "burn_in",
+            "its",
+            "nstep",
+            "nr_pi",
+            "Theur",
+            "link_pr",
+            "etraj",
+            "egamma",
+            "ea",
+            "eb",
+            "ebeta",
+            "er",
+            "eq",
+            "chains",
+            "external_input_columns"
+          ],
+          "cost_relevant_values": {
+            "burn_in": 3000,
+            "its": 10000,
+            "nstep": 3,
+            "nr_pi": 40,
+            "Theur": 1,
+            "link_pr": null,
+            "etraj": 0.1,
+            "egamma": 0.1,
+            "ea": 0.005,
+            "eb": 0.005,
+            "ebeta": 0.125,
+            "er": 0.0001,
+            "eq": 0.0002,
+            "chains": 1,
+            "external_input_columns": []
+          },
+          "override_file": null
+        }
+      },
+      "fixtures": [
+        {
+          "fixture_key": "osaka_bingo_rep_mixed_g50_s2_t8_11",
+          "genes": 50,
+          "columns": 19,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "dd0e8381513963e05295c1c5a0f1346775138ea0d4fd1b82ad6abc664a439d90",
+            "extra/column_descriptors.tsv": "ddad132fe04c75afa346c4cd036de03da9501f2d706d84461e75521061267118",
+            "params.json": "9f89877ff2ec407dcca450e2c5401259046550f9d00c559e3eb469554ddc5050"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124/views/pb_ecoli_100_d1__genenetweaver__core6x1__low__s3_t21/input",
+            "source_input_sha256": {
+              "expression.tsv": "9263ab4c78486040249e52232fe2f660359b742e0bd211e4227f4be541e78944",
+              "extras/column_descriptors.tsv": "e189941ee4830411acfcc9a2962aae2e4f48eb814f52dae95953e86096a45982"
+            },
+            "selection": {
+              "genes": 50,
+              "columns": [
+                "dream4_timeseries_series_001_t_0",
+                "dream4_timeseries_series_001_t_50",
+                "dream4_timeseries_series_001_t_100",
+                "dream4_timeseries_series_001_t_150",
+                "dream4_timeseries_series_001_t_200",
+                "dream4_timeseries_series_001_t_250",
+                "dream4_timeseries_series_001_t_300",
+                "dream4_timeseries_series_001_t_350",
+                "dream4_timeseries_series_002_t_0",
+                "dream4_timeseries_series_002_t_50",
+                "dream4_timeseries_series_002_t_150",
+                "dream4_timeseries_series_002_t_200",
+                "dream4_timeseries_series_002_t_300",
+                "dream4_timeseries_series_002_t_350",
+                "dream4_timeseries_series_002_t_450",
+                "dream4_timeseries_series_002_t_500",
+                "dream4_timeseries_series_002_t_600",
+                "dream4_timeseries_series_002_t_750",
+                "dream4_timeseries_series_002_t_1000"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        },
+        {
+          "fixture_key": "osaka_bingo_rep_mixed_g100_s2_t8_11",
+          "genes": 100,
+          "columns": 19,
+          "input_sha256": {
+            "execution.json": "74af04334950b0982607664bcbf8b767a77b69751c9f039a05cc9d5e52e0c743",
+            "expression.tsv": "8e4cd418fcc1c136ecd8ca48a3ea0a030cb8c7dc149c2928f1d99db013b34a40",
+            "extra/column_descriptors.tsv": "f61a25e22a213a34f9b67dd658a98ecbecc4c83f2a006d2dd621b0ff1be9f74e",
+            "params.json": "9f89877ff2ec407dcca450e2c5401259046550f9d00c559e3eb469554ddc5050"
+          },
+          "physical_index": 0,
+          "derivation": {
+            "source": "temporal-grn/runs/consensus_paper_benchmark_20261124_r2/views/pb_yeast_100_d1__genesnake__core6x1__low__s3_t21/input",
+            "source_input_sha256": {
+              "expression.tsv": "aadf6da1f4e5bbe56802065b4713d5579ad0d7b00b50d19122af2efd558ecefc",
+              "extras/column_descriptors.tsv": "aac66ec2102870102b2d712418818c9fd77f18bf0bab769fcf60880f842b098f"
+            },
+            "selection": {
+              "genes": 100,
+              "columns": [
+                "c1_r1_t1",
+                "c1_r1_t6",
+                "c1_r1_t11",
+                "c1_r1_t16",
+                "c1_r1_t21",
+                "c1_r1_t26",
+                "c1_r1_t31",
+                "c1_r1_t36",
+                "c2_r1_t1",
+                "c2_r1_t6",
+                "c2_r1_t16",
+                "c2_r1_t21",
+                "c2_r1_t31",
+                "c2_r1_t36",
+                "c2_r1_t46",
+                "c2_r1_t51",
+                "c2_r1_t61",
+                "c2_r1_t76",
+                "c2_r1_t101"
+              ],
+              "tf_fraction": null
+            },
+            "role": "calibration"
+          }
+        }
+      ]
+    }
+  ]
+}
