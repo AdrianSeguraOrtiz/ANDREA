@@ -73,9 +73,14 @@ def _details(
     calibrated: bool,
     **extra: Any,
 ) -> dict[str, Any]:
+    support_complete = all(
+        point.get("status", "ok") == "ok" and point.get("repeats_ok", 3) >= 3
+        for _, _, point in samples
+    )
     return {
         "method": method,
-        "calibrated": calibrated,
+        "calibrated": calibrated and support_complete,
+        **({"support_complete": False} if calibrated and not support_complete else {}),
         "axes": list(axes),
         **({"axis": axes[0]} if len(axes) == 1 else {}),
         "anchors": [

@@ -10,6 +10,12 @@ from typing import Any, Optional
 
 from andrea.core.shared.json_io import load_json_object as _load_json_object
 
+from .cost_inputs import (
+    benchmark_series,
+    benchmark_temporal_columns,
+    benchmark_tf_count,
+    tf_list_cardinality,
+)
 from .cost_interpolation import estimate_scale
 from .shared import DatasetContext, PlanWave, ToolPlanItem
 from .threading import (
@@ -194,9 +200,8 @@ def _temporal_cost_context(
 ) -> dict[str, Any] | None:
     """Describe the finite temporal geometry supported by current cost profiles.
 
-    The summary comes from canonical semantic validation, once per plan. This
-    deliberately declines technical replicas, unequal series lengths and mixed
-    sampling classes rather than treating total columns as a temporal axis.
+    The summary comes from canonical semantic validation, once per plan.
+    Heterogeneous schedules match per-course lengths and sampling classes.
     """
     temporal = temporal_summary
     if not isinstance(temporal_summary, dict):
@@ -218,24 +223,39 @@ def _temporal_cost_context(
         or selection["observations"] != selection["columns"]
     ):
         return None
-    lengths = {len(item["timepoints"]) for item in series}
-    sampling_classes = {item["regular"] for item in series}
-    if len(lengths) != 1 or len(sampling_classes) != 1:
-        return None
     if any(
         any(count != 1 for count in item["observations_per_timepoint"])
         for item in series
     ):
+        return None
+    shape = sorted(
+        (len(item["timepoints"]), "regular" if item["regular"] else "irregular")
+        for item in series
+    )
+    stationary = len(selection["steady_state_columns"])
+    if sum(length for length, _ in shape) + stationary != selection["columns"]:
         return None
     return {
         "schema_version": temporal["schema_version"],
         "time_basis": temporal["time_basis"],
         "time_unit": temporal["time_unit"],
         "sampling_design": temporal["sampling_design"],
+        **_temporal_shape(shape),
+        "steady_state_samples": stationary,
+    }
+
+
+def _temporal_shape(series: list[tuple[int, str]]) -> dict[str, Any]:
+    lengths, classes = zip(*series)
+    return {
         "series_count": len(series),
-        "timepoints_per_series": next(iter(lengths)),
-        "steady_state_samples": len(selection["steady_state_columns"]),
-        "sampling": "regular" if next(iter(sampling_classes)) else "irregular",
+        "timepoints_per_series": max(lengths),
+        "sampling": classes[0] if len(set(classes)) == 1 else "mixed",
+        **(
+            {"series_lengths": list(lengths), "series_sampling": list(classes)}
+            if len(set(series)) > 1
+            else {}
+        ),
     }
 
 
@@ -256,8 +276,9 @@ def _profile_temporal_cost_context(
         for key, value in dimensions.items()
     ):
         return None
-    sampling = geometry.get("sampling", "regular")
-    if not isinstance(sampling, str) or sampling not in {"regular", "irregular"}:
+    try:
+        shape = _temporal_shape(sorted(benchmark_series(geometry)))
+    except ValueError:
         return None
     return {
         **{
@@ -269,19 +290,27 @@ def _profile_temporal_cost_context(
                 "sampling_design",
             )
         },
-        **dimensions,
-        "sampling": sampling,
+        **shape,
+        "steady_state_samples": dimensions["steady_state_samples"],
     }
 
 
 def _runtime_dimensions(
-    genes: int, columns: int, temporal: dict[str, Any] | None
+    genes: int,
+    columns: int,
+    temporal: dict[str, Any] | None,
+    tf_count: int | None = None,
 ) -> dict[str, float]:
+    features = {"genes": genes}
+    if tf_count is not None:
+        features["tf_fraction"] = tf_count / genes
     if temporal is None:
-        return {"genes": genes, "columns": columns}
+        return {**features, "columns": columns}
+    if "series_lengths" in temporal:
+        return {**features, "steady_state_samples": temporal["steady_state_samples"]}
     # Columns and transitions are derived from these independent axes.
     return {
-        "genes": genes,
+        **features,
         **{
             key: temporal[key]
             for key in ("series_count", "timepoints_per_series", "steady_state_samples")
@@ -289,12 +318,21 @@ def _runtime_dimensions(
     }
 
 
+def _measured_tf_count(point: dict[str, Any], policy: str | None) -> int | None:
+    genes = int(point["genes"])
+    features = point.get("feature_vector", {})
+    if isinstance(features, dict) and "tf_count" in features:
+        count = features["tf_count"]
+        return count if type(count) is int and 1 <= count <= genes else None
+    return benchmark_tf_count(genes, policy)
+
+
 def _cost_profile_branch(profile: dict[str, Any]) -> dict[str, Any]:
     """Identify workload semantics independently of numeric fixture geometry."""
     inputs = {
         key: value
         for key, value in _profile_inputs(profile).items()
-        if key not in {"temporal", "temporal_fixture", "notes"}
+        if key not in {"temporal", "temporal_fixture", "tf_count_policy", "notes"}
     }
     return {
         "inputs": inputs,
@@ -564,6 +602,7 @@ def _select_cost_profile(
     requested_threads: Optional[int] = None,
     requested_ram_gb: Optional[float] = None,
     temporal_cost_context: dict[str, Any] | None = None,
+    tf_count: int | None = None,
 ) -> tuple[Optional[dict[str, Any]], dict[str, Any], list[str]]:
     """Select a compatible workload branch and pool its measured size points."""
     profiles = cost_payload.get("profiles")
@@ -586,6 +625,7 @@ def _select_cost_profile(
     candidates = []
     mode_matches = 0
     temporal_rejections: list[str] = []
+    tf_rejections: list[str] = []
     for profile_idx, profile in enumerate(profiles):
         if not isinstance(profile, dict):
             continue
@@ -612,12 +652,12 @@ def _select_cost_profile(
                     )
                 )
                 or any(
+                    profile_temporal.get(key) != temporal_cost_context.get(key)
+                    for key in ("series_lengths", "series_sampling")
+                )
+                or any(
                     int(point["columns"])
-                    != (
-                        profile_temporal["series_count"]
-                        * profile_temporal["timepoints_per_series"]
-                        + profile_temporal["steady_state_samples"]
-                    )
+                    != benchmark_temporal_columns(profile_temporal)
                     for point in _valid_runtime_points(profile)
                 )
             ):
@@ -638,6 +678,16 @@ def _select_cost_profile(
             continue
 
         profile_extras = _string_set(input_profile.get("extras_provided"))
+        restricted = "tf_list" in profile_extras
+        tf_policy = input_profile.get("tf_count_policy")
+        eligible_points = [
+            point
+            for point in _valid_runtime_points(profile)
+            if not restricted or _measured_tf_count(point, tf_policy)
+        ]
+        if restricted and (not tf_count or tf_count > genes or not eligible_points):
+            tf_rejections.append(str(profile.get("profile_id", "")))
+            continue
         extra_inputs_missing_from_profile = relevant_extras_present.difference(
             profile_extras
         )
@@ -660,28 +710,32 @@ def _select_cost_profile(
         )
         valid_points = [
             p
-            for p in _valid_runtime_points(profile)
+            for p in eligible_points
             if int(p["threads"]) <= max_cores
             and (requested_threads is None or int(p["threads"]) == requested_threads)
         ]
         no_runtime_penalty = 1 if not valid_points else 0
         target_dimensions = _runtime_dimensions(
-            genes, columns, temporal_cost_context if profile_temporal else None
+            genes,
+            columns,
+            temporal_cost_context if profile_temporal else None,
+            tf_count if restricted else None,
         )
         size_distance = min(
             (
                 sum(
-                    abs(
-                        math.log1p(value)
-                        - math.log1p(
-                            _runtime_dimensions(
-                                int(p["genes"]), int(p["columns"]), profile_temporal
-                            )[key]
-                        )
-                    )
+                    abs(math.log1p(value) - math.log1p(dims[key]))
                     for key, value in target_dimensions.items()
                 )
                 for p in valid_points
+                for dims in [
+                    _runtime_dimensions(
+                        int(p["genes"]),
+                        int(p["columns"]),
+                        profile_temporal,
+                        (_measured_tf_count(p, tf_policy) if restricted else None),
+                    )
+                ]
             ),
             default=math.inf,
         )
@@ -756,6 +810,15 @@ def _select_cost_profile(
                     "temporal geometry is inconsistent; fallback estimation will be used."
                 ],
             )
+        if tf_rejections:
+            return (
+                None,
+                {"rejected_tf_profiles": tf_rejections},
+                [
+                    f"[{tool_id}] TF-list size has no verified measurement profile. "
+                    "Using fallback planning ETA."
+                ],
+            )
         return (
             None,
             {},
@@ -808,21 +871,34 @@ def _select_cost_profile(
             if "temporal_requirements" in toolspec
             else None
         )
+        inputs = _profile_inputs(profile)
+        restricted = "tf_list" in _string_set(inputs.get("extras_provided"))
+        tf_policy = inputs.get("tf_count_policy")
         points.extend(
             {
                 **point,
                 "profile_id": profile.get("profile_id", ""),
                 "dimensions": _runtime_dimensions(
-                    int(point["genes"]), int(point["columns"]), temporal
+                    int(point["genes"]),
+                    int(point["columns"]),
+                    temporal,
+                    (_measured_tf_count(point, tf_policy) if restricted else None),
                 ),
             }
             for point in _valid_runtime_points(profile)
+            if not restricted or _measured_tf_count(point, tf_policy)
         )
     metadata["profile_ids"] = [profile.get("profile_id", "") for profile in compatible]
     metadata["dimensions"] = _runtime_dimensions(
         genes,
         columns,
         temporal_cost_context if "temporal_requirements" in toolspec else None,
+        (
+            tf_count
+            if "tf_list"
+            in _string_set(_profile_inputs(selected).get("extras_provided"))
+            else None
+        ),
     )
     return {**selected, "runtime_points": points}, metadata, warnings
 
@@ -851,9 +927,7 @@ def _fallback_plan_item(
             f"1..{max_cores}"
         )
     assigned_ram_gb = (
-        _unprofiled_ram_gb(
-            threads=threads, max_cores=max_cores, max_ram_gb=max_ram_gb
-        )
+        _unprofiled_ram_gb(threads=threads, max_cores=max_cores, max_ram_gb=max_ram_gb)
         if ram_gb is None
         else float(ram_gb)
     )
@@ -976,6 +1050,7 @@ def _estimate_tool_mode_options(
     requested_cpuset: Optional[tuple[int, ...]] = None,
     requested_timeout_seconds: Optional[float] = None,
     temporal_cost_context: dict[str, Any] | None = None,
+    tf_count: int | None = None,
 ) -> tuple[list[ToolPlanItem], list[str]]:
     if execution_mode not in {"global", "group_native", "column_native"}:
         raise ValueError(
@@ -1016,6 +1091,8 @@ def _estimate_tool_mode_options(
         )
 
     cost = cost_profile
+    if tf_count is None and isinstance(cost, dict):
+        tf_count = tf_list_cardinality(dataset.extras.get("tf_list"))
     cost_features = _inference_cost_features(
         execution_mode=execution_mode,
         dataset=dataset,
@@ -1024,6 +1101,8 @@ def _estimate_tool_mode_options(
     )
     if temporal_cost_context is not None:
         cost_features["temporal_context"] = temporal_cost_context
+    if tf_count is not None:
+        cost_features["tf_count"] = tf_count
     if not isinstance(cost, dict):
         return (
             [
@@ -1068,6 +1147,7 @@ def _estimate_tool_mode_options(
         requested_threads=requested_threads,
         requested_ram_gb=requested_ram_gb,
         temporal_cost_context=temporal_cost_context,
+        tf_count=tf_count,
     )
     warnings.extend(profile_warnings)
     if selected_profile is None:
@@ -1268,7 +1348,9 @@ def _estimate_tool_mode_options(
         ]
         if not size_model["calibrated"]:
             size_warning = (
-                f"[{tool_id}] runtime is extrapolated beyond supported cost measurements "
+                f"[{tool_id}] runtime estimate has incomplete successful timing repetitions."
+                if size_model.get("support_complete") is False
+                else f"[{tool_id}] runtime is extrapolated beyond supported cost measurements "
                 f"({size_model['method']}); this ETA is not a calibrated timeout prediction."
             )
             provenance_warnings.append(size_warning)

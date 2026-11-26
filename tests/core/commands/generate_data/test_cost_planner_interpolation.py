@@ -52,7 +52,7 @@ def profile(points, *, name="measured", cost_params=None):
     }
 
 
-def run_modes(profiles, params):
+def run_modes(profiles, params, *, input_ids=()):
     with patch(
         "andrea.core.commands.generate_data.cost_planner._load_simulator_cost_payload",
         return_value=({"profiles": profiles}, []),
@@ -60,7 +60,7 @@ def run_modes(profiles, params):
         return _estimate_run_modes(
             run={"simulator_id": "example", "run_id": "test", "simulator_params": params},
             spec=SPEC, data_axes=AXES, truth_requirements=TRUTH,
-            requested_extras=[], effective_extras=["tf_list"], input_ids=set(),
+            requested_extras=[], effective_extras=["tf_list"], input_ids=set(input_ids),
             max_cores=1, max_ram_gb=8,
         )
 
@@ -117,6 +117,19 @@ def test_exact_point_has_explicit_metadata_and_preserves_public_eta_source():
     assert modes[0].eta_seconds == 10
     assert modes[0].eta_provenance["estimation_method"] == "exact"
     assert modes[0].eta_provenance["cost_profile"]["size_scale"] == 1
+
+
+def test_external_input_does_not_inherit_the_fixture_gene_count_as_calibrated():
+    prof = profile([point(50, 100, 10)])
+    config = prof["benchmark_config"]
+    config["dimension_profile"]["genes_param"] = {"fixed": 50}
+    config["input_profile"]["required_inputs_satisfied"] = ["model"]
+
+    modes, warnings = run_modes([prof], {"num_cells": 100}, input_ids=["model"])
+
+    assert modes[0].eta_provenance["estimation_method"] == "fallback"
+    assert modes[0].eta_provenance["calibrated"] is False
+    assert warnings
 
 
 def test_only_declared_dimension_parameters_are_ignored_in_configuration_matching():

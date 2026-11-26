@@ -407,7 +407,14 @@ def _dimension_parameter_paths(profile: dict[str, Any]) -> set[str]:
     return paths
 
 
-def _dimensions_are_resolved(params: dict[str, Any], dimensions: dict[str, Any]) -> bool:
+def _dimensions_are_resolved(
+    params: dict[str, Any], dimensions: dict[str, Any], *, has_external_inputs: bool = False
+) -> bool:
+    if has_external_inputs and any(
+        isinstance(rule, dict) and "fixed" in rule
+        for rule in (dimensions.get("genes_param"), dimensions.get("cells_param"))
+    ):
+        return False
     genes_rule = dimensions.get("genes_param")
     genes = _dimension_from_rule(params, genes_rule)
     if isinstance(genes_rule, dict) and "fixed" not in genes_rule:
@@ -519,7 +526,9 @@ def _select_cost_profile(
                     points=valid_points, nearest=nearest, genes=genes, cells=cells,
                     groups=groups, population_count=populations, threads=threads, ram_gb=ram,
                     configuration_matches=True,
-                    dimensions_resolved=_dimensions_are_resolved(params, dimensions),
+                    dimensions_resolved=_dimensions_are_resolved(
+                        params, dimensions, has_external_inputs=bool(input_ids)
+                    ),
                 )
                 geometry_rank = min(geometry_rank, {
                     "exact": 0, "interpolated": 1, "extrapolated": 2, "fallback": 3,
@@ -914,6 +923,9 @@ def _estimate_run_modes(
             if int(point["threads"]) <= max_cores and float(point["ram_gb"]) <= max_ram_gb
         }
     )
+    dimensions_resolved = _dimensions_are_resolved(
+        params, dimension_profile, has_external_inputs=bool(input_ids)
+    )
     modes: list[SimulatorRunMode] = []
     for threads, ram_gb in candidate_resources:
         try:
@@ -947,13 +959,13 @@ def _estimate_run_modes(
             points=points, nearest=nearest, genes=genes, cells=cells, groups=groups,
             population_count=population_count, threads=threads, ram_gb=ram_gb,
             configuration_matches=configuration_matches,
-            dimensions_resolved=_dimensions_are_resolved(params, dimension_profile),
+            dimensions_resolved=dimensions_resolved,
         )
         typical_seconds, typical_model = _estimate_supported_runtime(
             points=points, nearest=nearest, genes=genes, cells=cells, groups=groups,
             population_count=population_count, threads=threads, ram_gb=ram_gb,
             configuration_matches=configuration_matches,
-            dimensions_resolved=_dimensions_are_resolved(params, dimension_profile),
+            dimensions_resolved=dimensions_resolved,
             statistic="p50",
         )
         # Keep ETA as a conservative planning budget for existing consumers.

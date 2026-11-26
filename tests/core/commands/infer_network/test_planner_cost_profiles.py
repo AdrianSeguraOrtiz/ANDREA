@@ -21,8 +21,8 @@ def _runtime_point(seconds: float = 2.0, *, threads: int = 1) -> dict[str, Any]:
         "threads": threads,
         "ram_gb": 1.0,
         "status": "ok",
-        "repeats_total": 1,
-        "repeats_ok": 1,
+        "repeats_total": 3,
+        "repeats_ok": 3,
         "repeats_failed": 0,
         "ok_rate": 1.0,
         "failure_breakdown": {"oom": 0, "timeout": 0, "error": 0},
@@ -177,7 +177,9 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
                 self.assertEqual(metadata["temporal_context"]["series_count"], series)
                 self.assertEqual(warnings, [])
 
-    def test_temporal_semantic_mismatch_or_unknown_shape_uses_explicit_fallback(self) -> None:
+    def test_temporal_semantic_mismatch_or_unknown_shape_uses_explicit_fallback(
+        self,
+    ) -> None:
         toolspec = self._toolspec()
         toolspec["temporal_requirements"] = {
             "required": True,
@@ -221,7 +223,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
                         ["s4_t4"],
                     )
 
-    def test_temporal_context_declines_unsupported_replication_and_unequal_series(
+    def test_temporal_context_declines_inconsistent_observation_totals(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -262,6 +264,82 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
             self.assertIsNone(
                 _temporal_cost_context(dataset=dataset, temporal_summary=summary)
             )
+
+    def test_heterogeneous_profiles_match_course_lengths_and_sampling(self) -> None:
+        toolspec = self._toolspec()
+        toolspec["temporal_requirements"] = {
+            "required": True,
+            "sampling_designs": ["longitudinal"],
+            "observation_types": ["time_series"],
+        }
+        profile = self._temporal_profile(2, 10)
+        geometry = profile["benchmark_config"]["input_profile"]["temporal_fixture"]
+        geometry.update(
+            sampling="mixed",
+            series_lengths=[10, 6],
+            series_sampling=["irregular", "regular"],
+        )
+        context = self._temporal_context(
+            series_count=2,
+            points=10,
+            sampling="mixed",
+            series_lengths=[6, 10],
+            series_sampling=["regular", "irregular"],
+        )
+        kwargs = dict(
+            tool_id="temporal",
+            toolspec=toolspec,
+            cost_payload={"profiles": [profile]},
+            execution_mode="global",
+            extras_present=set(),
+            resolved_params={"limit": 50},
+            logical_group_count=0,
+            genes=10,
+            columns=16,
+        )
+        selected, metadata, _ = _select_cost_profile(
+            temporal_cost_context=context, **kwargs
+        )
+        self.assertIsNotNone(selected)
+        self.assertEqual(
+            metadata["dimensions"], {"genes": 10, "steady_state_samples": 0}
+        )
+        selected, _, _ = _select_cost_profile(
+            temporal_cost_context={
+                **context,
+                "timepoints_per_series": 9,
+                "series_lengths": [7, 9],
+            },
+            **kwargs,
+        )
+        self.assertIsNone(selected)
+
+    def test_rep_fixture_uses_verified_tf_count_without_a_synthetic_policy(
+        self,
+    ) -> None:
+        profile = _profile("representative", extras=["tf_list"], optional=["tf_list"])
+        inputs = profile["benchmark_config"]["input_profile"]
+        inputs["tf_count_policy"] = "checksum-pinned fixture"
+        profile["runtime_points"][0]["feature_vector"] = {"tf_count": 5}
+
+        selected, metadata, warnings = _select_cost_profile(
+            tool_id="genie3",
+            toolspec=self._toolspec(),
+            cost_payload={"profiles": [profile]},
+            execution_mode="global",
+            extras_present={"tf_list"},
+            tf_count=8,
+            resolved_params={"limit": 50},
+            logical_group_count=0,
+            genes=10,
+            columns=5,
+        )
+
+        self.assertEqual(warnings, [])
+        self.assertEqual(metadata["dimensions"]["tf_fraction"], 0.8)
+        self.assertEqual(
+            selected["runtime_points"][0]["dimensions"]["tf_fraction"], 0.5
+        )
 
     def test_temporal_profile_cannot_claim_points_with_different_actual_columns(
         self,
@@ -653,7 +731,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
             modes[0].eta_provenance["cost_profile"]["profile_id"],
             "global_default",
         )
-        self.assertEqual(modes[0].eta_seconds, 24.0)
+        self.assertEqual(modes[0].eta_seconds, 20.0)
         self.assertEqual(
             modes[0].eta_provenance["cost_profile"]["estimation_policy"],
             "cost_profile_v3",
@@ -662,7 +740,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
             modes[0].eta_provenance["cost_profile"]["uncertainty_components"][
                 "sample_count_penalty"
             ],
-            0.2,
+            0.0,
         )
 
     def test_selects_exact_optional_input_profile_when_manifest_provides_it(
@@ -682,7 +760,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             tf_path = Path(tmp) / "tf_list.txt"
-            tf_path.write_text("G1\n", encoding="utf-8")
+            tf_path.write_text("G1\nG2\nG3\n", encoding="utf-8")
             modes, warnings = _estimate_tool_mode_options(
                 tool_id="genie3_01",
                 run_id="genie3_01",
@@ -691,6 +769,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
                 execution_mode="global",
                 resolved_params={"limit": 50},
                 extras_present={"tf_list"},
+                tf_count=3,
                 logical_group_count=0,
                 dataset=self._dataset(Path(tmp), extras={"tf_list": tf_path}),
                 max_cores=2,
@@ -737,7 +816,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
         cost_profile = modes[0].eta_provenance["cost_profile"]
         self.assertEqual(cost_profile["profile_id"], "group_native_groups_2")
         self.assertEqual(cost_profile["profile_execution_mode"], "group_native")
-        self.assertEqual(modes[0].eta_seconds, 3.6)
+        self.assertEqual(modes[0].eta_seconds, 3.0)
 
     def test_group_emulated_child_reuses_global_cost_profile(self) -> None:
         cost_payload = {
@@ -773,7 +852,7 @@ class PlannerCostProfileSelectionTest(unittest.TestCase):
         self.assertEqual(cost_profile["profile_id"], "global_default")
         self.assertEqual(cost_profile["raw_size_scale"], 1.0)
         self.assertEqual(cost_profile["size_scale_floor"], 0.75)
-        self.assertGreater(cost_profile["uncertainty_penalty"], 1.0)
+        self.assertEqual(cost_profile["uncertainty_penalty"], 1.0)
 
     def test_approximate_profile_does_not_downscale_from_larger_runtime_point(
         self,

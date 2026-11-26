@@ -39,6 +39,7 @@ from .commons.dataset import (
     _read_expression_axes,
     _read_expression_columns,
 )
+from .commons.cost_inputs import tf_list_cardinality
 from .commons.planner import (
     _allocate_spare_wave_threads,
     _estimate_tool_mode_options,
@@ -485,6 +486,7 @@ def plan_infer_network(
     extras_present = {
         input_key for input_key, path in dataset.extras.items() if path is not None
     }
+    tf_count = tf_list_cardinality(dataset.extras.get("tf_list"))
     for run_id in selected_tools:
         catalog_tool_id = selected_tool_catalog_ids[run_id]
         tool_origin = selected_tool_origins[run_id]
@@ -606,6 +608,7 @@ def plan_infer_network(
                     execution_mode="global",
                     resolved_params=resolved_params_by_tool.get(run_id, {}),
                     extras_present=extras_present,
+                    tf_count=tf_count,
                     logical_group_count=None,
                     dataset=group_dataset,
                     temporal_cost_context=(
@@ -671,6 +674,7 @@ def plan_infer_network(
                 execution_mode=cost_execution_mode,
                 resolved_params=resolved_params_by_tool.get(run_id, {}),
                 extras_present=extras_present,
+                tf_count=tf_count,
                 logical_group_count=(
                     native_group_count if execution_mode == "group_native" else 0
                 ),

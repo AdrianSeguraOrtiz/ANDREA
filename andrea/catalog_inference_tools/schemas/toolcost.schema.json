@@ -520,11 +520,26 @@
             "sampling": {
               "enum": [
                 "regular",
-                "irregular"
+                "irregular",
+                "mixed"
               ]
+            },
+            "series_lengths": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "integer", "minimum": 2}
+            },
+            "series_sampling": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"enum": ["regular", "irregular"]}
             }
           },
-          "description": "Synthetic temporal geometry on a unified expression matrix: columns = series_count * timepoints_per_series + steady_state_samples. Roles are declared by column_descriptors; no artificial steady-state times."
+          "dependentRequired": {
+            "series_lengths": ["series_sampling"],
+            "series_sampling": ["series_lengths"]
+          },
+          "description": "Temporal visits per course on a unified expression matrix. Heterogeneous shapes record the aligned length and sampling for each course."
         },
         "observation_types": {
           "type": "array",

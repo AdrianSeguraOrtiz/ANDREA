@@ -41,6 +41,25 @@ def test_exact_requires_all_coordinates_and_preserves_measurements():
     assert points == original
 
 
+def test_an_exact_coordinate_lacks_calibration_without_three_successes():
+    partial = {**point(10, genes=50), "status": "partial", "repeats_ok": 1}
+    scale, model = estimate([partial], {"genes": 50})
+    assert scale == 1
+    assert model["calibrated"] is False
+    assert model["support_complete"] is False
+
+
+def test_tf_fraction_is_a_separate_supported_axis():
+    points = [
+        point(10, genes=50, tf_fraction=0.2),
+        point(20, genes=50, tf_fraction=0.5),
+    ]
+    _, supported = estimate(points, {"genes": 50, "tf_fraction": 0.35})
+    _, larger = estimate(points, {"genes": 50, "tf_fraction": 0.9})
+    assert supported["calibrated"] is True
+    assert larger["calibrated"] is False
+
+
 def test_independent_dimensions_interpolate_across_real_corners():
     points = [
         point(
