@@ -18,8 +18,8 @@ GUI screens and catalogs.
 
 ## Documentation Model
 
-The top-level `README.md` is the project landing page. The files under `docs/`
-provide deeper operational detail:
+The top-level [README](../README.md) is the project landing page. The files under
+`docs/` provide deeper operational detail:
 
 - how the four commands connect;
 - which files are expected at each handoff;

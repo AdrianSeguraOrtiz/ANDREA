@@ -1,12 +1,11 @@
 # Changelog
 
-## 0.2.0 — unpublished candidate
+## 0.2.0
 
-This candidate consolidates the changes since 0.1.0, including work previously
-prepared with source version 0.2.1. Existing Git tags `v0.2.0` and `v0.2.1` remain
-historical preparation snapshots; neither identifies this consolidated candidate.
-Use the exact clean source commit recorded when building the current artifacts.
-Package-index publication remains a separate step.
+Version 0.2.0 consolidates the changes since 0.1.0, including work previously
+prepared with source version 0.2.1. Its release source is identified by `v0.2.0`.
+Record the exact clean source commit when building the release artifacts;
+the source tag and package-index publication are independent steps.
 
 ### Catalog and integration contracts
 
@@ -86,9 +85,13 @@ Package-index publication remains a separate step.
   tool limits, affinity and per-task timeouts.
 - Update the automatically generated inference and simulator catalog diagrams.
 - Isolate standalone JavaScript checks from inherited Node IPC descriptors.
+- Use absolute, version-pinned documentation and image links in the README so
+  they also resolve from the package-index description.
 
 ### Migration
 
+- Once 0.2.0 is available on PyPI, upgrade from 0.1.0 with
+  `python -m pip install --upgrade "ANDREA==0.2.0"`.
 - Recreate plans to use the updated catalog specifications, image tags, cost
   profiles and simulator resource validation. Existing result archives and
   historical calibration receipts retain their original identities.

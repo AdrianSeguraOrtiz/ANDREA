@@ -10,6 +10,10 @@ Use the step-by-step commands when you want to inspect validation reports,
 review resource plans or reproduce a GUI run exactly. Use the `execute`
 shortcuts for unattended runs once the inputs are already trusted.
 
+CPU and RAM limits apply to the individual ANDREA plan, not to other processes
+or independently launched plans on the same host. RAM options named `gb` use
+GiB (1024³ bytes). Leave enough capacity for any concurrent workloads.
+
 ## Common Help Commands
 
 ```sh
@@ -100,7 +104,7 @@ andrea infer-network plan \
   --output-profile full
 
 andrea infer-network run \
-  --run-dir inferred_networks/<run_dir>
+  --run-dir "inferred_networks/<run_dir>"
 ```
 
 Single command:
@@ -116,7 +120,7 @@ andrea infer-network execute \
 ```
 
 `--custom-tools` is optional and is only needed for temporary external Docker
-tools. Every external definition must declare both an `outputs` object containing
+tools. Every external definition must declare an `outputs` object containing
 exactly `directed` (boolean) and `sign` (`none`, `signed` or `mixed`). Missing or
 unknown output semantics block preflight. It must also declare a strict
 `runtime_resources.threading` capability. Its matching `tools_params.json` run
@@ -159,8 +163,8 @@ execute the frozen plan. Final `run_report.json` entries expose typed
 
 ```sh
 andrea evaluate-inference \
-  --run-report inferred_networks/<run_dir>/run_report.json \
-  --ground-truth-manifest benchmarks/<benchmark>/datasets/<dataset>/ground-truth-manifest.json \
+  --run-report "inferred_networks/<run_dir>/run_report.json" \
+  --ground-truth-manifest "benchmarks/<benchmark>/datasets/<dataset>/ground-truth-manifest.json" \
   --output-dir evaluations \
   --view
 ```

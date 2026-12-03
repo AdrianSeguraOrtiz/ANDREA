@@ -10,7 +10,7 @@ interface and local browser GUIs, while keeping public artifacts as plain JSON,
 CSV, SQLite and ZIP files.
 
 <p align="center">
-  <img src="docs/assets/andrea_overview.png" alt="ANDREA workflow overview" width="92%">
+  <img src="https://raw.githubusercontent.com/AdrianSeguraOrtiz/ANDREA/v0.2.0/docs/assets/andrea_overview.png" alt="ANDREA workflow overview" width="92%">
 </p>
 
 ## What ANDREA Provides
@@ -34,10 +34,24 @@ CSV, SQLite and ZIP files.
 
 ## Installation
 
-Install the release package:
+Install the latest version published on PyPI:
 
 ```sh
-pip install ANDREA
+python -m pip install ANDREA
+```
+
+This README describes ANDREA 0.2.0, which supports Python 3.11, 3.12 and 3.13.
+To install this release specifically, or upgrade from 0.1.0, use the following
+command once 0.2.0 is available on PyPI:
+
+```sh
+python -m pip install --upgrade "ANDREA==0.2.0"
+```
+
+Alternatively, install the 0.2.0 source directly from its release tag:
+
+```sh
+python -m pip install "ANDREA @ git+https://github.com/AdrianSeguraOrtiz/ANDREA.git@v0.2.0"
 ```
 
 For a development checkout:
@@ -49,7 +63,7 @@ python -m pip install -e ".[dev]"
 ```
 
 Docker is required for workflows that execute simulator or inference wrappers.
-See [docs/installation.md](docs/installation.md) for the full setup notes.
+See [docs/installation.md](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/installation.md) for the full setup notes.
 
 ## Quick Start
 
@@ -84,18 +98,18 @@ GUI handoff; CLI and Python users can usually pass report JSON paths directly.
 | `evaluate-inference` | Score inferred networks against simulator or user-provided truth. | Metric tables, pairing tables, `evaluation_report.json` and visual summaries. |
 | `compare-networks` | Compare networks across tools, sources, parameters and contexts. | Distance tables, coordinates, `comparison.sqlite`, edge differences and reports. |
 
-See [docs/workflows.md](docs/workflows.md) for the workflow contracts and
-[docs/gui.md](docs/gui.md), [docs/cli.md](docs/cli.md) and
-[docs/core.md](docs/core.md) for GUI, command-line and Python usage.
+See [docs/workflows.md](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/workflows.md) for the workflow contracts and
+[docs/gui.md](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/gui.md), [docs/cli.md](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/cli.md) and
+[docs/core.md](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/core.md) for GUI, command-line and Python usage.
 
 ## Documentation
 
-- [Installation](docs/installation.md)
-- [Workflow contracts](docs/workflows.md)
-- [GUI guide](docs/gui.md)
-- [CLI guide](docs/cli.md)
-- [Core Python guide](docs/core.md)
-- [Catalogs and coverage](docs/catalogs.md)
-- [Release notes and migration](docs/changelog.md)
-- [External Docker tools](docs/external-docker-tools.md)
-- [Full documentation index](docs/README.md)
+- [Installation](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/installation.md)
+- [Workflow contracts](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/workflows.md)
+- [GUI guide](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/gui.md)
+- [CLI guide](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/cli.md)
+- [Core Python guide](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/core.md)
+- [Catalogs and coverage](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/catalogs.md)
+- [Release notes and migration](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/changelog.md)
+- [External Docker tools](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/external-docker-tools.md)
+- [Full documentation index](https://github.com/AdrianSeguraOrtiz/ANDREA/blob/v0.2.0/docs/README.md)

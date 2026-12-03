@@ -7,8 +7,9 @@ developers but intentionally kept out of the top-level README.
 
 ```sh
 python -m pip install -e ".[dev]"
-make install-dev-deps
 ```
+
+The equivalent Makefile shortcut is `make install-dev-deps`.
 
 Docker is required for wrapper builds, wrapper smoketests and full workflow
 executions that launch simulator or inference containers.
@@ -22,6 +23,18 @@ make validate-generation-catalog
 make validate-inference-catalog
 ```
 
+Release checks additionally verify cost-profile provenance against the current
+specifications, image references and container build inputs:
+
+```sh
+make validate-release-costs
+```
+
+This reads the 32 catalog cost files without launching containers. Integration
+procedures are documented in the
+[inference-tool playbook](../wrappers/inference_tools/TOOL_INTEGRATION_PLAYBOOK.md)
+and [simulator playbook](../wrappers/simulation_data_tools/SIMULATOR_INTEGRATION_PLAYBOOK.md).
+
 Run wrapper smoketests when Docker images are available and the check is not
 too expensive for the current change:
 
@@ -33,8 +46,8 @@ make run-tool-smoketests
 Wrapper-specific helpers are also available:
 
 ```sh
-make verify-simulator SIMULATOR=<simulator_id>
-make verify-tool TOOL=<tool_id>
+make verify-simulator SIMULATOR="<simulator_id>"
+make verify-tool TOOL="<tool_id>"
 ```
 
 ## Documentation Assets
@@ -44,6 +57,10 @@ Regenerate README and documentation assets with:
 ```sh
 make render-doc-assets
 ```
+
+The full target requires `pdflatex` with the `standalone` class and TikZ, plus
+`pdftoppm`. To regenerate only the catalog figures and page, using the Python
+standard library, run `make render-doc-assets ARGS="--catalogs-only"`.
 
 This target renders:
 
@@ -95,9 +112,9 @@ grouping comes from `ToolSpec.method_family`; keywords never override it.
 Simulator flows are derived from executable data axes and truth-context origins,
 including combinations of native and wrapper-derived truth.
 
-Keep manuscripts, submission material and their experiment/replication bundles
-in the ignored `paper/` directory or outside the repository. Only reusable
-software, catalog assets and general documentation belong in version control.
+Keep local experiment outputs in ignored workspaces or outside the repository.
+Only reusable software, catalog assets and general documentation belong in
+version control.
 
 Validate seed control in the three seeded neural wrappers after rebuilding
 their catalog images:

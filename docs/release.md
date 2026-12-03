@@ -1,6 +1,6 @@
 # ANDREA release procedure
 
-## 0.2.0 consolidated candidate
+## 0.2.0 source and publication
 
 The release contains expanded calibration, corrected simulation planning and
 resource enforcement, numerical integration fixes, seed-controlled SynTReN and
@@ -10,12 +10,11 @@ fingerprint without requiring equal dataset identifiers. Read
 identities are frozen in [releases/0.2.0-images.json](releases/0.2.0-images.json).
 The Python package version and Docker integration versions are independent.
 
-The current unpublished candidate consolidates all work since 0.1.0, including
-changes previously prepared with source version 0.2.1. Existing Git tags `v0.2.0`
-and `v0.2.1` are historical preparation snapshots, not the source identity of
-this candidate. They are retained unchanged. Pin current artifacts by the exact
-clean source commit from which they are built; a final release tag has not been
-assigned to this consolidated candidate. The historical
+Version 0.2.0 consolidates all work since 0.1.0, including changes previously
+prepared with source version 0.2.1. The release source is identified by `v0.2.0`.
+Package-index publication is a separate step; a Git tag does not imply PyPI
+availability. Record the exact clean source commit used to build and verify
+the release artifacts. The historical
 [0.2.1 image lock](releases/0.2.1-images.json) remains unchanged, and the current
 0.2.0 lock uses the same verified image identities.
 
@@ -115,31 +114,44 @@ Python 3.11, 3.12 and 3.13, outside the checkout. Check dependency consistency,
 CLI entry points, all four GUI resources, catalogs and package data. Run the
 installed core/CLI/GUI tests and compare packaged files with the frozen source.
 
-Any final publication tag must identify the commit used for the checked artifacts;
-do not use either historical preparation tag as that identity. Preserve
-the artifact SHA-256 values, image digests and verification receipts locally.
+Assign `v0.2.0` to the clean commit used for the checked artifacts. Confirm that
+the published tag resolves to that commit, and preserve the artifact SHA-256
+values, image digests and verification receipts locally.
 A version-only promotion must document equivalence to its tested candidate;
 it must not relabel historical executions as new-version measurements.
 
-## Deferred package-index publication
+## Package-index publication
 
 Only publish when the intended release artifacts and accompanying materials
-are finalized. The following commands upload existing checked files; they do
-not rebuild. Supply credentials through the normal Twine authentication setup.
+are finalized. Set the paths below to the exact wheel and source distribution
+that passed verification. Compare their SHA-256 values with the saved receipts
+before uploading. Supply credentials through the normal Twine authentication
+setup.
 
 ```sh
-python -m twine check dist/*
-python -m twine upload --non-interactive --repository-url https://test.pypi.org/legacy/ dist/*
+ANDREA_WHEEL="/absolute/path/to/verified/andrea-0.2.0-py3-none-any.whl"
+ANDREA_SDIST="/absolute/path/to/verified/andrea-0.2.0.tar.gz"
+sha256sum "$ANDREA_WHEEL" "$ANDREA_SDIST"
+python -m twine check "$ANDREA_WHEEL" "$ANDREA_SDIST"
+```
+
+Upload those two existing files to TestPyPI:
+
+```sh
+python -m twine upload --non-interactive --repository-url https://test.pypi.org/legacy/ "$ANDREA_WHEEL" "$ANDREA_SDIST"
 ```
 
 Check installation from TestPyPI in a clean environment before the final upload:
 
 ```sh
 make smoke-testpypi PACKAGE_VERSION=0.2.0
-python -m twine upload --non-interactive --repository-url https://upload.pypi.org/legacy/ dist/*
+python -m twine upload --non-interactive --repository-url https://upload.pypi.org/legacy/ "$ANDREA_WHEEL" "$ANDREA_SDIST"
 make smoke-pypi PACKAGE_VERSION=0.2.0
 ```
 
-Do not regenerate profiles or overwrite checked artifacts during publication.
+Use the direct Twine commands above for publication. The Makefile targets
+`publish-testpypi-full` and `publish-pypi-full` rebuild the distributions and
+must not be used to upload already verified artifacts. Do not regenerate
+profiles or overwrite checked artifacts during publication.
 The wheel contains the catalog, schemas, GUIs and orchestration code; Docker
 images are distributed separately through their recorded registry digests.

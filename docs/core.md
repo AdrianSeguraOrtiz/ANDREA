@@ -128,6 +128,9 @@ physical task in that logical run.
 `threads` is the CPU quota and may be smaller than the number of CPUs in the
 allowed affinity domain. The optional timeout is enforced inside ANDREA so
 detached containers are terminated and their logs and telemetry are retained.
+`ram_gb` and `max_ram_gb` are expressed in GiB (1024³ bytes). The planning
+budget applies to this plan; it does not reserve resources against unrelated
+processes or other ANDREA plans.
 Planning emits a typed, advisory resource decision for every logical and
 physical task. Execution emits a typed resource outcome that separates
 completion, timeout, cgroup OOM and ordinary runtime failure.
@@ -169,7 +172,10 @@ print(report["outputs"]["evaluation_report"])
 The returned dictionary is the same report payload written to
 `evaluation_report.json`. The ground-truth manifest must contain
 `candidate_space`, whose source and target files define the evaluated edge
-universe.
+universe. It must also carry the same dataset content fingerprint as the
+inference report; matching dataset names are not required. See
+[Workflow contracts](workflows.md#evaluate-inference) for the identity and
+handoff requirements.
 
 ## Compare Networks
 

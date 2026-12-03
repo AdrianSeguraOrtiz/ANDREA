@@ -19,10 +19,20 @@ The image must accept ANDREA's standard `/io` layout:
 
 ANDREA mounts `/io` read-only and mounts `/io/out` separately as read-write.
 External images must not modify their inputs or create scratch files elsewhere
-under `/io`; all temporary and final files must live below `/io/out`.
+under `/io`. Outputs and temporary files that need to be retained must live
+below `/io/out`; files elsewhere in the container are not collected.
 
-ANDREA runs the image with a thread count and the inputs declared for runtime
-delivery. The image is responsible for:
+The image entrypoint must accept these arguments, which ANDREA appends to the
+image invocation:
+
+```text
+--input /io/expression.tsv --params /io/params.json --extra /io/extra
+--output-dir /io/out --threads <allocated_threads>
+```
+
+`execution.json` is available at its fixed path; it is not passed as an extra
+command-line option. On Linux, the container runs with the invoking user's UID
+and GID. The image is responsible for:
 
 1. reading `expression.tsv`, `params.json`, `execution.json` and selected extras;
 2. running the upstream method;
@@ -30,7 +40,8 @@ delivery. The image is responsible for:
    `source,target,score,sign,evidence,context`;
 4. optionally writing `/io/out/progress.json`, logs and native artifacts.
 
-`network.csv` must use the standardized edge table expected by ANDREA. ANDREA
+`network.csv` must use finite, strictly positive score magnitudes and carry
+regulatory signs in the separate `sign` column. ANDREA
 then validates, annotates, normalizes and merges the output with other selected
 tools. A header-only file is a valid zero-edge result.
 
@@ -58,6 +69,7 @@ the minimum information required to execute one temporary run:
 - Docker image name and tag;
 - execution mode;
 - whether the returned network is directed and whether it carries signs;
+- threading support, default and maximum threads, and upstream mapping;
 - selected Step 1 extras read by the image at runtime;
 - flat key-value image parameters.
 

@@ -41,7 +41,8 @@ standardized dataset.
 Typical outputs:
 
 - one workspace per selected run;
-- normalized `network.csv` outputs;
+- standardized `network.csv` outputs and their `network.normalized.csv`
+  derivatives;
 - merged raw and normalized network CSVs;
 - optional GraphML, GEXF and Cytoscape exports;
 - `run_report.json`, `plan.json`, logs and runtime state;

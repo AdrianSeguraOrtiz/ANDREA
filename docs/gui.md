@@ -122,18 +122,20 @@ orchestrates the run:
 
 Planning freezes inputs, resolves parameters, records fingerprints, estimates
 costs and splits work into waves. Each selected run can optionally fix its
-thread count, RAM limit and logical CPU affinity without adding those
-operational choices to its scientific parameters. The output profile selects canonical CSV/report
-artifacts or the full derivative graph set. If CP-SAT planning is enabled, the time limit
-controls how long ANDREA spends searching for a better schedule before using a
-heuristic fallback.
+thread count, RAM limit, logical CPU affinity and per-container timeout without
+adding those operational choices to its scientific parameters. Leaving CPU
+and RAM fields blank lets the planner select them within the plan's budget and
+the tool's declared threading capabilities. The output profile selects canonical
+CSV/report artifacts or the full derivative graph set. If CP-SAT planning is
+enabled, the time limit bounds the schedule search. ANDREA uses a feasible or
+optimal solution when one is found, and falls back to the heuristic when no
+usable solution is available.
 
-The run and task tables show ANDREA's canonical resource decision. `eligible`
-means the planned container ETA fits its requested wall-clock budget (or no
-timeout was requested); `estimated_infeasible_time` means it does not. The plan
-remains executable because an estimate is evidence rather than a replacement
-for the explicit timeout. Conservative fallback ETAs never mark a run
-infeasible without an empirical cost profile.
+The run and task tables show ANDREA's canonical resource decision.
+`estimated_infeasible_time` means a calibrated container ETA exceeds the
+requested timeout. Otherwise the decision is `eligible`, including when no
+timeout was requested or no matching calibration is available. The decision
+is advisory, and the explicit timeout remains enforced during execution.
 
 ### External Docker Tools
 
@@ -224,9 +226,10 @@ summarize performance by tool and context while preserving explicit
 not-applicable cases when a level or truth count is unavailable.
 
 External Docker runs are evaluable because their output capabilities travel in
-the inference report. The truth manifest's mandatory `candidate_space`
-references `tf_list` as its source universe, so metric denominators use
-TF-to-gene candidates instead of every gene-to-gene pair.
+the inference report. For generated benchmarks, the truth manifest's mandatory
+`candidate_space` references `tf_list` as its source universe, so metric
+denominators use TF-to-gene candidates. User-provided truth manifests must
+likewise declare their source and target universes explicitly.
 
 ### Outputs
 
