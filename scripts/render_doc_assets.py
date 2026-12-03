@@ -13,7 +13,6 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 
@@ -51,53 +50,8 @@ def _run(command: list[str], *, cwd: Path | None = None) -> None:
 
 
 def render_overview_png() -> None:
-    """Render Figure 1 as a README-friendly static PNG."""
-    tikz = (DOC_FIGURE_DIR / "andrea_overview.tex").read_text(encoding="utf-8")
-    tikz = tikz.replace("__ANDREA_SIMULATOR_COUNT__", str(len(_load_simulators())))
-    tikz = tikz.replace("__ANDREA_INFERENCE_TOOL_COUNT__", str(len(_load_tools())))
-
-    with tempfile.TemporaryDirectory(prefix="andrea-doc-fig1-") as tmp:
-        tmp_dir = Path(tmp)
-        tex_path = tmp_dir / "andrea_overview.tex"
-        tex_path.write_text(
-            "\n".join(
-                [
-                    r"\documentclass[tikz,border=4pt]{standalone}",
-                    r"\usepackage[T1]{fontenc}",
-                    r"\usepackage{tikz}",
-                    r"\usetikzlibrary{arrows.meta,backgrounds,calc,fit}",
-                    r"\begin{document}",
-                    tikz,
-                    r"\end{document}",
-                    "",
-                ]
-            ),
-            encoding="utf-8",
-        )
-        _run(
-            [
-                "pdflatex",
-                "-interaction=nonstopmode",
-                "-halt-on-error",
-                tex_path.name,
-            ],
-            cwd=tmp_dir,
-        )
-        _run(
-            [
-                "pdftoppm",
-                "-png",
-                "-singlefile",
-                "-r",
-                "180",
-                "andrea_overview.pdf",
-                "andrea_overview",
-            ],
-            cwd=tmp_dir,
-        )
-        shutil.copyfile(
-            tmp_dir / "andrea_overview.png", OUT_DIR / "andrea_overview.png"
-        )
+    """Render the README overview as a PNG and an editable SVG."""
+    _run([sys.executable, str(DOC_FIGURE_DIR / "build_andrea_overview.py")])
 
 
 def render_catalog_figures(output_dir: Path | None = None) -> None:
@@ -294,10 +248,16 @@ def render_catalogs_page(simulators: list[dict], tools: list[dict]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
         "--catalogs-only",
         action="store_true",
-        help="Skip the overview requiring LaTeX.",
+        help="Render only the catalog figures and page (Python standard library).",
+    )
+    selection.add_argument(
+        "--overview-only",
+        action="store_true",
+        help="Render only the workflow overview (Pillow and CairoSVG required).",
     )
     parser.add_argument(
         "--output-dir",
@@ -305,9 +265,13 @@ def main() -> None:
         help="Export catalog SVG/PDF figures and a manifest of source hashes.",
     )
     args = parser.parse_args()
+    if args.overview_only and args.output_dir is not None:
+        parser.error("--output-dir exports catalogs and cannot be used with --overview-only")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if not args.catalogs_only:
         render_overview_png()
+    if args.overview_only:
+        return
     render_catalog_figures(args.output_dir)
     simulators = _load_simulators()
     tools = _load_tools()

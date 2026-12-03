@@ -58,13 +58,23 @@ Regenerate README and documentation assets with:
 make render-doc-assets
 ```
 
-The full target requires `pdflatex` with the `standalone` class and TikZ, plus
-`pdftoppm`. To regenerate only the catalog figures and page, using the Python
-standard library, run `make render-doc-assets ARGS="--catalogs-only"`.
+The overview requires Pillow, CairoSVG, the Cairo library and DejaVu Sans fonts.
+Install the Python rendering dependencies into the interpreter used by Make:
+
+```sh
+python -m pip install Pillow CairoSVG
+make render-doc-assets PYTHON=python
+```
+
+LaTeX is not required. To regenerate only the overview, use
+`make render-doc-assets PYTHON=python ARGS="--overview-only"`. To regenerate only
+the catalog figures and page, using the Python standard library, run
+`make render-doc-assets ARGS="--catalogs-only"`.
 
 This target renders:
 
-- `docs/assets/andrea_overview.png` from tracked documentation source;
+- `docs/assets/andrea_overview.png` and its editable SVG from
+  `scripts/doc_assets/build_andrea_overview.py`, with counts read from the catalogs;
 - simulator and inference-tool coverage figures from catalog specs;
 - `docs/catalogs.md` from catalog metadata, including generated tables.
 
